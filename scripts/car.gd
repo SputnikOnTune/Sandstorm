@@ -26,9 +26,10 @@ signal wrecked
 @export var max_health: float = 100.0
 @export var ram_min_speed: float = 8.0   ## m/s needed for a ram to count.
 @export var ram_damage_per_speed: float = 2.0
-@export var ram_self_damage_per_speed: float = 0.3
+@export var ram_self_damage_per_speed: float = 0.15
 
 const BALL_RADIUS := 1.0
+const MAX_BUMP_UP_SPEED := 2.5
 
 var ball: RigidBody3D
 var model: Node3D
@@ -40,9 +41,22 @@ var health: float
 var boost_meter: float
 var is_boosting: bool = false
 var is_wrecked: bool = false
+## False during countdowns and result screens: the car ignores player input.
+var controls_enabled: bool = true
+## Heading at spawn (radians around Y; 0 = facing -Z). Set before adding to the tree.
+var start_yaw: float = 0.0
+## Extra acceleration applied this physics frame (e.g. a harpoon pulling). Reset every frame.
+var external_accel: Vector3 = Vector3.ZERO
+## Seconds left on an oil slick: less grip and steering.
+var oil_timer: float = 0.0
+## Seconds since the car last took damage (for the HUD's hit flash).
+var time_since_damage: float = 99.0
+## Damage taken per source ("turret", "bike", "harpoon"…), for balancing.
+var damage_by_source: Dictionary = {}
 
 var _yaw: float = 0.0
 var _ram_cooldown: float = 0.0
+var _bump_timer: float = 0.0   # After touching an enemy: don't let the car get launched upwards.
 var _spawn: Vector3
 
 
@@ -50,6 +64,7 @@ func _ready() -> void:
 	health = max_health
 	boost_meter = boost_max
 	_spawn = global_position
+	_yaw = start_yaw
 	_build_ball()
 	_build_model()
 	weapons = CarWeapons.new()
@@ -66,10 +81,12 @@ func get_forward() -> Vector3:
 	return -model.global_basis.z
 
 
-func take_damage(amount: float) -> void:
+func take_damage(amount: float, source: String = "other") -> void:
 	if is_wrecked:
 		return
+	damage_by_source[source] = float(damage_by_source.get(source, 0.0)) + minf(amount, health)
 	health = maxf(health - amount, 0.0)
+	time_since_damage = 0.0
 	health_changed.emit(health, max_health)
 	if health <= 0.0:
 		is_wrecked = true
@@ -78,6 +95,13 @@ func take_damage(amount: float) -> void:
 
 func _physics_process(delta: float) -> void:
 	_ram_cooldown = maxf(_ram_cooldown - delta, 0.0)
+	oil_timer = maxf(oil_timer - delta, 0.0)
+	if _bump_timer > 0.0:
+		_bump_timer -= delta
+		if ball.linear_velocity.y > MAX_BUMP_UP_SPEED:
+			ball.linear_velocity.y = MAX_BUMP_UP_SPEED
+	time_since_damage += delta
+	var oiled := oil_timer > 0.0
 
 	if ball.global_position.y < -20.0:
 		_respawn()
@@ -98,10 +122,13 @@ func _physics_process(delta: float) -> void:
 	var forward := get_forward()
 	var forward_speed := vel.dot(forward)
 
-	if not is_wrecked:
+	var driving := not is_wrecked and controls_enabled
+	if driving:
 		# Steering: only turns while moving, flips when reversing (like a car).
 		var steer_factor := clampf(forward_speed / 6.0, -1.0, 1.0)
 		var control := 1.0 if on_ground else air_control
+		if oiled:
+			control *= 0.4
 		_yaw -= PlayerInput.steer * steer_speed * steer_factor * control * delta
 
 		# Boost works even without holding gas.
@@ -115,7 +142,7 @@ func _physics_process(delta: float) -> void:
 
 	if on_ground:
 		var drive := 0.0
-		if not is_wrecked:
+		if driving:
 			if is_boosting:
 				drive = boost_accel
 			elif PlayerInput.throttle > 0.0:
@@ -130,7 +157,12 @@ func _physics_process(delta: float) -> void:
 
 		# Grip: remove most of the sideways slide.
 		var right := model.global_basis.x
-		ball.apply_central_force(-right * vel.dot(right) * grip * ball.mass)
+		var grip_now := grip * (0.12 if oiled else 1.0)
+		ball.apply_central_force(-right * vel.dot(right) * grip_now * ball.mass)
+
+	if external_accel != Vector3.ZERO:
+		ball.apply_central_force(external_accel * ball.mass)
+		external_accel = Vector3.ZERO
 
 	# Visible car follows the ball and tilts with the ground.
 	model.global_position = ball.global_position
@@ -146,21 +178,38 @@ func _ground_basis(yaw: float, up: Vector3) -> Basis:
 
 
 func _on_ball_body_entered(body: Node) -> void:
-	if _ram_cooldown > 0.0 or is_wrecked or not (body is TargetDummy):
+	if not (body is Enemy):
 		return
-	var speed := get_speed()
+	_bump_timer = 0.5
+	if _ram_cooldown > 0.0 or is_wrecked:
+		return
+	var enemy := body as Enemy
+	if not enemy.is_alive():
+		return
+	# Relative speed counts: ramming a truck that drives the same way does less.
+	var speed := (ball.linear_velocity - enemy.velocity).length()
 	if speed < ram_min_speed:
 		return
 	_ram_cooldown = 0.3
-	(body as TargetDummy).take_hit(speed * ram_damage_per_speed, ball.global_position)
-	take_damage(speed * ram_self_damage_per_speed)
+	enemy.take_hit(speed * ram_damage_per_speed, ball.global_position)
+	take_damage(speed * ram_self_damage_per_speed, "ramming")
+
+
+## Put the car back on the road (e.g. after leaving the track), keeping some speed.
+func reset_to(xf: Transform3D, speed: float) -> void:
+	var forward := -xf.basis.z
+	ball.global_transform = Transform3D(Basis(), xf.origin)
+	ball.linear_velocity = forward * speed
+	ball.angular_velocity = Vector3.ZERO
+	_yaw = Vector3.FORWARD.signed_angle_to(forward, Vector3.UP)
+	model.global_transform = Transform3D(Basis(Vector3.UP, _yaw), xf.origin)
 
 
 func _respawn() -> void:
 	ball.global_transform = Transform3D(Basis(), _spawn)
 	ball.linear_velocity = Vector3.ZERO
 	ball.angular_velocity = Vector3.ZERO
-	_yaw = 0.0
+	_yaw = start_yaw
 
 
 func _build_ball() -> void:

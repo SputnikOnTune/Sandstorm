@@ -14,6 +14,8 @@ const PANEL := Color(0.17, 0.14, 0.13, 0.75)   # dark oil, semi-transparent
 var car: Car
 var weapons: CarWeapons
 var scrap: int = 0
+## In a mission the mission handles wrecking and restarts (no tap-to-restart overlay).
+var mission_mode: bool = false
 
 var _steer_finger: int = -1
 var _steer_origin := Vector2.ZERO
@@ -22,7 +24,7 @@ var _button_fingers: Dictionary = {}   # finger index -> button name
 
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	# Clear touch state left over from before a restart.
 	PlayerInput.touch_steer = 0.0
@@ -40,6 +42,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		var key := event as InputEventKey
 		if key.pressed and not key.echo and key.physical_keycode == KEY_R:
 			get_tree().reload_current_scene()
+		elif key.pressed and not key.echo and key.physical_keycode == KEY_ESCAPE:
+			get_tree().change_scene_to_file("res://scenes/menu.tscn")
 
 
 func _input(event: InputEvent) -> void:
@@ -67,7 +71,7 @@ func _buttons() -> Dictionary:
 
 
 func _on_press(index: int, pos: Vector2) -> void:
-	if car != null and car.is_wrecked:
+	if car != null and car.is_wrecked and not mission_mode:
 		get_tree().reload_current_scene()
 		return
 	var buttons := _buttons()
@@ -166,14 +170,14 @@ func _draw() -> void:
 
 	# Target marker hint.
 	if weapons != null and weapons.current_target != null:
-		draw_string(font, Vector2(0, 40), "TARGET LOCKED", HORIZONTAL_ALIGNMENT_CENTER, size.x, 20, Art.NEON_MAGENTA)
+		draw_string(font, Vector2(0, 125), "TARGET LOCKED", HORIZONTAL_ALIGNMENT_CENTER, size.x, 20, Art.NEON_MAGENTA)
 
 	# Desktop hint.
 	draw_string(font, Vector2(0, size.y - 16),
-		"Keys: WASD/arrows drive · Shift/Space boost · E steam blast · R restart",
+		"Keys: WASD/arrows drive · Shift/Space boost · E steam blast · R restart · Esc menu",
 		HORIZONTAL_ALIGNMENT_CENTER, size.x, 14, TEXT.darkened(0.2))
 
-	if car.is_wrecked:
+	if car.is_wrecked and not mission_mode:
 		draw_rect(Rect2(Vector2.ZERO, size), Color(0, 0, 0, 0.55))
 		draw_string(font, Vector2(0, size.y * 0.5), "WRECKED", HORIZONTAL_ALIGNMENT_CENTER, size.x, 64, Art.RUSTBORN_RED.lightened(0.3))
 		draw_string(font, Vector2(0, size.y * 0.5 + 50), "Tap to restart", HORIZONTAL_ALIGNMENT_CENTER, size.x, 28, TEXT)

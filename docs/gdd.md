@@ -28,6 +28,7 @@ Engine: **Godot 4** (decided 2026-12-03, see `docs/engine-comparison.md`). Mobil
 | Mission 1: on loss | Restart the whole mission (no checkpoints) |
 | Mission 1: truck attacks | Trucks fight back with dodgeable attacks, plus obstacles. Escort trucks: rear turret. Cargo truck: harpoon, broken free with boost |
 | Mission 1: vehicle health | The player's vehicle has health; if it is wrecked, the mission is lost |
+| Mission 1: length | Short for mobile, about 1–1.5 min |
 | Mission 1: stars | ★ win · ★★ all escorts destroyed · ★★★ finish under the target time |
 
 ## Core Loop (MVP)
@@ -53,7 +54,7 @@ Rejected: "fuel running out" missions. Do not propose them again.
 
 ### Mission 1 – "Chase the Rustborn Convoy" (draft)
 - **Story:** the Rustborn stole a water pump from the Brass Covenant. Catch the convoy before it reaches the fortress.
-- **Length:** about 3–4 minutes.
+- **Length:** short, for mobile: about 1–1.5 minutes for a win (decided 2026-12-03; replaces the earlier 3–4 minute draft).
 - **Flow:**
   1. The convoy starts with a head start; a distance bar shows the gap to the fortress.
   2. 3–4 raider bikes drop back as escorts. The auto-gun handles them, or the player rams them.
@@ -66,9 +67,12 @@ Rejected: "fuel running out" missions. Do not propose them again.
 - **Track:** canyon → dry riverbed → ruined highway, with shortcuts for skilled drivers.
 - **Rewards:** scrap per destroyed vehicle, an XMR bonus for a fast finish.
 - **Stars:** ★ = win · ★★ = also destroy all escorts (bikes + both escort trucks) · ★★★ = also finish under the target time (value set in playtesting).
+- **Build status:** first playable build done (2026-12-03). See `docs/mission1.md` for what's built and the current balance values.
+- **Prototype values (not final, tune in playtests):** convoy 20 m/s with a 400 m head start; trucks are armoured (auto-gun does 50%, so ramming matters); 3-star time 1:30; scrap 5 / 20 / 40 per bike / escort / cargo; +50 XMR for a fast finish.
 
 ## Prototype
-- **Prototype 1 – driving & combat feel** (MVP spike): arcade car, touch controls, chase camera, auto-gun, boost, ramming, steam blast, dummy targets. See `docs/prototype.md`.
+- **Prototype 1 – driving & combat feel** (MVP spike): arcade car, touch controls, chase camera, auto-gun, boost, ramming, steam blast, dummy targets. See `docs/prototype.md`. Playtested 2026-12-03: driving feels good; the auto-gun may be too strong.
+- **Mission 1** first playable build: see `docs/mission1.md`.
 
 ## Economy (to be detailed)
 - Sources: scrap from destroyed vehicles, mission rewards, time bonuses.
@@ -86,4 +90,5 @@ Vehicle upgrades (armour, engine, gun, special weapon) unlock harder missions.
 - Real cryptocurrency payments
 
 ## Open Questions
-1. Prototype playtest: does the driving and combat feel right on a phone? (checklist in `docs/prototype.md`)
+1. Mission 1 balance after a human playtest: turret damage, harpoon, 3-star time.
+2. Auto-gun strength: trucks now take 50% gun damage. Is that enough, or should the gun itself be weaker?

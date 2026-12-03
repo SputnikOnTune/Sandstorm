@@ -23,8 +23,27 @@ Everything is built in code (`scripts/`), with no imported assets, so it's easy 
 
 ## How to run
 1. Install **Godot 4.4** (standard build, not .NET).
-2. In Godot: *Import* → choose `project.godot` in this repo → *Run* (F5).
-3. Desktop keys: WASD or arrows to drive, Shift/Space to boost, E for steam blast, R to restart. Clicking the on-screen buttons with the mouse also works.
+2. In Godot: *Import* → choose `project.godot` in this repo → *Run* (F5). The menu offers Mission 1 and the test arena.
+3. Desktop keys (also on a Mac): WASD or arrows to drive, Shift/Space to boost, E for steam blast, R to restart. Clicking the on-screen buttons with the mouse also works.
+
+### On a Mac
+1. Download **Godot 4.4.1** for macOS (standard, not .NET) from the [Godot download archive](https://godotengine.org/download/archive/4.4.1-stable/). Unzip it and move `Godot.app` to *Applications*.
+2. Get the project:
+   ```
+   git clone https://github.com/SputnikOnTune/Sandstorm.git
+   cd Sandstorm
+   ```
+   (Until PR #1 is merged, also run `git checkout ccr-d3f6205f-trknxl`.)
+3. Open Godot → *Import* → choose `Sandstorm/project.godot` → *Import & Edit* → press **⌘B** (or the ▶ button) to run.
+   Or from the terminal, in the `Sandstorm` folder: `/Applications/Godot.app/Contents/MacOS/Godot --path .`
+4. Smoke test on the Mac:
+   ```
+   /Applications/Godot.app/Contents/MacOS/Godot --headless --path . --import
+   /Applications/Godot.app/Contents/MacOS/Godot --headless --path . --fixed-fps 60 -s tools/smoke_test.gd
+   ```
+
+### On an iPhone
+Exporting to iOS needs a Mac with **Xcode** and an Apple developer account (a free account works for your own device). In Godot: *Editor → Manage Export Templates* → download; then *Project → Export* → add an **iOS** preset → export the Xcode project, open it in Xcode, and run it on the connected iPhone.
 
 ### On an Android phone
 1. In Godot: *Editor → Manage Export Templates* → download the templates.

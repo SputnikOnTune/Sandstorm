@@ -17,7 +17,7 @@ signal special_used(cooldown: float)
 @export var special_damage: float = 35.0
 
 var car: Car
-var current_target: TargetDummy = null
+var current_target: Enemy = null
 var special_remaining: float = 0.0
 
 var _fire_timer: float = 0.0
@@ -30,7 +30,7 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if car == null or car.is_wrecked:
+	if car == null or car.is_wrecked or not car.controls_enabled:
 		current_target = null
 		return
 	_fire_timer -= delta
@@ -47,15 +47,15 @@ func _physics_process(delta: float) -> void:
 
 
 ## Nearest living enemy inside the cone in front of the car.
-func _find_target() -> TargetDummy:
+func _find_target() -> Enemy:
 	var origin := car.model.global_position
 	var forward := car.get_forward()
 	var flat_forward := Vector3(forward.x, 0.0, forward.z).normalized()
 	var cos_limit := cos(deg_to_rad(gun_cone_deg))
-	var best: TargetDummy = null
+	var best: Enemy = null
 	var best_dist := gun_range
 	for node in get_tree().get_nodes_in_group("enemies"):
-		var t := node as TargetDummy
+		var t := node as Enemy
 		if t == null or not t.is_alive():
 			continue
 		var to_target := t.global_position - origin
@@ -88,12 +88,12 @@ func _fire() -> void:
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)
 	var end := aim
 	if hit.is_empty():
-		current_target.take_hit(gun_damage, aim)
+		current_target.take_hit(gun_damage * current_target.gun_damage_factor, aim)
 	else:
 		end = hit["position"]
 		var collider: Object = hit["collider"]
-		if collider is TargetDummy:
-			(collider as TargetDummy).take_hit(gun_damage, end)
+		if collider is Enemy:
+			(collider as Enemy).take_hit(gun_damage * (collider as Enemy).gun_damage_factor, end)
 	_spawn_tracer(from, end)
 
 
@@ -118,7 +118,7 @@ func _steam_blast() -> void:
 	special_used.emit(special_cooldown)
 	var center := car.model.global_position
 	for node in get_tree().get_nodes_in_group("enemies"):
-		var t := node as TargetDummy
+		var t := node as Enemy
 		if t != null and t.is_alive() and t.global_position.distance_to(center) <= special_radius:
 			t.take_hit(special_damage, t.global_position)
 	_spawn_blast_fx(center)
