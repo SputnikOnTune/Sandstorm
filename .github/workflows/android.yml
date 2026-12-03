@@ -31,15 +31,15 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "17"
 
       - name: Cache Godot downloads
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/godot-downloads
           key: godot-${{ env.GODOT_VERSION }}
@@ -105,7 +105,7 @@ jobs:
           test -s "build/sandstorm-${VERSION_NAME}.apk"
 
       - name: Upload APK to the workflow run
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: sandstorm-${{ env.VERSION_NAME }}-apk
           path: build/*.apk
