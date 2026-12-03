@@ -8,8 +8,8 @@ signal health_changed(value: float, max_value: float)
 signal wrecked
 
 @export_group("Driving")
-@export var accel: float = 45.0          ## Top speed ≈ accel / drag (m/s).
-@export var boost_accel: float = 75.0
+@export var accel: float = 55.0          ## Top speed ≈ 30 m/s with these values.
+@export var boost_accel: float = 90.0     ## Boost top speed ≈ 48 m/s.
 @export var reverse_accel: float = 25.0
 @export var brake_accel: float = 70.0
 @export var drag: float = 1.5
@@ -124,7 +124,7 @@ func _physics_process(delta: float) -> void:
 				drive = (brake_accel if forward_speed > 1.0 else reverse_accel) * PlayerInput.throttle
 		ball.apply_central_force(forward * drive * ball.mass)
 
-		# Drag along the ground sets the top speed (accel / drag).
+		# Drag along the ground (plus rolling losses) sets the top speed.
 		var planar := vel - normal * vel.dot(normal)
 		ball.apply_central_force(-planar * drag * ball.mass)
 
@@ -171,7 +171,7 @@ func _build_ball() -> void:
 	physics.bounce = 0.0
 	ball.physics_material_override = physics
 	ball.gravity_scale = 1.6       # Snappier landings than real gravity.
-	ball.angular_damp = 3.0
+	ball.angular_damp = 0.5       # Higher values act like extra drag on a rolling ball.
 	ball.continuous_cd = true
 	ball.can_sleep = false
 	ball.contact_monitor = true

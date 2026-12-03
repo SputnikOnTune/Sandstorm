@@ -36,13 +36,22 @@ All of these are `@export` values, so they can be changed in the code or in the 
 
 | File | Value | Default | Effect |
 |---|---|---|---|
-| `car.gd` | `accel` / `drag` | 45 / 1.5 | Top speed ≈ accel ÷ drag = 30 m/s (108 km/h) |
-| `car.gd` | `boost_accel` | 75 | Boost top speed ≈ 50 m/s |
+| `car.gd` | `accel` / `drag` | 55 / 1.5 | Top speed ≈ 30 m/s (108 km/h), reached in about 3 s (measured) |
+| `car.gd` | `boost_accel` | 90 | Boost top speed ≈ 48 m/s (measured) |
 | `car.gd` | `grip` | 6 | Higher = less drift |
 | `car.gd` | `steer_speed` | 2.4 | Turn rate |
 | `car_weapons.gd` | `gun_cone_deg`, `gun_range` | 35°, 60 m | How easily the gun locks on |
 | `car_weapons.gd` | `fire_interval`, `gun_damage` | 0.12 s, 3 | ≈ 25 damage/s. A bike (30 HP) goes down in about 1.2 s |
 | `car_weapons.gd` | `special_cooldown`, `special_radius` | 6 s, 14 m | Steam blast |
+
+## Automated smoke test
+Checks driving, steering, boost, the steam blast, the auto-gun killing targets and wrecking, with no window:
+
+```
+godot --headless --path . --fixed-fps 60 -s tools/smoke_test.gd
+```
+
+Exit code 0 = pass. It can't judge the *feel*; that needs the phone checklist below.
 
 ## Playtest checklist (on a real phone)
 - [ ] Holds 60 FPS (at least 30) on a mid-range phone
