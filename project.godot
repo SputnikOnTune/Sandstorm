@@ -13,6 +13,7 @@ config/features=PackedStringArray("4.4", "Mobile")
 [autoload]
 
 PlayerInput="*res://scripts/player_input.gd"
+GameState="*res://scripts/game_state.gd"
 
 [display]
 

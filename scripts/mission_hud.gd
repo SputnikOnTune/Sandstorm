@@ -1,9 +1,10 @@
 class_name MissionHud
 extends Control
 ## Mission overlay: distance bar to the fortress, timer, attack warnings,
-## banners and the result screen (stars, time, scrap, RETRY / MENU).
+## banners and the result screen (stars, time, scrap, crates; ON TO <town> or RETRY / BACK TO TOWN).
 
 const MENU_SCENE := "res://scenes/menu.tscn"
+const TOWN_SCENE := "res://scenes/town.tscn"
 const TEXT := Color(1.0, 0.96, 0.88)
 const PANEL := Color(0.17, 0.14, 0.13, 0.85)
 const RESULT_DELAY := 1.2
@@ -51,13 +52,21 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch and (event as InputEventScreenTouch).pressed:
 		var pos := (event as InputEventScreenTouch).position
 		if _retry_rect.has_point(pos):
-			get_tree().reload_current_scene()
+			_primary_action()
 		elif _menu_rect.has_point(pos):
-			get_tree().change_scene_to_file(MENU_SCENE)
+			get_tree().change_scene_to_file(TOWN_SCENE)   # Lost: back to the town you set off from.
 	elif event is InputEventKey:
 		var key := event as InputEventKey
 		if key.pressed and not key.echo and (key.physical_keycode == KEY_ENTER or key.physical_keycode == KEY_SPACE):
-			get_tree().reload_current_scene()
+			_primary_action()
+
+
+## Won: drive on to the next town. Lost: restart the whole mission.
+func _primary_action() -> void:
+	if mission.state == Mission1.State.WON:
+		get_tree().change_scene_to_file(TOWN_SCENE)
+	else:
+		get_tree().reload_current_scene()
 
 
 func _draw() -> void:
@@ -164,12 +173,21 @@ func _draw_results(font: Font) -> void:
 	var lines := "Time %s     Scrap +%d" % [_time(mission.elapsed), mission.scrap]
 	if won:
 		lines += "     XMR bonus +%d" % mission.xmr_bonus
-	draw_string(font, Vector2(cx, y + 262), lines, HORIZONTAL_ALIGNMENT_CENTER, w, 22, TEXT)
+	draw_string(font, Vector2(cx, y + 252), lines, HORIZONTAL_ALIGNMENT_CENTER, w, 22, TEXT)
+	var crates := "Crates broken: %d" % mission.crates_lost.size()
+	if not won:
+		crates = "Retry starts again with your cargo and armour from %s." % mission.from_town
+	draw_string(font, Vector2(cx, y + 284), crates, HORIZONTAL_ALIGNMENT_CENTER, w, 17, TEXT.darkened(0.15))
 
-	_retry_rect = Rect2(size.x * 0.5 - 240, y + 310, 220, 80)
-	_menu_rect = Rect2(size.x * 0.5 + 20, y + 310, 220, 80)
-	_button(_retry_rect, "RETRY", Art.NEON_CYAN, font)
-	_button(_menu_rect, "MENU", Art.BRASS, font)
+	if won:
+		_retry_rect = Rect2(size.x * 0.5 - 200, y + 310, 400, 80)
+		_menu_rect = Rect2()
+		_button(_retry_rect, "ON TO " + mission.to_town.to_upper(), Art.NEON_CYAN, font)
+	else:
+		_retry_rect = Rect2(size.x * 0.5 - 270, y + 310, 250, 80)
+		_menu_rect = Rect2(size.x * 0.5 + 20, y + 310, 250, 80)
+		_button(_retry_rect, "RETRY", Art.NEON_CYAN, font)
+		_button(_menu_rect, "BACK TO TOWN", Art.BRASS, font)
 
 
 func _button(rect: Rect2, label: String, ring: Color, font: Font) -> void:

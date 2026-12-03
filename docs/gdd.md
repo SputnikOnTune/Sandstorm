@@ -23,6 +23,11 @@ Engine: **Godot 4** (decided 2026-12-03, see `docs/engine-comparison.md`). Mobil
 | Tracks | Real racing tracks with free steering (not lane-based runners) |
 | On-foot / leaving the car | Later |
 | Currency | XMR, fictional and in-game only |
+| Towns | After every mission the player arrives in a different town (2026-12-03) |
+| Trade | Each town makes its own product and wants specific products; prices differ, so trading between towns pays (2026-12-03) |
+| Towns & trading scope | **MVP** (2026-12-03) |
+| Route | **Fixed loop**: each mission leads to a set town (2026-12-03) |
+| Cargo risk | **Damage in a mission breaks crates** (2026-12-03) |
 | Art style | Low-poly (see `docs/art-style.md`) |
 | Engine | Godot 4 |
 | Mission 1: on loss | Restart the whole mission (no checkpoints) |
@@ -34,6 +39,8 @@ Engine: **Godot 4** (decided 2026-12-03, see `docs/engine-comparison.md`). Mobil
 ## Core Loop (MVP)
 Drive out → fight raiders and collect scrap → return to town → sell for XMR → upgrade the vehicle → unlock more dangerous areas.
 
+_With towns (MVP, decided 2026-12-03):_ buy the local product → drive the mission road to the next town → sell cargo and scrap → repair and upgrade → pick up the next cargo.
+
 ## Player & Controls (touch)
 - Left thumb: a floating joystick. Left/right steers, up = gas, down = brake / reverse (decided 2026-12-03; replaces separate gas and brake buttons).
 - Right thumb: boost and special-weapon buttons.
@@ -42,6 +49,8 @@ Drive out → fight raiders and collect scrap → return to town → sell for XM
 
 ## World Structure
 - MVP: **one desert zone** with a hub town plus several mission tracks.
+  - **Replaced (2026-12-03):** instead of one hub town, the MVP has 3 towns on a fixed loop; every mission is the road to the next town.
+- Towns and lore: see `docs/lore.md`.
 - Starting factions: Rustborn (scrap-gang nomads), Brass Covenant (steam-engineering guild, controls water), Neon Remnant (ex-corporate survivors), Ghost Drones (autonomous machines).
 
 ## Missions
@@ -74,9 +83,41 @@ Rejected: "fuel running out" missions. Do not propose them again.
 - **Prototype 1 – driving & combat feel** (MVP spike): arcade car, touch controls, chase camera, auto-gun, boost, ramming, steam blast, dummy targets. See `docs/prototype.md`. Playtested 2026-12-03: driving feels good; the auto-gun may be too strong.
 - **Mission 1** first playable build: see `docs/mission1.md`.
 
+## Towns & Trading (MVP)
+Decided 2026-12-03: after every mission you arrive in a different town; each town makes one product and wants others; prices differ, so trading pays. Towns and trading are **MVP**, the route is a **fixed loop**, and **damage in a mission breaks crates**. Prices, cargo size and the crate-loss rate below are first values to tune in playtests.
+
+**Route (fixed loop):** the missions are the roads between towns:
+
+| Road (mission) | From → to | Fits because |
+|---|---|---|
+| Mission 1: Chase the convoy | Cinder Cross → Sump City | You bring the stolen pump back to the Covenant |
+| Protect a water tanker | Sump City → Static Mile | Water is what Static Mile wants |
+| Escape the sandstorm | Static Mile → Cinder Cross | Closes the loop |
+
+**Goods** (each town wants what the previous town on the loop makes):
+
+| Good | Made in (cheap) | Wanted in (premium) | Elsewhere |
+|---|---|---|---|
+| Cactus jerky | Cinder Cross: 10 XMR | Sump City: 40 XMR | 20 XMR |
+| Water | Sump City: 15 XMR | Static Mile: 60 XMR | 30 XMR |
+| Glowchips | Static Mile: 25 XMR | Cinder Cross: 100 XMR | 50 XMR |
+| Scrap (from wrecks) | — | Sells everywhere | 1 XMR per scrap point |
+
+Rule of thumb: 50% of the base price where it's made, 200% where it's wanted, 100% elsewhere. Driving the loop in order pays every time; driving backwards doesn't.
+
+**Cargo:** the car starts with 4 crate slots. Bigger cargo racks are an upgrade (a new XMR sink). Full cargo pays 120–300 XMR per road, on top of scrap and mission rewards.
+
+**Risk (decided):** damage in a mission breaks crates. Value now: **one crate per 40 damage** (25 broke 3 of 4 crates on almost every autopilot run, which made trading pointless; 40 breaks 0–2). That ties combat to trade: driving well protects your profit.
+
+**Town screen:** a 2D screen with the trader's portrait and a greeting, the market (buy / sell, sell scrap), the garage (repair) and the road on. No 3D town.
+
+**Build status (2026-12-03):** done: saved progress (XMR, scrap, cargo, town, armour), all 3 town screens, Mission 1 as the road Cinder Cross → Sump City with cargo crates on the car that break with damage. Not built yet: the tanker and sandstorm roads; their towns offer a clearly marked **"skip road (prototype)"** so the whole loop can be tested. Cargo racks (upgrade) are not built yet.
+
+**Other first values:** new game starts with 100 XMR and 4 crate slots; repairs cost 0.5 XMR per armour point; armour carries over between roads (repair in town); losing a mission restarts it with the cargo and armour you set off with.
+
 ## Economy (to be detailed)
-- Sources: scrap from destroyed vehicles, mission rewards, time bonuses.
-- Sinks: vehicle upgrades, repairs, special weapons.
+- Sources: scrap from destroyed vehicles, mission rewards, time bonuses, **trading profit** (see Towns & Trading).
+- Sinks: vehicle upgrades, repairs, special weapons, **buying trade goods, cargo racks** (see Towns & Trading).
 
 ## Progression (to be detailed)
 Vehicle upgrades (armour, engine, gun, special weapon) unlock harder missions.
@@ -86,7 +127,7 @@ Vehicle upgrades (armour, engine, gun, special weapon) unlock harder missions.
 - Leaving the vehicle / on-foot looting (Later)
 - Manual-aim mode (Later)
 - Open world
-- Convoy trading routes (Dream)
+- Convoy trading routes (Dream). ⚠ **Conflict (2026-12-03):** trading between towns is now decided. This line meant a bigger system (your own convoy of trucks on trade routes); it stays Dream unless decided otherwise.
 - Real cryptocurrency payments
 
 ## Open Questions

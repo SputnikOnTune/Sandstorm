@@ -49,6 +49,14 @@ var _gate_warning_given: bool = false
 var _off_track_time: float = 0.0
 ## How often the car was put back on the track (for tests and balancing).
 var track_resets: int = 0
+## The player's trade cargo on this road (a copy; GameState only changes on arrival).
+var trade_cargo: Dictionary = {}
+var crates_lost: Array[String] = []
+## Town names for the result screen (the road from GameState: departure -> destination).
+var from_town: String = ""
+var to_town: String = ""
+var _start_health: float = 100.0
+var _damage_steps: int = 0   # How many DAMAGE_PER_BROKEN_CRATE steps have been counted.
 var _rng := RandomNumberGenerator.new()
 
 
@@ -137,7 +145,26 @@ func _finish(won: bool, reason: String) -> void:
 			if elapsed < TARGET_TIME:
 				stars = 3
 		xmr_bonus = FAST_BONUS_XMR if elapsed < TARGET_TIME else 0
+		GameState.complete_road({
+			"scrap": scrap, "xmr_bonus": xmr_bonus, "stars": stars, "time": elapsed,
+			"car_health": car.health, "cargo": trade_cargo, "crates_lost": crates_lost,
+		})
 	state_changed.emit(state)
+
+
+## Damage breaks crates: one for every DAMAGE_PER_BROKEN_CRATE taken this road.
+func _on_car_health_changed(value: float, _max_value: float) -> void:
+	if state != State.RUNNING:
+		return
+	var steps := int((_start_health - value) / GameState.DAMAGE_PER_BROKEN_CRATE)
+	var due := steps - _damage_steps
+	if due <= 0:
+		return
+	_damage_steps = steps
+	for good in GameState.break_crates(trade_cargo, due):
+		crates_lost.append(good)
+		car.break_crate()
+		banner.emit("A crate of %s broke!" % String(TradeData.GOODS[good]["name"]).to_lower(), Art.COPPER.lightened(0.3))
 
 
 func _set_running(running: bool) -> void:
@@ -287,6 +314,14 @@ func _spawn_player() -> void:
 	car.position = start.origin
 	car.start_yaw = Vector3.FORWARD.signed_angle_to(track.forward_at(PLAYER_START), Vector3.UP)
 	add_child(car)
+	# Bring the car's armour and cargo from the town the player set off from.
+	from_town = TradeData.town_name(GameState.town)
+	to_town = TradeData.town_name(GameState.current_road()["to"])
+	car.health = GameState.car_health
+	_start_health = car.health
+	trade_cargo = GameState.cargo.duplicate()
+	car.set_crates(GameState.cargo_count())
+	car.health_changed.connect(_on_car_health_changed)
 	var camera := ChaseCamera.new()
 	camera.car = car
 	add_child(camera)

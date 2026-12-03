@@ -28,6 +28,8 @@ var _result_frame := -1
 var _shot_every := 600
 var _bike_deaths: Array[String] = []
 var _hooked := false
+var _save_backup := ""
+var _gs: Node
 
 
 func _initialize() -> void:
@@ -35,6 +37,12 @@ func _initialize() -> void:
 	seed(int(seed_text) if seed_text != "" else 1)
 	var skill_text := OS.get_environment("BOT_SKILL")
 	_skill = float(skill_text) if skill_text != "" else 1.0
+	# Start as a new game in Cinder Cross with 4 crates of jerky; restore the real save afterwards.
+	_gs = root.get_node("GameState")
+	if FileAccess.file_exists(_gs.SAVE_PATH):
+		_save_backup = FileAccess.get_file_as_string(_gs.SAVE_PATH)
+	_gs.new_game(false)
+	_gs.cargo = {"jerky": 4}
 	_mission = load("res://scenes/mission1.tscn").instantiate()
 	root.add_child(_mission)
 	current_scene = _mission
@@ -70,10 +78,13 @@ func _on_state(state: int) -> void:
 		print("damage taken by source: ", car.damage_by_source)
 		print("put back on track: %d times" % _mission.track_resets)
 		print("bikes destroyed at: ", _bike_deaths)
+		print("crates broken: %d of 4 %s" % [_mission.crates_lost.size(), _mission.crates_lost])
+		if state == 2:
+			print("arrived in: %s with cargo %s, scrap %d, xmr %d" % [_gs.town, _gs.cargo, _gs.scrap, _gs.xmr])
 		print("bikes alive %d/%d, escort trucks alive %d/2, cargo health %.0f" % [
 			alive, _mission.bikes.size(), escorts_alive, _mission.cargo.health])
 		if OS.get_environment("WAIT_RESULTS") == "" and _shot_dir == "":
-			quit(0)
+			_end(0)
 		_result_frame = _frame
 
 
@@ -83,13 +94,13 @@ func _process(delta: float) -> bool:
 		# Result screen appears after a short delay; capture it, then stop.
 		if _frame == _result_frame + 120:
 			_screenshot("result")
-			quit(0)
+			_end(0)
 		return false
 	if _shot_dir != "" and _frame % _shot_every == 0:
 		_screenshot("f%05d_t%05.1f" % [_frame, _mission.elapsed])
 	if _shot_dir != "" and _mission.elapsed > 22.0:
 		if OS.get_environment("SHOT_UNTIL") != "" and _mission.elapsed > float(OS.get_environment("SHOT_UNTIL")):
-			quit(0)
+			_end(0)
 	if _mission.state != 1:   # only drive while RUNNING
 		return false
 	if not _hooked:   # the mission builds its enemies in _ready, after _initialize
@@ -98,7 +109,7 @@ func _process(delta: float) -> bool:
 			b.destroyed.connect(func(_e) -> void: _bike_deaths.append("%.0fs" % _mission.elapsed))
 	if _mission.elapsed > MAX_SECONDS:
 		print("TIMEOUT")
-		quit(1)
+		_end(1)
 		return false
 	var car = _mission.car
 	var track = _mission.track
@@ -174,3 +185,13 @@ func _screenshot(name: String) -> void:
 	var path := _shot_dir.path_join("%s.png" % name)
 	image.save_png(path)
 	print("screenshot ", path, " ", image.get_size())
+
+
+func _end(code: int) -> void:
+	if _save_backup != "":
+		var f := FileAccess.open(_gs.SAVE_PATH, FileAccess.WRITE)
+		f.store_string(_save_backup)
+		f.close()
+	elif FileAccess.file_exists(_gs.SAVE_PATH):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(_gs.SAVE_PATH))
+	quit(code)
