@@ -1,0 +1,59 @@
+# Prototype 1 – Driving & Combat Feel
+
+_Tag: MVP spike. Started 2026-12-03. Engine: Godot 4.4._
+
+## Goal
+Find out whether driving and shooting **feel good on a phone** before building Mission 1. This is a test ground, not a mission.
+
+## What's in it
+| Feature | How it works |
+|---|---|
+| Arcade car | "Sphere car": an invisible rolling ball does the physics, and the car body follows it and turns with the steering. Forgiving and easy to tune |
+| Touch controls | Left half: drag left/right to steer. Right side: GAS, BRAKE, BOOST, STEAM. All buttons are well over 48 px |
+| Chase camera | Third-person, behind the car. The field of view widens while boosting |
+| Auto-gun | Fires at the nearest enemy inside a 35° cone ahead, within 60 m |
+| Boost | A meter that drains while boosting and refills on its own |
+| Ramming | Hitting an enemy at over 8 m/s damages it. You take a little damage too |
+| Special: steam blast | Damages everything within 14 m. 6 s cooldown |
+| Targets | 6 Rustborn raider bikes driving loops, plus 8 barrel stacks. They respawn after 5 s and give scrap |
+| Test arena | Walled desert, 300 × 300 m, with rocks, 3 ramps, a water tower and a neon sign |
+| HUD | Armour, boost, speed, scrap, FPS. "WRECKED → tap to restart" |
+
+Everything is built in code (`scripts/`), with no imported assets, so it's easy to read and change.
+
+## How to run
+1. Install **Godot 4.4** (standard build, not .NET).
+2. In Godot: *Import* → choose `project.godot` in this repo → *Run* (F5).
+3. Desktop keys: WASD or arrows to drive, Shift/Space to boost, E for steam blast, R to restart. Clicking the on-screen buttons with the mouse also works.
+
+### On an Android phone
+1. In Godot: *Editor → Manage Export Templates* → download the templates.
+2. Set up the Android SDK path in *Editor Settings → Export → Android*.
+3. *Project → Export* → add an **Android** preset → *Export Project* (APK), or use one-click deploy over USB.
+
+## Tuning knobs
+All of these are `@export` values, so they can be changed in the code or in the Inspector while the game runs (Remote tree):
+
+| File | Value | Default | Effect |
+|---|---|---|---|
+| `car.gd` | `accel` / `drag` | 45 / 1.5 | Top speed ≈ accel ÷ drag = 30 m/s (108 km/h) |
+| `car.gd` | `boost_accel` | 75 | Boost top speed ≈ 50 m/s |
+| `car.gd` | `grip` | 6 | Higher = less drift |
+| `car.gd` | `steer_speed` | 2.4 | Turn rate |
+| `car_weapons.gd` | `gun_cone_deg`, `gun_range` | 35°, 60 m | How easily the gun locks on |
+| `car_weapons.gd` | `fire_interval`, `gun_damage` | 0.12 s, 3 | ≈ 25 damage/s. A bike (30 HP) goes down in about 1.2 s |
+| `car_weapons.gd` | `special_cooldown`, `special_radius` | 6 s, 14 m | Steam blast |
+
+## Playtest checklist (on a real phone)
+- [ ] Holds 60 FPS (at least 30) on a mid-range phone
+- [ ] Steering with the left thumb feels precise, not twitchy
+- [ ] The buttons are reachable without looking
+- [ ] The auto-gun locks on to what the player expects
+- [ ] Ramming feels powerful
+- [ ] Boost feels fast; the FOV kick is noticeable but not nauseating
+- [ ] Ramps and jumps land forgivingly
+
+If the feel is clearly wrong after tuning, revisit the engine choice (runner-up: Unity 6) while it's still cheap.
+
+## Not in this prototype
+Enemies that shoot back, mission flow, convoy, track, scrap economy, sound, real art.

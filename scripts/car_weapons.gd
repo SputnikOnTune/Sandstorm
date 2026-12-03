@@ -1,0 +1,147 @@
+class_name CarWeapons
+extends Node3D
+## Auto-aim main gun (fires at the nearest enemy ahead, no aiming needed)
+## and the one-button special weapon: a steam blast with a cooldown.
+
+signal special_used(cooldown: float)
+
+@export_group("Auto-gun")
+@export var gun_range: float = 60.0
+@export var gun_cone_deg: float = 35.0   ## Half-angle of the "ahead" cone.
+@export var fire_interval: float = 0.12
+@export var gun_damage: float = 3.0
+
+@export_group("Steam blast")
+@export var special_cooldown: float = 6.0
+@export var special_radius: float = 14.0
+@export var special_damage: float = 35.0
+
+var car: Car
+var current_target: TargetDummy = null
+var special_remaining: float = 0.0
+
+var _fire_timer: float = 0.0
+var _tracer_material: StandardMaterial3D
+
+
+func _ready() -> void:
+	_tracer_material = Art.neon(Art.COPPER.lightened(0.4), 4.0)
+	_tracer_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+
+
+func _physics_process(delta: float) -> void:
+	if car == null or car.is_wrecked:
+		current_target = null
+		return
+	_fire_timer -= delta
+	special_remaining = maxf(special_remaining - delta, 0.0)
+
+	current_target = _find_target()
+	_aim_turret(delta)
+	if current_target != null and _fire_timer <= 0.0:
+		_fire_timer = fire_interval
+		_fire()
+
+	if PlayerInput.consume_special() and special_remaining <= 0.0:
+		_steam_blast()
+
+
+## Nearest living enemy inside the cone in front of the car.
+func _find_target() -> TargetDummy:
+	var origin := car.model.global_position
+	var forward := car.get_forward()
+	var flat_forward := Vector3(forward.x, 0.0, forward.z).normalized()
+	var cos_limit := cos(deg_to_rad(gun_cone_deg))
+	var best: TargetDummy = null
+	var best_dist := gun_range
+	for node in get_tree().get_nodes_in_group("enemies"):
+		var t := node as TargetDummy
+		if t == null or not t.is_alive():
+			continue
+		var to_target := t.global_position - origin
+		var dist := to_target.length()
+		if dist > best_dist or dist < 0.5:
+			continue
+		var flat_dir := Vector3(to_target.x, 0.0, to_target.z).normalized()
+		if flat_dir.dot(flat_forward) < cos_limit:
+			continue
+		best = t
+		best_dist = dist
+	return best
+
+
+func _aim_turret(delta: float) -> void:
+	var desired := 0.0
+	if current_target != null:
+		var dir := current_target.global_position - car.turret.global_position
+		var local := car.model.global_basis.inverse() * dir
+		desired = atan2(-local.x, -local.z)
+	car.turret.rotation.y = lerp_angle(car.turret.rotation.y, desired, clampf(15.0 * delta, 0.0, 1.0))
+
+
+func _fire() -> void:
+	var from := car.muzzle.global_position
+	var aim := current_target.global_position + Vector3.UP * 0.3
+	var query := PhysicsRayQueryParameters3D.create(from, aim)
+	query.exclude = [car.ball.get_rid()]
+	query.collision_mask = 1
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	var end := aim
+	if hit.is_empty():
+		current_target.take_hit(gun_damage, aim)
+	else:
+		end = hit["position"]
+		var collider: Object = hit["collider"]
+		if collider is TargetDummy:
+			(collider as TargetDummy).take_hit(gun_damage, end)
+	_spawn_tracer(from, end)
+
+
+func _spawn_tracer(from: Vector3, to: Vector3) -> void:
+	var length := from.distance_to(to)
+	if length < 0.1:
+		return
+	var mesh := BoxMesh.new()
+	mesh.size = Vector3(0.07, 0.07, 1.0)
+	mesh.material = _tracer_material
+	var tracer := MeshInstance3D.new()
+	tracer.mesh = mesh
+	tracer.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	get_tree().current_scene.add_child(tracer)
+	tracer.look_at_from_position((from + to) * 0.5, to, Vector3.UP)
+	tracer.scale = Vector3(1.0, 1.0, length)
+	get_tree().create_timer(0.05).timeout.connect(tracer.queue_free)
+
+
+func _steam_blast() -> void:
+	special_remaining = special_cooldown
+	special_used.emit(special_cooldown)
+	var center := car.model.global_position
+	for node in get_tree().get_nodes_in_group("enemies"):
+		var t := node as TargetDummy
+		if t != null and t.is_alive() and t.global_position.distance_to(center) <= special_radius:
+			t.take_hit(special_damage, t.global_position)
+	_spawn_blast_fx(center)
+
+
+func _spawn_blast_fx(center: Vector3) -> void:
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.albedo_color = Color(1.0, 0.95, 0.85, 0.6)   # warm steam
+	var mesh := SphereMesh.new()
+	mesh.radius = 1.0
+	mesh.height = 2.0
+	mesh.radial_segments = 12
+	mesh.rings = 6
+	mesh.material = material
+	var fx := MeshInstance3D.new()
+	fx.mesh = mesh
+	fx.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	get_tree().current_scene.add_child(fx)
+	fx.global_position = center
+	fx.scale = Vector3.ONE * 0.5
+	var tween := fx.create_tween()
+	tween.tween_property(fx, "scale", Vector3.ONE * special_radius, 0.35)
+	tween.parallel().tween_property(material, "albedo_color:a", 0.0, 0.35)
+	tween.tween_callback(fx.queue_free)

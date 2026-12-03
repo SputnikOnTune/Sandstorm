@@ -5,7 +5,7 @@ _Last updated: 2026-12-03 (planning chat handoff)_
 ## Vision
 A 3D post-apocalyptic **arcade vehicle-combat** game. The setting is Mad Max mixed with steampunk (brass, steam, hand-built machines) and cyberpunk (neon, implants, drones, corporate ruins). Players pay with **XMR**, a fictional in-game currency styled after Monero (no real cryptocurrency).
 
-Engine: **not decided yet** (see `docs/engine-comparison.md`). Keep the design engine-agnostic. Mobile (touch) is a likely target.
+Engine: **Godot 4** (decided 2026-12-03, see `docs/engine-comparison.md`). Mobile (touch) is a likely target.
 
 ## Decisions so far
 
@@ -23,7 +23,8 @@ Engine: **not decided yet** (see `docs/engine-comparison.md`). Keep the design e
 | Tracks | Real racing tracks with free steering (not lane-based runners) |
 | On-foot / leaving the car | Later |
 | Currency | XMR, fictional and in-game only |
-| Art style | Low-poly |
+| Art style | Low-poly (see `docs/art-style.md`) |
+| Engine | Godot 4 |
 | Mission 1: on loss | Restart the whole mission (no checkpoints) |
 | Mission 1: truck attacks | Trucks fight back with dodgeable attacks, plus obstacles. Escort trucks: rear turret. Cargo truck: harpoon, broken free with boost |
 | Mission 1: vehicle health | The player's vehicle has health; if it is wrecked, the mission is lost |
@@ -66,6 +67,9 @@ Rejected: "fuel running out" missions. Do not propose them again.
 - **Rewards:** scrap per destroyed vehicle, an XMR bonus for a fast finish.
 - **Stars:** ★ = win · ★★ = also destroy all escorts (bikes + both escort trucks) · ★★★ = also finish under the target time (value set in playtesting).
 
+## Prototype
+- **Prototype 1 – driving & combat feel** (MVP spike): arcade car, touch controls, chase camera, auto-gun, boost, ramming, steam blast, dummy targets. See `docs/prototype.md`.
+
 ## Economy (to be detailed)
 - Sources: scrap from destroyed vehicles, mission rewards, time bonuses.
 - Sinks: vehicle upgrades, repairs, special weapons.
@@ -82,4 +86,4 @@ Vehicle upgrades (armour, engine, gun, special weapon) unlock harder missions.
 - Real cryptocurrency payments
 
 ## Open Questions
-1. Engine choice. See `docs/engine-comparison.md` (recommendation: Godot 4, runner-up Unity 6).
+1. Prototype playtest: does the driving and combat feel right on a phone? (checklist in `docs/prototype.md`)
