@@ -47,6 +47,5 @@ A simple bot chases the rear-most truck, rams with boost, dodges wind-ups, uses 
 Try other seeds with `SEED=3`. `BOT_SKILL=0.3` gives a sloppy driver who doesn't dodge.
 
 ## Known gaps
-- The mission is shorter than the GDD's 3–4 minutes: about 1–1.5 minutes when you win.
 - No sound, no real art (code-built placeholder shapes).
 - Bikes and trucks pass through each other, and the bikes ignore the walls (they follow the track).

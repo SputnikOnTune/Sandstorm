@@ -28,6 +28,7 @@ Engine: **Godot 4** (decided 2026-12-03, see `docs/engine-comparison.md`). Mobil
 | Mission 1: on loss | Restart the whole mission (no checkpoints) |
 | Mission 1: truck attacks | Trucks fight back with dodgeable attacks, plus obstacles. Escort trucks: rear turret. Cargo truck: harpoon, broken free with boost |
 | Mission 1: vehicle health | The player's vehicle has health; if it is wrecked, the mission is lost |
+| Mission 1: length | Short for mobile, about 1–1.5 min |
 | Mission 1: stars | ★ win · ★★ all escorts destroyed · ★★★ finish under the target time |
 
 ## Core Loop (MVP)
@@ -53,7 +54,7 @@ Rejected: "fuel running out" missions. Do not propose them again.
 
 ### Mission 1 – "Chase the Rustborn Convoy" (draft)
 - **Story:** the Rustborn stole a water pump from the Brass Covenant. Catch the convoy before it reaches the fortress.
-- **Length:** about 3–4 minutes.
+- **Length:** short, for mobile: about 1–1.5 minutes for a win (decided 2026-12-03; replaces the earlier 3–4 minute draft).
 - **Flow:**
   1. The convoy starts with a head start; a distance bar shows the gap to the fortress.
   2. 3–4 raider bikes drop back as escorts. The auto-gun handles them, or the player rams them.
@@ -89,6 +90,5 @@ Vehicle upgrades (armour, engine, gun, special weapon) unlock harder missions.
 - Real cryptocurrency payments
 
 ## Open Questions
-1. Mission 1 length: a win currently takes about 1–1.5 min, not 3–4 min. Make it longer (more convoy, longer track, tougher trucks) or accept a shorter mission?
-2. Mission 1 balance after a human playtest: turret damage, harpoon, 3-star time.
-3. Auto-gun strength: trucks now take 50% gun damage. Is that enough, or should the gun itself be weaker?
+1. Mission 1 balance after a human playtest: turret damage, harpoon, 3-star time.
+2. Auto-gun strength: trucks now take 50% gun damage. Is that enough, or should the gun itself be weaker?
