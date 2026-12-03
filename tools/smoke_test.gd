@@ -11,6 +11,7 @@ var _input: Node
 var _start: Vector3
 var _failures: Array[String] = []
 var _scrap_seen := 0
+const STICK := Vector2(160, 570)   # Left half of the screen, in viewport pixels.
 
 
 func _initialize() -> void:
@@ -29,16 +30,31 @@ func _process(_delta: float) -> bool:
 			quit(1)
 			return false
 		_start = _car.model.global_position
-		_input.set("touch_gas", true)
+		# Drive with the on-screen joystick, like a thumb would.
+		_touch(true, STICK)
+	elif _frame == 3:
+		_drag(STICK + Vector2(0, -120))   # push up = gas
+	elif _frame == 5:
+		var t: float = _input.get("throttle")
+		_check(t > 0.95, "joystick up gives full gas (throttle=%.2f)" % t)
 	elif _frame == 180:   # 3 s of gas
 		var speed: float = _car.get_speed()
 		_check(speed > 25.0, "car reaches speed under gas (%.1f m/s)" % speed)
 		_check(_car.model.global_position.distance_to(_start) > 20.0, "car moved forward")
-		_input.set("touch_steer", 1.0)
+		_drag(STICK + Vector2(120, -120))   # up-right = gas + steer right
 	elif _frame == 240:
 		var fwd: Vector3 = _car.get_forward()
-		_check(fwd.x > 0.2, "steering right turns the car right (forward=%s)" % fwd)
-		_input.set("touch_steer", 0.0)
+		_check(fwd.x > 0.2, "joystick right turns the car right (forward=%s)" % fwd)
+		_drag(STICK + Vector2(0, 120))   # pull down = brake
+	elif _frame == 242:
+		var t: float = _input.get("throttle")
+		_check(t < -0.95, "joystick down brakes (throttle=%.2f)" % t)
+		_touch(false, STICK)
+	elif _frame == 244:
+		var t: float = _input.get("throttle")
+		var s: float = _input.get("steer")
+		_check(absf(t) < 0.01 and absf(s) < 0.01, "releasing the joystick centres it")
+		_input.set("touch_gas", true)
 		_input.set("touch_boost", true)
 	elif _frame == 300:
 		_check(_car.boost_meter < _car.boost_max, "boost drains the meter (%.0f)" % _car.boost_meter)
@@ -65,3 +81,24 @@ func _check(ok: bool, what: String) -> void:
 	print(("ok   " if ok else "FAIL ") + what)
 	if not ok:
 		_failures.append(what)
+
+
+func _touch(pressed: bool, pos: Vector2) -> void:
+	var ev := InputEventScreenTouch.new()
+	ev.index = 0
+	ev.pressed = pressed
+	ev.position = _to_window(pos)
+	root.push_input(ev)
+
+
+func _drag(pos: Vector2) -> void:
+	var ev := InputEventScreenDrag.new()
+	ev.index = 0
+	ev.position = _to_window(pos)
+	root.push_input(ev)
+
+
+## Screen (viewport) position -> window position, which push_input expects.
+## In headless mode the window is tiny, so this scale matters.
+func _to_window(pos: Vector2) -> Vector2:
+	return root.get_final_transform() * pos
