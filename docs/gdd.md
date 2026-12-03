@@ -24,8 +24,9 @@ Engine: **not decided yet**. Keep the design engine-agnostic. Mobile (touch) is 
 | On-foot / leaving the car | Later |
 | Currency | XMR, fictional and in-game only |
 | Mission 1: on loss | Restart the whole mission (no checkpoints) |
-| Mission 1: truck attacks | Trucks fight back with dodgeable attacks, plus obstacles |
-| Mission 1: stars | Start with one star for winning; more star conditions later |
+| Mission 1: truck attacks | Trucks fight back with dodgeable attacks, plus obstacles. Escort trucks: rear turret. Cargo truck: harpoon, broken free with boost |
+| Mission 1: vehicle health | The player's vehicle has health; if it is wrecked, the mission is lost |
+| Mission 1: stars | ★ win · ★★ all escorts destroyed · ★★★ finish under the target time |
 
 ## Core Loop (MVP)
 Drive out → fight raiders and collect scrap → return to town → sell for XMR → upgrade the vehicle → unlock more dangerous areas.
@@ -56,11 +57,13 @@ Rejected: "fuel running out" missions. Do not propose them again.
   2. 3–4 raider bikes drop back as escorts. The auto-gun handles them, or the player rams them.
   3. The trucks drop obstacles: wrecks, spike traps, oil slicks.
   3a. The trucks also fight back with **dodgeable attacks**. Every attack is telegraphed (a visible wind-up or warning) and can be avoided by steering or boosting.
+      - Escort trucks: **rear turret** that fires bursts after a visible wind-up.
+      - Cargo truck: **harpoon** that latches on and pulls the player in; break free with **boost**.
   4. The convoy is 2 escort trucks plus the cargo truck at the front. Wreck them one after another.
-  5. Stop the cargo truck before the fortress gate = win. If it reaches the gate = lose, **restart the whole mission** (no checkpoints).
+  5. Stop the cargo truck before the fortress gate = win. If it reaches the gate, or the player's vehicle is wrecked (health reaches zero) = lose, **restart the whole mission** (no checkpoints).
 - **Track:** canyon → dry riverbed → ruined highway, with shortcuts for skilled drivers.
 - **Rewards:** scrap per destroyed vehicle, an XMR bonus for a fast finish.
-- **Stars:** for now only ★ = win. Conditions for ★★ and ★★★ are still open.
+- **Stars:** ★ = win · ★★ = also destroy all escorts (bikes + both escort trucks) · ★★★ = also finish under the target time (value set in playtesting).
 
 ## Economy (to be detailed)
 - Sources: scrap from destroyed vehicles, mission rewards, time bonuses.
@@ -78,8 +81,5 @@ Vehicle upgrades (armour, engine, gun, special weapon) unlock harder missions.
 - Real cryptocurrency payments
 
 ## Open Questions
-1. Mission 1: which attack each truck uses (suggested: escort trucks get a rear turret, the cargo truck gets a harpoon you break free from with boost).
-2. Mission 1: conditions for ★★ and ★★★ (suggested: all escorts destroyed; finish under a target time).
-3. Mission 1: does the player's vehicle have health and can it be wrecked, or is the only way to lose the convoy reaching the gate?
-4. Art style: low-poly (suggested), stylised, or realistic?
-5. Engine choice.
+1. Art style: low-poly (suggested), stylised, or realistic?
+2. Engine choice.
