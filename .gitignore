@@ -1,0 +1,9 @@
+# Godot
+.godot/
+/android/
+*.tmp
+# Export output
+/export/
+*.apk
+*.aab
+*.ipa
