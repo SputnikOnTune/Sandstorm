@@ -12,7 +12,7 @@ signal special_used(cooldown: float)
 @export var gun_damage: float = 3.0
 
 @export_group("Steam blast")
-@export var special_cooldown: float = 6.0
+@export var special_cooldown: float = 5.0
 @export var special_radius: float = 14.0
 @export var special_damage: float = 35.0
 

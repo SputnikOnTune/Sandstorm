@@ -57,7 +57,7 @@ Rejected: "fuel running out" missions. Do not propose them again.
 - **Length:** short, for mobile: about 1–1.5 minutes for a win (decided 2026-12-03; replaces the earlier 3–4 minute draft).
 - **Flow:**
   1. The convoy starts with a head start; a distance bar shows the gap to the fortress.
-  2. 3–4 raider bikes drop back as escorts. The auto-gun handles them, or the player rams them.
+  2. 3–4 raider bikes drop back as escorts. **Build (2026-12-03, after playtest feedback that the bikes were pointless):** they ride beside the player, outside the auto-gun's forward cone, and lunge in. The player rams them sideways, uses the steam blast, or brakes so they overshoot into the gun.
   3. The trucks drop obstacles: wrecks, spike traps, oil slicks.
   3a. The trucks also fight back with **dodgeable attacks**. Every attack is telegraphed (a visible wind-up or warning) and can be avoided by steering or boosting.
       - Escort trucks: **rear turret** that fires bursts after a visible wind-up.

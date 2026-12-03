@@ -12,7 +12,7 @@ Esc goes back to the menu; R restarts.
 | Track (≈ 3.8 km) | Canyon (tall cliffs) → dry riverbed (low banks, a U-bend) → ruined highway (concrete barriers, centre stripes) → Rustborn fortress gate |
 | Shortcut | The walls of the riverbed U-bend are open between its two legs. Cutting across saves about 500 m |
 | Convoy | Cargo truck at the front, two escort trucks behind it. 20 m/s, rear escort starts 400 m ahead |
-| Raider bikes | 4 bikes. From 6 s in, one drops back every 3 s; they weave ahead of you and sometimes swerve into you |
+| Raider bikes | 4 bikes. From 6 s in, one drops back every 3 s. They weave past you (harder to shoot: the gun does 50%), then ride **beside** you, outside the auto-gun's forward cone, and lunge in ("swipe": 6 damage and a sideways shove). Counters: ram them sideways (any light bump counts, ×3 damage), the steam blast (kills one outright), or brake so they overshoot into the gun |
 | Escort trucks | Rear turret: glows for 1.2 s (wind-up), then a 3-shot burst aimed where you *are* (steer sideways to dodge). They drop wrecks, spike strips and oil slicks when you're close behind |
 | Cargo truck | Harpoon: red aim line for 1.2 s, then the hook flies. If it hits, it drags you and drains armour until you **boost for 0.5 s** |
 | Win / lose | Win: cargo truck destroyed. Lose: it reaches the gate, or your car is wrecked. Restart = whole mission |
@@ -31,20 +31,22 @@ All are constants or `@export` values and easy to change.
 | Turret | `convoy_truck.gd` | 1.2 s wind-up, 3 shots × 3 damage, every 3.5–5.5 s |
 | Harpoon | `convoy_truck.gd` | 40 m range, 5 armour/s while hooked, break free with 0.5 s of boost |
 | Obstacles | `obstacle.gd` | Spikes 8, wreck 8 (only when hit fast), oil = 1.6 s with little grip |
-| Bike contact | `raider_bike.gd` | 6 damage, at most every 1.2 s per bike |
+| Bikes | `raider_bike.gd`, `mission1.gd` | 35 health, gun 50%, rams ×3 from 3 m/s. Swipe: 6 damage + shove, every 2.5–4 s per bike |
+| Steam blast | `car_weapons.gd` | 35 damage within 14 m, 5 s cooldown |
 | Ramming self-damage | `car.gd` | 0.15 per m/s of relative speed |
 | 3-star time | `mission1.gd` `TARGET_TIME` | 1:30 (placeholder) |
 | Scrap / XMR bonus | `mission1.gd` | Bike 5, escort 20, cargo 40 · +50 XMR under 1:30 (placeholders) |
 
-Autopilot results with these values (8 seeds): **7 wins, 1 loss**. A win takes about 55–85 s, and the bot usually finishes with 0–37 armour.
-Turret bolts are the biggest damage source.
+Autopilot results with these values (8 seeds): **5 wins, 3 losses**. A win takes about 70–75 s, and the bot finishes with 8–28 armour.
+Turret bolts are the biggest damage source (27–48 per run); bikes do 0–6.
+The bot dodges wind-ups and steers around obstacles, but it doesn't side-ram bikes. A player should do somewhat better.
 
 ## Autopilot test
 ```
 godot --headless --path . --import
 godot --headless --path . --fixed-fps 60 -s tools/mission_test.gd
 ```
-A simple bot chases the rear-most truck, rams with boost, dodges wind-ups, uses the steam blast and breaks free from the harpoon. It prints a timeline, the result and the **damage taken per source**. A run takes about 5 seconds.
+A simple bot chases the rear-most truck, rams with boost, dodges wind-ups, steers around obstacles, uses the steam blast (on bikes too) and breaks free from the harpoon. It prints a timeline, the result and the **damage taken per source**. A run takes about 5 seconds.
 Try other seeds with `SEED=3`. `BOT_SKILL=0.3` gives a sloppy driver who doesn't dodge.
 
 **Screenshots** (also on Linux without a screen):

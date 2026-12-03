@@ -21,9 +21,10 @@ const BIKE_INTERVAL := 3.0
 ## Placeholders until the economy is designed (docs/gdd.md).
 const TARGET_TIME := 90.0            ## ★★★ and the XMR fast-finish bonus.
 const FAST_BONUS_XMR := 50
-const HEALTH := {"bike": 30.0, "escort": 250.0, "cargo": 400.0}
+const HEALTH := {"bike": 35.0, "escort": 250.0, "cargo": 400.0}
 const OFF_TRACK_RESET := 1.5            ## Seconds off the road before the car is put back.
 const TRUCK_GUN_DAMAGE_FACTOR := 0.5   ## Trucks are armoured against the auto-gun.
+const BIKE_GUN_DAMAGE_FACTOR := 0.5    ## Weaving bikes are hard to hit; ram them or use steam.
 const SCRAP := {"bike": 5, "escort": 20, "cargo": 40}
 
 var state: int = State.COUNTDOWN
@@ -146,8 +147,9 @@ func _set_running(running: bool) -> void:
 		truck.active = running
 	for bike in bikes:
 		bike.active = running
+		# Bikes only chase the car while the mission runs (not in the countdown or after the end).
+		bike.car = car if running else null
 		if not running:
-			bike.car = null
 			bike.state = RaiderBike.State.WITH_CONVOY
 
 
@@ -308,6 +310,7 @@ func _spawn_convoy() -> void:
 		bike.convoy_speed = CONVOY_SPEED
 		bike.max_health = HEALTH["bike"]
 		bike.scrap_value = SCRAP["bike"]
+		bike.gun_damage_factor = BIKE_GUN_DAMAGE_FACTOR
 		add_child(bike)
 		bike.destroyed.connect(_on_enemy_destroyed)
 		bikes.append(bike)
