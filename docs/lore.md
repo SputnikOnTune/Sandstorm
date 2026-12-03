@@ -1,0 +1,93 @@
+# Wasteland – Lore & Canon
+
+_Created 2026-12-03. Every name, faction and fact used in the game goes here. Don't contradict it silently: if something new conflicts, flag it._
+
+## Tone
+Gritty, dusty and desperate (Mad Max), with dark humour and odd characters. Two kinds of technology clash:
+- **Steampunk / old world:** brass, boilers, pistons, valves, hand-made machines, workshops that smell of oil.
+- **Cyberpunk / remnants:** neon, cracked holo-screens, implants, rogue drones, corporate ruins.
+
+Scavenged tech is everywhere: a neon sign bolted to a steam truck, a cyber-arm powered by a pressure tank. Violence is implied and stylised, never gory.
+
+## The Collapse
+The grid failed, the corporations fell, and the water dried up. Fuel, water and working tech are now all that matters. Towns survive by making one thing well and trading for the rest, and the roads between them belong to whoever drives fastest.
+
+## XMR
+The wasteland's currency, styled after Monero: shiny coin-chips and ledger tokens. People trust it because nobody can trace it: no corporation, guild or gang can freeze your XMR. _In-game only; never real cryptocurrency._
+
+## Factions
+
+### Rustborn
+- **Pitch:** scrap-gang nomads who live for speed and the road.
+- **Look:** armoured convoys, spikes, rust, red paint.
+- **Motivation:** take what moves. A stolen pump is worth a season of water.
+- **Relations:** raid everyone; hate the Brass Covenant's "water tax"; sell scrap to anyone who pays.
+- **Speech:** loud, road slang, short. _"Nice wheels. Shame if they were ours."_
+
+### Brass Covenant
+- **Pitch:** a steam-engineering guild that controls the water pumps and the old workshops.
+- **Look:** brass, boilers, clean engineering, guild sashes with gauges as badges.
+- **Motivation:** keep the pumps running. Water is power, and the guild intends to stay in charge of both.
+- **Relations:** sell water to everyone at a price; at war with the Rustborn over stolen machinery; distrust the Neon Remnant's "unmaintainable" tech.
+- **Speech:** formal, technical, guild oaths. _"By valve and gauge, your payment is in order."_
+
+### Neon Remnant
+- **Pitch:** survivors of the old corporations, with implants and hoarded tech, living in towers lit by neon.
+- **Look:** dark chrome, neon trim, cracked holo-screens, polite smiles.
+- **Motivation:** keep the lights on and the old hierarchy alive. They have chips; they don't have water or food.
+- **Relations:** buy water from the Covenant (resentfully), avoid the Rustborn, study the Ghost Drones.
+- **Speech:** cold corporate euphemisms. _"Your contribution to our hydration initiative is noted."_
+
+### Ghost Drones
+- **Pitch:** autonomous machines still following their pre-Collapse orders.
+- **Look:** sun-yellowed white plastic, one glowing eye.
+- **Motivation:** unknown orders: patrol, survey, "protect company property".
+- **Relations:** hostile to anything that enters their zones; no town, no trade.
+- **Speech:** none, just a flat chime and a red eye.
+
+## Places
+
+### Gearjaw (Rustborn fortress)
+- **Pitch:** a rust fortress of welded truck chassis, where Rustborn convoys bring their loot.
+- **Look:** rust walls, brass-capped towers, red gate (seen at the end of Mission 1).
+- **Role:** the destination of the stolen-pump convoy in Mission 1. Not a trading town (hostile).
+
+### Trading towns
+After every mission the player arrives in a different town (decided 2026-12-03). Each town makes one product cheaply and is hungry for another, so carrying cargo between towns pays.
+
+#### Cinder Cross
+- **Pitch:** a neutral crossroads market in a burnt-out highway interchange; the starting town.
+- **Look:** stalls under collapsed overpasses, shade nets over cactus beds, a dead signal tower nobody can repair.
+- **Motivation:** stay neutral so everyone keeps coming to trade.
+- **Makes:** cactus jerky. **Wants:** glowchips, to bring the signal tower and the market lights back.
+- **Relations:** trades with everyone; pays Rustborn "road fees" to be left alone.
+- **Trader:** **Ma Tallow**, a jerky trader with a brass leg and a ledger she never shows anyone.
+  _"Chips, love. Bring me chips and I'll light this whole crossing up."_
+
+#### Sump City
+- **Pitch:** a Brass Covenant town built around a giant steam pump in a dried-up reservoir.
+- **Look:** brass pipes everywhere, steam vents, gauge towers, water rationed by guild clerks.
+- **Motivation:** keep the great pump running; get the stolen pump back from the Rustborn (Mission 1).
+- **Makes:** water. **Wants:** cactus jerky, because the pump crews work double shifts and there's no food grown here.
+- **Relations:** Brass Covenant seat in this zone; enemy of the Rustborn.
+- **Trader:** **Clerk Ordway**, a guild quartermaster who weighs everything twice.
+  _"Water at guild rate. Food at a premium. The pump crews must eat."_
+
+#### Static Mile
+- **Pitch:** a Neon Remnant enclave on a strip of half-dead neon towers.
+- **Look:** flickering signs, holo-ads for products that no longer exist, chrome doors and armed doormen.
+- **Motivation:** power the towers and keep living like it's before the Collapse.
+- **Makes:** glowchips (salvaged and reflashed circuit boards). **Wants:** water. The towers are dry.
+- **Relations:** buys Covenant water through middlemen; afraid of the Ghost Drones' "company property" zones.
+- **Trader:** **Vex-9**, a smiling broker with a glowing jaw implant.
+  _"Liquid assets, finally. I can offer a very competitive chip rate."_
+
+## Trade goods
+One line of function plus one line of flavour each.
+
+| Good | Made in | Wanted in | Description |
+|---|---|---|---|
+| **Cactus jerky** | Cinder Cross | Sump City | Food crate. _Chewy, salty, and probably cactus._ |
+| **Water** | Sump City | Static Mile | Sealed barrel of guild-certified water. _Stamped with a brass valve: tamper and the Covenant will know._ |
+| **Glowchips** | Static Mile | Cinder Cross | Box of reflashed circuit boards. _Still faintly warm, still faintly humming a corporate jingle._ |
+| **Scrap** | Wrecked vehicles (missions) | Everywhere | Twisted metal, pipes and parts. _Somebody's car, once._ |

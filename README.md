@@ -4,6 +4,7 @@ Post-apocalyptic 3D arcade vehicle-combat game (Mad Max meets steampunk and cybe
 
 - Game design: [`docs/gdd.md`](docs/gdd.md)
 - Art style: [`docs/art-style.md`](docs/art-style.md)
+- Lore, factions and towns: [`docs/lore.md`](docs/lore.md)
 - Engine comparison: [`docs/engine-comparison.md`](docs/engine-comparison.md)
 - Current prototype and how to run it: [`docs/prototype.md`](docs/prototype.md)
 - Mission 1 build notes and balance values: [`docs/mission1.md`](docs/mission1.md)
