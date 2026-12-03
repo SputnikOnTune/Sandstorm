@@ -57,7 +57,7 @@ Rejected: "fuel running out" missions. Do not propose them again.
   3. The trucks drop obstacles: wrecks, spike traps, oil slicks.
   3a. The trucks also fight back with **dodgeable attacks**. Every attack is telegraphed (a visible wind-up or warning) and can be avoided by steering or boosting.
   4. The convoy is 2 escort trucks plus the cargo truck at the front. Wreck them one after another.
-  5. Stop the cargo truck before the fortress gate = win. If it reaches the gate (or the player's vehicle is wrecked) = lose, **restart the whole mission** (no checkpoints).
+  5. Stop the cargo truck before the fortress gate = win. If it reaches the gate = lose, **restart the whole mission** (no checkpoints).
 - **Track:** canyon → dry riverbed → ruined highway, with shortcuts for skilled drivers.
 - **Rewards:** scrap per destroyed vehicle, an XMR bonus for a fast finish.
 - **Stars:** for now only ★ = win. Conditions for ★★ and ★★★ are still open.
