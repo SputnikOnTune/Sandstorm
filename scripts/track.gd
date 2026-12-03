@@ -10,6 +10,9 @@ const WIDTH := 24.0
 const WALL_STEP := 12.0
 const WALL_THICKNESS := 1.6
 const ROAD_STEP := 4.0
+## Collision walls are at least this tall, even where the visible wall is low,
+## so the car can't be knocked over a barrier.
+const MIN_COLLISION_HEIGHT := 8.0
 
 var curve: Curve3D
 var length: float = 0.0
@@ -165,11 +168,12 @@ func _build_walls() -> void:
 					var seg_len := a.distance_to(b) + 1.0   # overlap hides gaps on curves
 					var basis := Basis.looking_at((b - a).normalized())
 					var center := mid + Vector3.UP * h * 0.5
+					var collision_h := maxf(h, MIN_COLLISION_HEIGHT)
 					var shape := CollisionShape3D.new()
 					var box := BoxShape3D.new()
-					box.size = Vector3(WALL_THICKNESS, h, seg_len)
+					box.size = Vector3(WALL_THICKNESS, collision_h, seg_len)
 					shape.shape = box
-					shape.transform = Transform3D(basis, center)
+					shape.transform = Transform3D(basis, mid + Vector3.UP * collision_h * 0.5)
 					body.add_child(shape)
 					transforms.append(Transform3D(basis * Basis.from_scale(Vector3(WALL_THICKNESS, h, seg_len)), center))
 					colors.append(color.darkened(_rng.randf_range(0.0, 0.25)))

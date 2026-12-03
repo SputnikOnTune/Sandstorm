@@ -29,6 +29,7 @@ signal wrecked
 @export var ram_self_damage_per_speed: float = 0.15
 
 const BALL_RADIUS := 1.0
+const MAX_BUMP_UP_SPEED := 2.5
 
 var ball: RigidBody3D
 var model: Node3D
@@ -55,6 +56,7 @@ var damage_by_source: Dictionary = {}
 
 var _yaw: float = 0.0
 var _ram_cooldown: float = 0.0
+var _bump_timer: float = 0.0   # After touching an enemy: don't let the car get launched upwards.
 var _spawn: Vector3
 
 
@@ -94,6 +96,10 @@ func take_damage(amount: float, source: String = "other") -> void:
 func _physics_process(delta: float) -> void:
 	_ram_cooldown = maxf(_ram_cooldown - delta, 0.0)
 	oil_timer = maxf(oil_timer - delta, 0.0)
+	if _bump_timer > 0.0:
+		_bump_timer -= delta
+		if ball.linear_velocity.y > MAX_BUMP_UP_SPEED:
+			ball.linear_velocity.y = MAX_BUMP_UP_SPEED
 	time_since_damage += delta
 	var oiled := oil_timer > 0.0
 
@@ -172,7 +178,10 @@ func _ground_basis(yaw: float, up: Vector3) -> Basis:
 
 
 func _on_ball_body_entered(body: Node) -> void:
-	if _ram_cooldown > 0.0 or is_wrecked or not (body is Enemy):
+	if not (body is Enemy):
+		return
+	_bump_timer = 0.5
+	if _ram_cooldown > 0.0 or is_wrecked:
 		return
 	var enemy := body as Enemy
 	if not enemy.is_alive():
@@ -184,6 +193,16 @@ func _on_ball_body_entered(body: Node) -> void:
 	_ram_cooldown = 0.3
 	enemy.take_hit(speed * ram_damage_per_speed, ball.global_position)
 	take_damage(speed * ram_self_damage_per_speed, "ramming")
+
+
+## Put the car back on the road (e.g. after leaving the track), keeping some speed.
+func reset_to(xf: Transform3D, speed: float) -> void:
+	var forward := -xf.basis.z
+	ball.global_transform = Transform3D(Basis(), xf.origin)
+	ball.linear_velocity = forward * speed
+	ball.angular_velocity = Vector3.ZERO
+	_yaw = Vector3.FORWARD.signed_angle_to(forward, Vector3.UP)
+	model.global_transform = Transform3D(Basis(Vector3.UP, _yaw), xf.origin)
 
 
 func _respawn() -> void:

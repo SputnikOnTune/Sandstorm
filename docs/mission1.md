@@ -16,6 +16,7 @@ Esc goes back to the menu; R restarts.
 | Escort trucks | Rear turret: glows for 1.2 s (wind-up), then a 3-shot burst aimed where you *are* (steer sideways to dodge). They drop wrecks, spike strips and oil slicks when you're close behind |
 | Cargo truck | Harpoon: red aim line for 1.2 s, then the hook flies. If it hits, it drags you and drains armour until you **boost for 0.5 s** |
 | Win / lose | Win: cargo truck destroyed. Lose: it reaches the gate, or your car is wrecked. Restart = whole mission |
+| Staying on track | Walls block the car up to 8 m high, even where the visible barrier is low. Hitting a bike or truck can't launch the car upwards. If you still end up off the road for 1.5 s (outside the shortcut), you're put back on the track with some speed ("Back on track") |
 | Stars | ★ win · ★★ + all escorts (bikes and both escort trucks) · ★★★ + under 1:30 |
 | HUD | Distance bar (you, convoy, gate), timer, attack warnings, red hit flash, result screen with RETRY / MENU |
 

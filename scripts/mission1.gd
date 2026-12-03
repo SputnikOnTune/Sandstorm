@@ -22,6 +22,7 @@ const BIKE_INTERVAL := 3.0
 const TARGET_TIME := 90.0            ## ★★★ and the XMR fast-finish bonus.
 const FAST_BONUS_XMR := 50
 const HEALTH := {"bike": 30.0, "escort": 250.0, "cargo": 400.0}
+const OFF_TRACK_RESET := 1.5            ## Seconds off the road before the car is put back.
 const TRUCK_GUN_DAMAGE_FACTOR := 0.5   ## Trucks are armoured against the auto-gun.
 const SCRAP := {"bike": 5, "escort": 20, "cargo": 40}
 
@@ -44,6 +45,9 @@ var bikes: Array[RaiderBike] = []
 var _bike_timer: float = FIRST_BIKE_DELAY
 var _bikes_released: int = 0
 var _gate_warning_given: bool = false
+var _off_track_time: float = 0.0
+## How often the car was put back on the track (for tests and balancing).
+var track_resets: int = 0
 var _rng := RandomNumberGenerator.new()
 
 
@@ -76,6 +80,7 @@ func _physics_process(delta: float) -> void:
 		State.RUNNING:
 			elapsed += delta
 			_release_bikes(delta)
+			_check_off_track(delta)
 			if not cargo.is_alive():
 				_finish(true, "Cargo truck stopped. The pump is safe!")
 			elif car.is_wrecked:
@@ -85,6 +90,25 @@ func _physics_process(delta: float) -> void:
 			elif not _gate_warning_given and track.length - cargo.progress < 500.0:
 				_gate_warning_given = true
 				banner.emit("Convoy 500 m from the fortress!", Art.NEON_MAGENTA)
+
+
+## Safety net: if the car ends up outside the walls (not in a shortcut), put it
+## back on the road at the same point after a moment.
+func _check_off_track(delta: float) -> void:
+	var pos := car.model.global_position
+	var s := track.closest_offset(pos)
+	var lane := track.lane_of(pos, s)
+	var outside := absf(lane) > Track.WIDTH * 0.5 + 1.0 and not track.in_shortcut(pos)
+	if outside or pos.y < -5.0:
+		_off_track_time += delta
+	else:
+		_off_track_time = 0.0
+	if _off_track_time >= OFF_TRACK_RESET and not car.is_wrecked:
+		_off_track_time = 0.0
+		track_resets += 1
+		var safe_lane := clampf(lane, -Track.WIDTH * 0.25, Track.WIDTH * 0.25)
+		car.reset_to(track.transform_at(s, safe_lane, 1.2), 15.0)
+		banner.emit("Back on track", Art.NEON_CYAN)
 
 
 func player_progress() -> float:

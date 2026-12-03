@@ -56,6 +56,7 @@ func _on_state(state: int) -> void:
 			if t.is_alive():
 				escorts_alive += 1
 		print("damage taken by source: ", car.damage_by_source)
+		print("put back on track: %d times" % _mission.track_resets)
 		print("bikes alive %d/%d, escort trucks alive %d/2, cargo health %.0f" % [
 			alive, _mission.bikes.size(), escorts_alive, _mission.cargo.health])
 		if OS.get_environment("WAIT_RESULTS") == "":
