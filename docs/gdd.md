@@ -35,8 +35,8 @@ Engine: **Godot 4** (decided 2026-12-03, see `docs/engine-comparison.md`). Mobil
 Drive out → fight raiders and collect scrap → return to town → sell for XMR → upgrade the vehicle → unlock more dangerous areas.
 
 ## Player & Controls (touch)
-- Left thumb: steering.
-- Right thumb: gas/brake, boost, special-weapon button.
+- Left thumb: a floating joystick. Left/right steers, up = gas, down = brake / reverse (decided 2026-12-03; replaces separate gas and brake buttons).
+- Right thumb: boost and special-weapon buttons.
 - Shooting is automatic, with no aiming needed.
 - Touch targets at least 48 px.
 

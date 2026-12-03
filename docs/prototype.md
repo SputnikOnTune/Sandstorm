@@ -9,7 +9,7 @@ Find out whether driving and shooting **feel good on a phone** before building M
 | Feature | How it works |
 |---|---|
 | Arcade car | "Sphere car": an invisible rolling ball does the physics, and the car body follows it and turns with the steering. Forgiving and easy to tune |
-| Touch controls | Left half: drag left/right to steer. Right side: GAS, BRAKE, BOOST, STEAM. All buttons are well over 48 px |
+| Touch controls | Left half: a floating joystick (put your thumb down anywhere; left/right steers, up = gas, down = brake / reverse). Right side: BOOST and STEAM. All buttons are well over 48 px |
 | Chase camera | Third-person, behind the car. The field of view widens while boosting |
 | Auto-gun | Fires at the nearest enemy inside a 35° cone ahead, within 60 m |
 | Boost | A meter that drains while boosting and refills on its own |

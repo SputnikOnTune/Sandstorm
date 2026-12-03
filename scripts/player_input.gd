@@ -4,6 +4,7 @@ extends Node
 
 # Written by the touch HUD.
 var touch_steer: float = 0.0
+var touch_throttle: float = 0.0   # Joystick up/down: 1 = full gas, -1 = full brake / reverse.
 var touch_gas: bool = false
 var touch_brake: bool = false
 var touch_boost: bool = false
@@ -39,7 +40,7 @@ func _physics_process(_delta: float) -> void:
 
 	var gas := touch_gas or _key(KEY_W) or _key(KEY_UP)
 	var brake := touch_brake or _key(KEY_S) or _key(KEY_DOWN)
-	throttle = (1.0 if gas else 0.0) - (1.0 if brake else 0.0)
+	throttle = clampf(touch_throttle + (1.0 if gas else 0.0) - (1.0 if brake else 0.0), -1.0, 1.0)
 
 	boost = touch_boost or _key(KEY_SHIFT) or _key(KEY_SPACE)
 

@@ -1,13 +1,14 @@
 class_name Hud
 extends Control
 ## Touch controls + HUD, drawn in code. Handles multi-touch itself:
-## left half of the screen = steering (drag left/right),
-## right side = GAS, BRAKE, BOOST and STEAM (special weapon) buttons.
+## left half of the screen = a floating joystick (left/right steers, up = gas,
+## down = brake / reverse); right side = BOOST and STEAM (special weapon) buttons.
 ## Mouse clicks work too (touch is emulated from the mouse).
 
-const STEER_RANGE := 110.0      # Pixels of drag for full steering lock.
-const GAS_RADIUS := 75.0        # Every button is far above the 48 px minimum.
-const BUTTON_RADIUS := 52.0
+const STICK_RANGE := 110.0      # Pixels of drag for full steering lock / full gas.
+const STICK_DEADZONE := 0.15    # Small thumb wobbles do nothing.
+const BOOST_RADIUS := 72.0      # Every button is far above the 48 px minimum.
+const STEAM_RADIUS := 62.0
 const TEXT := Color(1.0, 0.96, 0.88)
 const PANEL := Color(0.17, 0.14, 0.13, 0.75)   # dark oil, semi-transparent
 
@@ -28,6 +29,7 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	# Clear touch state left over from before a restart.
 	PlayerInput.touch_steer = 0.0
+	PlayerInput.touch_throttle = 0.0
 	PlayerInput.touch_gas = false
 	PlayerInput.touch_brake = false
 	PlayerInput.touch_boost = false
@@ -63,10 +65,8 @@ func _input(event: InputEvent) -> void:
 func _buttons() -> Dictionary:
 	var s := size
 	return {
-		"GAS": {"center": Vector2(s.x - 110.0, s.y - 110.0), "radius": GAS_RADIUS},
-		"BRAKE": {"center": Vector2(s.x - 265.0, s.y - 75.0), "radius": BUTTON_RADIUS},
-		"BOOST": {"center": Vector2(s.x - 110.0, s.y - 275.0), "radius": BUTTON_RADIUS},
-		"STEAM": {"center": Vector2(s.x - 255.0, s.y - 215.0), "radius": BUTTON_RADIUS},
+		"BOOST": {"center": Vector2(s.x - 120.0, s.y - 120.0), "radius": BOOST_RADIUS},
+		"STEAM": {"center": Vector2(s.x - 290.0, s.y - 95.0), "radius": STEAM_RADIUS},
 	}
 
 
@@ -98,18 +98,24 @@ func _on_release(index: int) -> void:
 	if index == _steer_finger:
 		_steer_finger = -1
 		PlayerInput.touch_steer = 0.0
+		PlayerInput.touch_throttle = 0.0
 
 
 func _update_steer() -> void:
-	PlayerInput.touch_steer = clampf((_steer_pos.x - _steer_origin.x) / STEER_RANGE, -1.0, 1.0)
+	var d := (_steer_pos - _steer_origin) / STICK_RANGE
+	PlayerInput.touch_steer = _deadzone(d.x)
+	PlayerInput.touch_throttle = _deadzone(-d.y)   # Screen y points down: up = gas.
+
+
+func _deadzone(v: float) -> float:
+	v = clampf(v, -1.0, 1.0)
+	if absf(v) < STICK_DEADZONE:
+		return 0.0
+	return signf(v) * (absf(v) - STICK_DEADZONE) / (1.0 - STICK_DEADZONE)
 
 
 func _set_button(key: String, down: bool) -> void:
 	match key:
-		"GAS":
-			PlayerInput.touch_gas = down
-		"BRAKE":
-			PlayerInput.touch_brake = down
 		"BOOST":
 			PlayerInput.touch_boost = down
 		"STEAM":
@@ -139,14 +145,15 @@ func _draw() -> void:
 	draw_string(font, Vector2(right_x - 300, 112), "FPS %d" % Engine.get_frames_per_second(),
 		HORIZONTAL_ALIGNMENT_RIGHT, 300, 16, TEXT)
 
-	# Steering pad (left thumb).
-	var rest := Vector2(150, size.y - 130)
+	# Joystick (left thumb): left/right steers, up = gas, down = brake / reverse.
+	var rest := Vector2(160, size.y - 150)
 	var base := _steer_origin if _steer_finger != -1 else rest
-	draw_circle(base, 90.0, PANEL)
-	draw_arc(base, 90.0, 0.0, TAU, 32, Art.BRASS, 3.0)
-	var knob := base + Vector2(PlayerInput.touch_steer * STEER_RANGE * 0.7, 0)
-	draw_circle(knob, 38.0, Art.BRASS.lightened(0.2) if _steer_finger != -1 else Art.BRASS)
-	draw_string(font, base + Vector2(-90, 125), "STEER", HORIZONTAL_ALIGNMENT_CENTER, 180, 18, TEXT)
+	draw_circle(base, 100.0, PANEL)
+	draw_arc(base, 100.0, 0.0, TAU, 32, Art.BRASS, 3.0)
+	draw_string(font, base + Vector2(-100, -72), "GAS", HORIZONTAL_ALIGNMENT_CENTER, 200, 16, Art.NEON_CYAN)
+	draw_string(font, base + Vector2(-100, 86), "BRAKE", HORIZONTAL_ALIGNMENT_CENTER, 200, 16, TEXT.darkened(0.15))
+	var offset := (_steer_pos - _steer_origin).limit_length(STICK_RANGE * 0.65) if _steer_finger != -1 else Vector2.ZERO
+	draw_circle(base + offset, 40.0, Art.BRASS.lightened(0.2) if _steer_finger != -1 else Art.BRASS)
 
 	# Buttons (right thumb).
 	var buttons := _buttons()
@@ -165,8 +172,8 @@ func _draw() -> void:
 		var steam: Dictionary = buttons["STEAM"]
 		var c: Vector2 = steam["center"]
 		var share := weapons.special_remaining / weapons.special_cooldown
-		draw_circle(c, BUTTON_RADIUS, Color(0, 0, 0, 0.45))
-		draw_arc(c, BUTTON_RADIUS - 6.0, -PI / 2.0, -PI / 2.0 + TAU * share, 32, Art.NEON_MAGENTA, 6.0)
+		draw_circle(c, STEAM_RADIUS, Color(0, 0, 0, 0.45))
+		draw_arc(c, STEAM_RADIUS - 6.0, -PI / 2.0, -PI / 2.0 + TAU * share, 32, Art.NEON_MAGENTA, 6.0)
 
 	# Target marker hint.
 	if weapons != null and weapons.current_target != null:
