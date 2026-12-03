@@ -44,9 +44,10 @@ func _initialize() -> void:
 	_check(is_equal_approx(_gs.car_health, 100.0) and _gs.xmr == 280, "repair to full")
 
 	_gs.buy("water")
-	_check(_gs.current_road()["scene"] == "", "the road from Sump City has no mission yet")
-	_gs.skip_road()
-	_check(_gs.town == "static_mile", "prototype skip arrives in Static Mile")
+	_check(_gs.current_road()["scene"] == "res://scenes/mission_tanker.tscn", "the road from Sump City is Mission 2 (the tanker)")
+	_gs.skip_road()   # stands in for winning Mission 2
+	_check(_gs.town == "static_mile", "the road from Sump City arrives in Static Mile")
+	_check(_gs.current_road()["scene"] == "", "the road from Static Mile has no mission yet (prototype skip)")
 	_check(TradeData.price("static_mile", "water") == 60, "water is wanted in Static Mile (60)")
 
 	# Save / load round trip.

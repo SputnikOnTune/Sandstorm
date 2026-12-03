@@ -79,6 +79,17 @@ Rejected: "fuel running out" missions. Do not propose them again.
 - **Build status:** first playable build done (2026-12-03). See `docs/mission1.md` for what's built and the current balance values.
 - **Prototype values (not final, tune in playtests):** convoy 20 m/s with a 400 m head start; trucks are armoured (auto-gun does 50%, so ramming matters); 3-star time 1:30; scrap 5 / 20 / 40 per bike / escort / cargo; +50 XMR for a fast finish.
 
+### Mission 2 – "Protect the Water Tanker" (built 2026-12-03)
+- **Road:** Sump City → Static Mile (fixed loop).
+- **Story:** Clerk Ordway sends a Brass Covenant water tanker to Static Mile, where water is wanted. The Rustborn want it too. You're the escort.
+- **Track:** salt flats → dune pass → old corporate causeway into Static Mile. About 1.7 km, roughly 1.5 minutes.
+- **The tanker** drives the road on its own, has its own health, and **waits for you** (decided 2026-12-03): if you fall far behind or race far ahead, it slows down and is exposed.
+- **Attackers (decided 2026-12-03):** the raider bikes (as in Mission 1) and **siphon raiders**: buggies that latch onto the tanker's side and drain it until a hard hit (ram or steam blast) knocks them off. They come back until wrecked.
+- **Win:** the tanker reaches Static Mile. **Lose:** the tanker is destroyed or your car is wrecked (restart the whole mission).
+- **Stars (decided 2026-12-03): tanker health on arrival.** ★ arrives · ★★ above 50% · ★★★ above 80%.
+- **Rewards:** scrap per wrecked raider; a Covenant delivery fee of 40 XMR + up to 60 for the water that arrives (placeholder).
+- Build notes and balance: `docs/mission2.md`.
+
 ## Prototype
 - **Prototype 1 – driving & combat feel** (MVP spike): arcade car, touch controls, chase camera, auto-gun, boost, ramming, steam blast, dummy targets. See `docs/prototype.md`. Playtested 2026-12-03: driving feels good; the auto-gun may be too strong.
 - **Mission 1** first playable build: see `docs/mission1.md`.
@@ -111,7 +122,7 @@ Rule of thumb: 50% of the base price where it's made, 200% where it's wanted, 10
 
 **Town screen:** a 2D screen with the trader's portrait and a greeting, the market (buy / sell, sell scrap), the garage (repair) and the road on. No 3D town.
 
-**Build status (2026-12-03):** done: saved progress (XMR, scrap, cargo, town, armour), all 3 town screens, Mission 1 as the road Cinder Cross → Sump City with cargo crates on the car that break with damage. Not built yet: the tanker and sandstorm roads; their towns offer a clearly marked **"skip road (prototype)"** so the whole loop can be tested. Cargo racks (upgrade) are not built yet.
+X a clearly marked **"skip road (prototype)"** so the whole loop can be tested. Cargo racks (upgrade) are not built yet.
 
 **Other first values:** new game starts with 100 XMR and 4 crate slots; repairs cost 0.5 XMR per armour point; armour carries over between roads (repair in town); losing a mission restarts it with the cargo and armour you set off with.
 

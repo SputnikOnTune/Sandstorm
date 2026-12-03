@@ -1,44 +1,24 @@
 class_name Mission1
-extends Node3D
-## Mission 1 – "Chase the Rustborn Convoy" (see docs/gdd.md).
-## The Rustborn stole a water pump from the Brass Covenant. Stop the cargo
-## truck before it reaches the fortress gate.
+extends Mission
+## Mission 1 – "Chase the Rustborn Convoy" (see docs/gdd.md, docs/mission1.md).
+## The road from Cinder Cross to Sump City. The Rustborn stole a water pump
+## from the Brass Covenant: stop the cargo truck before it reaches the fortress.
 ## Win: cargo truck destroyed. Lose: it reaches the gate, or your car is wrecked
 ## (restart the whole mission). Stars: ★ win · ★★ + all escorts · ★★★ + under target time.
 
-signal state_changed(state: int)
-signal banner(text: String, color: Color)
-
-enum State { COUNTDOWN, RUNNING, WON, LOST }
-
 const CONVOY_SPEED := 20.0
-const PLAYER_START := 8.0
 const REAR_ESCORT_START := 400.0     ## Head start of the rear escort (track metres).
 const GATE_MARGIN := 20.0            ## The convoy "arrives" this far before the gate.
-const COUNTDOWN := 3.0
 const FIRST_BIKE_DELAY := 6.0
 const BIKE_INTERVAL := 3.0
 ## Placeholders until the economy is designed (docs/gdd.md).
 const TARGET_TIME := 90.0            ## ★★★ and the XMR fast-finish bonus.
 const FAST_BONUS_XMR := 50
 const HEALTH := {"bike": 35.0, "escort": 250.0, "cargo": 400.0}
-const OFF_TRACK_RESET := 1.5            ## Seconds off the road before the car is put back.
 const TRUCK_GUN_DAMAGE_FACTOR := 0.5   ## Trucks are armoured against the auto-gun.
 const BIKE_GUN_DAMAGE_FACTOR := 0.5    ## Weaving bikes are hard to hit; ram them or use steam.
 const SCRAP := {"bike": 5, "escort": 20, "cargo": 40}
 
-var state: int = State.COUNTDOWN
-var countdown: float = COUNTDOWN
-var elapsed: float = 0.0
-var scrap: int = 0
-var stars: int = 0
-var xmr_bonus: int = 0
-var result_reason: String = ""
-
-var track: Track
-var car: Car
-var hud: Hud
-var mission_hud: MissionHud
 var cargo: ConvoyTruck
 var escorts: Array[ConvoyTruck] = []
 var bikes: Array[RaiderBike] = []
@@ -46,82 +26,28 @@ var bikes: Array[RaiderBike] = []
 var _bike_timer: float = FIRST_BIKE_DELAY
 var _bikes_released: int = 0
 var _gate_warning_given: bool = false
-var _off_track_time: float = 0.0
-## How often the car was put back on the track (for tests and balancing).
-var track_resets: int = 0
-## The player's trade cargo on this road (a copy; GameState only changes on arrival).
-var trade_cargo: Dictionary = {}
-var crates_lost: Array[String] = []
-## Town names for the result screen (the road from GameState: departure -> destination).
-var from_town: String = ""
-var to_town: String = ""
-var _start_health: float = 100.0
-var _damage_steps: int = 0   # How many DAMAGE_PER_BROKEN_CRATE steps have been counted.
-var _rng := RandomNumberGenerator.new()
 
 
-func _ready() -> void:
-	_rng.seed = 5
-	World.add_environment(self)
+func _build_level() -> void:
 	_build_track()
 	World.add_ground(self, Vector3(150, 0, -1200), 3600.0)
 	_decorate()
 	_build_gate()
-	_spawn_player()
-	_spawn_convoy()
-	_build_hud()
-	_set_running(false)
-	banner.emit("3", Art.BRASS)
 
 
-func _physics_process(delta: float) -> void:
-	match state:
-		State.COUNTDOWN:
-			var before := ceili(countdown)
-			countdown -= delta
-			if ceili(countdown) != before and countdown > 0.0:
-				banner.emit(str(ceili(countdown)), Art.BRASS)
-			if countdown <= 0.0:
-				state = State.RUNNING
-				_set_running(true)
-				banner.emit("GO! Stop the cargo truck!", Art.NEON_CYAN)
-				state_changed.emit(state)
-		State.RUNNING:
-			elapsed += delta
-			_release_bikes(delta)
-			_check_off_track(delta)
-			if not cargo.is_alive():
-				_finish(true, "Cargo truck stopped. The pump is safe!")
-			elif car.is_wrecked:
-				_finish(false, "Your car was wrecked.")
-			elif cargo.progress >= track.length - GATE_MARGIN:
-				_finish(false, "The convoy reached the fortress.")
-			elif not _gate_warning_given and track.length - cargo.progress < 500.0:
-				_gate_warning_given = true
-				banner.emit("Convoy 500 m from the fortress!", Art.NEON_MAGENTA)
+func _go_text() -> String:
+	return "GO! Stop the cargo truck!"
 
 
-## Safety net: if the car ends up outside the walls (not in a shortcut), put it
-## back on the road at the same point after a moment.
-func _check_off_track(delta: float) -> void:
-	var pos := car.model.global_position
-	var s := track.closest_offset(pos)
-	var lane := track.lane_of(pos, s)
-	var outside := absf(lane) > Track.WIDTH * 0.5 + 1.0 and not track.in_shortcut(pos)
-	if outside or pos.y < -5.0:
-		_off_track_time += delta
-	else:
-		_off_track_time = 0.0
-	if _off_track_time >= OFF_TRACK_RESET and not car.is_wrecked:
-		_off_track_time = 0.0
-		track_resets += 1
-		var safe_lane := clampf(lane, -Track.WIDTH * 0.25, Track.WIDTH * 0.25)
-		car.reset_to(track.transform_at(s, safe_lane, 1.2), 15.0)
-		banner.emit("Back on track", Art.NEON_CYAN)
-
-
-func player_progress() -> float:
-	return track.closest_offset(car.model.global_position)
+func _update_running(delta: float) -> void:
+	_release_bikes(delta)
+	if not cargo.is_alive():
+		_finish(true, "Cargo truck stopped. The pump is safe!")
+	elif cargo.progress >= track.length - GATE_MARGIN:
+		_finish(false, "The convoy reached the fortress.")
+	elif not _gate_warning_given and track.length - cargo.progress < 500.0:
+		_gate_warning_given = true
+		banner.emit("Convoy 500 m from the fortress!", Art.NEON_MAGENTA)
 
 
 func all_escorts_destroyed() -> bool:
@@ -134,41 +60,17 @@ func all_escorts_destroyed() -> bool:
 	return true
 
 
-func _finish(won: bool, reason: String) -> void:
-	state = State.WON if won else State.LOST
-	result_reason = reason
-	_set_running(false)
-	if won:
-		stars = 1
-		if all_escorts_destroyed():
-			stars = 2
-			if elapsed < TARGET_TIME:
-				stars = 3
-		xmr_bonus = FAST_BONUS_XMR if elapsed < TARGET_TIME else 0
-		GameState.complete_road({
-			"scrap": scrap, "xmr_bonus": xmr_bonus, "stars": stars, "time": elapsed,
-			"car_health": car.health, "cargo": trade_cargo, "crates_lost": crates_lost,
-		})
-	state_changed.emit(state)
-
-
-## Damage breaks crates: one for every DAMAGE_PER_BROKEN_CRATE taken this road.
-func _on_car_health_changed(value: float, _max_value: float) -> void:
-	if state != State.RUNNING:
-		return
-	var steps := int((_start_health - value) / GameState.DAMAGE_PER_BROKEN_CRATE)
-	var due := steps - _damage_steps
-	if due <= 0:
-		return
-	_damage_steps = steps
-	for good in GameState.break_crates(trade_cargo, due):
-		crates_lost.append(good)
-		car.break_crate()
-		banner.emit("A crate of %s broke!" % String(TradeData.GOODS[good]["name"]).to_lower(), Art.COPPER.lightened(0.3))
+func _compute_rewards() -> void:
+	stars = 1
+	if all_escorts_destroyed():
+		stars = 2
+		if elapsed < TARGET_TIME:
+			stars = 3
+	xmr_bonus = FAST_BONUS_XMR if elapsed < TARGET_TIME else 0
 
 
 func _set_running(running: bool) -> void:
-	car.controls_enabled = running
+	super(running)
 	cargo.active = running
 	for truck in escorts:
 		truck.active = running
@@ -194,9 +96,7 @@ func _release_bikes(delta: float) -> void:
 			banner.emit("Raider bikes dropping back!", Art.RUSTBORN_RED.lightened(0.3))
 
 
-func _on_enemy_destroyed(enemy: Enemy) -> void:
-	scrap += enemy.scrap_value
-	hud.scrap = scrap
+func _enemy_destroyed(enemy: Enemy) -> void:
 	if enemy is ConvoyTruck and (enemy as ConvoyTruck).kind == "escort" and state == State.RUNNING:
 		banner.emit("Escort truck wrecked!", Art.BRASS)
 
@@ -204,6 +104,45 @@ func _on_enemy_destroyed(enemy: Enemy) -> void:
 func _on_harpoon_released(broke_free: bool) -> void:
 	if broke_free and state == State.RUNNING:
 		banner.emit("Broke free!", Art.NEON_CYAN)
+
+
+# --- HUD ----------------------------------------------------------------------
+
+func hud_markers() -> Array[Dictionary]:
+	var dead := Color(0.3, 0.3, 0.3)
+	var markers: Array[Dictionary] = []
+	for truck in escorts:
+		markers.append({"t": truck.progress / track.length, "color": Art.RUSTBORN_RED if truck.is_alive() else dead, "r": 6.0, "ring": false})
+	markers.append({"t": cargo.progress / track.length, "color": Art.RUSTBORN_RED.lightened(0.2) if cargo.is_alive() else dead, "r": 9.0, "ring": true})
+	return markers
+
+
+func hud_info() -> String:
+	var to_gate := maxf(track.length - cargo.progress, 0.0)
+	var gap := maxf(cargo.progress - player_progress(), 0.0)
+	return "Convoy %d m from fortress   ·   cargo %d m ahead" % [int(to_gate), int(gap)]
+
+
+func hud_timer_text() -> String:
+	return MissionHud.format_time(elapsed) + "   (3 stars: under " + MissionHud.format_time(TARGET_TIME) + ")"
+
+
+func hud_alert() -> String:
+	return "HARPOONED!  HOLD BOOST TO BREAK FREE" if cargo.harpoon_attached else ""
+
+
+func hud_warning() -> String:
+	var warning := ""
+	if cargo.is_alive() and cargo.attack_state == ConvoyTruck.Attack.WINDUP:
+		warning = "HARPOON AIMING - STEER AWAY!"
+	for truck in escorts:
+		if truck.is_alive() and truck.attack_state == ConvoyTruck.Attack.WINDUP:
+			warning = "TURRET CHARGING - DODGE!"
+	return warning
+
+
+func star_rules() -> String:
+	return "1 star: win  ·  2: all escorts wrecked  ·  3: also under " + MissionHud.format_time(TARGET_TIME)
 
 
 # --- Building the level -----------------------------------------------------
@@ -260,10 +199,7 @@ func _decorate() -> void:
 		var patch := Art.cylinder(self, zone["radius"], 0.04, center + Vector3.UP * 0.02, Art.mat(Color("8a6c48"), 1.0), 16)
 		patch.scale = Vector3(1.0, 1.0, 0.6)
 
-	# Start line.
-	var start := track.transform_at(PLAYER_START + 6.0, 0.0, 0.06)
-	var line := Art.box(self, Vector3(Track.WIDTH, 0.05, 1.0), Vector3.ZERO, Art.mat(Art.BRASS, 0.5, 0.6))
-	line.global_transform = start
+	_start_line()
 
 	# A dead Neon Remnant billboard on the highway (small neon accent).
 	var billboard_s: float = float(track.sections[2]["start"]) + 300.0
@@ -307,29 +243,7 @@ func _build_gate() -> void:
 	gate.add_child(shape)
 
 
-func _spawn_player() -> void:
-	car = Car.new()
-	car.name = "PlayerCar"
-	var start := track.transform_at(PLAYER_START, 0.0, 1.2)
-	car.position = start.origin
-	car.start_yaw = Vector3.FORWARD.signed_angle_to(track.forward_at(PLAYER_START), Vector3.UP)
-	add_child(car)
-	# Bring the car's armour and cargo from the town the player set off from.
-	from_town = TradeData.town_name(GameState.town)
-	to_town = TradeData.town_name(GameState.current_road()["to"])
-	car.health = GameState.car_health
-	_start_health = car.health
-	trade_cargo = GameState.cargo.duplicate()
-	car.set_crates(GameState.cargo_count())
-	car.health_changed.connect(_on_car_health_changed)
-	var camera := ChaseCamera.new()
-	camera.car = car
-	add_child(camera)
-	camera.current = true
-	camera.snap()
-
-
-func _spawn_convoy() -> void:
+func _spawn_enemies() -> void:
 	# Front to back: cargo truck, escort 1, escort 2 (the rear one you meet first).
 	cargo = _truck("cargo", REAR_ESCORT_START + 55.0, 0.0)
 	escorts.append(_truck("escort", REAR_ESCORT_START + 27.0, 3.0))
@@ -337,18 +251,8 @@ func _spawn_convoy() -> void:
 	cargo.harpoon_released.connect(_on_harpoon_released)
 	var bike_lanes: Array[float] = [-6.0, 6.0, -2.0, 2.0]
 	for i in bike_lanes.size():
-		var bike := RaiderBike.new()
-		bike.track = track
-		bike.car = car
-		bike.progress = REAR_ESCORT_START - 14.0 - i * 6.0
-		bike.lane = bike_lanes[i]
-		bike.convoy_speed = CONVOY_SPEED
-		bike.max_health = HEALTH["bike"]
-		bike.scrap_value = SCRAP["bike"]
-		bike.gun_damage_factor = BIKE_GUN_DAMAGE_FACTOR
-		add_child(bike)
-		bike.destroyed.connect(_on_enemy_destroyed)
-		bikes.append(bike)
+		bikes.append(_make_bike(REAR_ESCORT_START - 14.0 - i * 6.0, bike_lanes[i], CONVOY_SPEED,
+			HEALTH["bike"], SCRAP["bike"], BIKE_GUN_DAMAGE_FACTOR))
 
 
 func _truck(kind: String, progress: float, lane: float) -> ConvoyTruck:
@@ -362,19 +266,5 @@ func _truck(kind: String, progress: float, lane: float) -> ConvoyTruck:
 	truck.max_health = HEALTH[kind]
 	truck.scrap_value = SCRAP[kind]
 	truck.gun_damage_factor = TRUCK_GUN_DAMAGE_FACTOR
-	add_child(truck)
-	truck.destroyed.connect(_on_enemy_destroyed)
+	_add_enemy(truck)
 	return truck
-
-
-func _build_hud() -> void:
-	var layer := CanvasLayer.new()
-	add_child(layer)
-	hud = Hud.new()
-	hud.car = car
-	hud.weapons = car.weapons
-	hud.mission_mode = true
-	layer.add_child(hud)
-	mission_hud = MissionHud.new()
-	mission_hud.mission = self
-	layer.add_child(mission_hud)
