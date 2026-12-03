@@ -5,7 +5,7 @@ _Last updated: 2026-12-03 (planning chat handoff)_
 ## Vision
 A 3D post-apocalyptic **arcade vehicle-combat** game. The setting is Mad Max mixed with steampunk (brass, steam, hand-built machines) and cyberpunk (neon, implants, drones, corporate ruins). Players pay with **XMR**, a fictional in-game currency styled after Monero (no real cryptocurrency).
 
-Engine: **not decided yet**. Keep the design engine-agnostic. Mobile (touch) is a likely target.
+Engine: **not decided yet** (see `docs/engine-comparison.md`). Keep the design engine-agnostic. Mobile (touch) is a likely target.
 
 ## Decisions so far
 
@@ -23,6 +23,7 @@ Engine: **not decided yet**. Keep the design engine-agnostic. Mobile (touch) is 
 | Tracks | Real racing tracks with free steering (not lane-based runners) |
 | On-foot / leaving the car | Later |
 | Currency | XMR, fictional and in-game only |
+| Art style | Low-poly |
 | Mission 1: on loss | Restart the whole mission (no checkpoints) |
 | Mission 1: truck attacks | Trucks fight back with dodgeable attacks, plus obstacles. Escort trucks: rear turret. Cargo truck: harpoon, broken free with boost |
 | Mission 1: vehicle health | The player's vehicle has health; if it is wrecked, the mission is lost |
@@ -81,5 +82,4 @@ Vehicle upgrades (armour, engine, gun, special weapon) unlock harder missions.
 - Real cryptocurrency payments
 
 ## Open Questions
-1. Art style: low-poly (suggested), stylised, or realistic?
-2. Engine choice.
+1. Engine choice. See `docs/engine-comparison.md` (recommendation: Godot 4, runner-up Unity 6).
