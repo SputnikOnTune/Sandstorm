@@ -24,7 +24,7 @@ var _button_fingers: Dictionary = {}   # finger index -> button name
 
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	# Clear touch state left over from before a restart.
 	PlayerInput.touch_steer = 0.0

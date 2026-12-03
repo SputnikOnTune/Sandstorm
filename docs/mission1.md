@@ -47,6 +47,12 @@ godot --headless --path . --fixed-fps 60 -s tools/mission_test.gd
 A simple bot chases the rear-most truck, rams with boost, dodges wind-ups, uses the steam blast and breaks free from the harpoon. It prints a timeline, the result and the **damage taken per source**. A run takes about 5 seconds.
 Try other seeds with `SEED=3`. `BOT_SKILL=0.3` gives a sloppy driver who doesn't dodge.
 
+**Screenshots** (also on Linux without a screen):
+```
+SCREENSHOTS=/some/folder xvfb-run -a -s "-screen 0 1440x900x24" godot --rendering-driver opengl3 --resolution 1440x900 --path . -s tools/mission_test.gd
+```
+This saves a picture every 10 s and one of the result screen, which is handy for checking HUD layout at different screen sizes.
+
 ## Known gaps
 - No sound, no real art (code-built placeholder shapes).
 - Bikes and trucks pass through each other, and the bikes ignore the walls (they follow the track).

@@ -35,7 +35,7 @@ func take_hit(amount: float, _at: Vector3) -> void:
 	if not _alive:
 		return
 	health -= amount
-	_flash = 0.08
+	_flash = 0.05
 	if health <= 0.0:
 		health = 0.0
 		_alive = false
@@ -87,7 +87,7 @@ func _set_flash(on: bool) -> void:
 		return
 	_flashing = on
 	for m in _materials:
-		m.emission = Color(1.0, 0.8, 0.5) if on else Color.BLACK
+		m.emission = Color(0.45, 0.3, 0.15) if on else Color.BLACK
 
 
 ## A material that flashes when this enemy is hit.

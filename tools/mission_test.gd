@@ -9,6 +9,9 @@ extends SceneTree
 ##   BOT_SKILL=<0-1> 1 = perfect lines, lower = sloppier steering (default 1);
 ##                   below 0.5 the bot also stops dodging attacks
 ##   WAIT_RESULTS=1  keep running after the end until the result screen shows
+##   SCREENSHOTS=<dir> save a screenshot every 10 s and of the result screen
+##                   (needs a real renderer, e.g. on Linux without a screen:
+##                   xvfb-run godot --rendering-driver opengl3 --path . -s tools/mission_test.gd)
 
 const MAX_SECONDS := 300.0
 
@@ -19,6 +22,8 @@ var _last_health := 100.0
 var _skill := 1.0
 var _wobble := 0.0
 var _events: Array[String] = []
+var _shot_dir := ""
+var _result_frame := -1
 
 
 func _initialize() -> void:
@@ -30,6 +35,7 @@ func _initialize() -> void:
 	root.add_child(_mission)
 	current_scene = _mission
 	_input = root.get_node("PlayerInput")
+	_shot_dir = OS.get_environment("SCREENSHOTS")
 	_mission.banner.connect(func(text: String, _c: Color) -> void: _log("banner: " + text))
 	_mission.state_changed.connect(_on_state)
 
@@ -59,12 +65,21 @@ func _on_state(state: int) -> void:
 		print("put back on track: %d times" % _mission.track_resets)
 		print("bikes alive %d/%d, escort trucks alive %d/2, cargo health %.0f" % [
 			alive, _mission.bikes.size(), escorts_alive, _mission.cargo.health])
-		if OS.get_environment("WAIT_RESULTS") == "":
+		if OS.get_environment("WAIT_RESULTS") == "" and _shot_dir == "":
 			quit(0)
+		_result_frame = _frame
 
 
 func _process(delta: float) -> bool:
 	_frame += 1
+	if _result_frame >= 0:
+		# Result screen appears after a short delay; capture it, then stop.
+		if _frame == _result_frame + 120:
+			_screenshot("result")
+			quit(0)
+		return false
+	if _shot_dir != "" and _frame % 600 == 0:
+		_screenshot("t%03d" % int(_mission.elapsed))
 	if _mission.state != 1:   # only drive while RUNNING
 		return false
 	if _mission.elapsed > MAX_SECONDS:
@@ -123,3 +138,12 @@ func _process(delta: float) -> bool:
 	if _frame % 600 == 0:
 		_log("progress %.0f m, cargo at %.0f m (gap %.0f), speed %.0f m/s" % [s, cargo.progress, cargo.progress - s, car.get_speed()])
 	return false
+
+
+func _screenshot(name: String) -> void:
+	if _shot_dir == "":
+		return
+	var image := root.get_texture().get_image()
+	var path := _shot_dir.path_join("%s.png" % name)
+	image.save_png(path)
+	print("screenshot ", path, " ", image.get_size())
