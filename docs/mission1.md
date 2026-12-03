@@ -1,0 +1,52 @@
+# Mission 1 – "Chase the Rustborn Convoy" (build notes)
+
+_Tag: MVP. First playable build 2026-12-03. Design: see `docs/gdd.md`._
+
+## How to play it
+Run the project. The menu offers **Mission 1** and the **Test arena**.
+Esc goes back to the menu; R restarts.
+
+## What's built
+| Part | Details |
+|---|---|
+| Track (≈ 3.8 km) | Canyon (tall cliffs) → dry riverbed (low banks, a U-bend) → ruined highway (concrete barriers, centre stripes) → Rustborn fortress gate |
+| Shortcut | The walls of the riverbed U-bend are open between its two legs. Cutting across saves about 500 m |
+| Convoy | Cargo truck at the front, two escort trucks behind it. 20 m/s, rear escort starts 400 m ahead |
+| Raider bikes | 4 bikes. From 6 s in, one drops back every 3 s; they weave ahead of you and sometimes swerve into you |
+| Escort trucks | Rear turret: glows for 1.2 s (wind-up), then a 3-shot burst aimed where you *are* (steer sideways to dodge). They drop wrecks, spike strips and oil slicks when you're close behind |
+| Cargo truck | Harpoon: red aim line for 1.2 s, then the hook flies. If it hits, it drags you and drains armour until you **boost for 0.5 s** |
+| Win / lose | Win: cargo truck destroyed. Lose: it reaches the gate, or your car is wrecked. Restart = whole mission |
+| Stars | ★ win · ★★ + all escorts (bikes and both escort trucks) · ★★★ + under 1:30 |
+| HUD | Distance bar (you, convoy, gate), timer, attack warnings, red hit flash, result screen with RETRY / MENU |
+
+## Balance values (first pass, from autopilot runs)
+All are constants or `@export` values and easy to change.
+
+| Value | Where | Now |
+|---|---|---|
+| Convoy speed / head start | `mission1.gd` | 20 m/s / 400 m |
+| Health: bike / escort / cargo | `mission1.gd` | 30 / 250 / 400 |
+| Auto-gun vs trucks | `mission1.gd` `TRUCK_GUN_DAMAGE_FACTOR` | 50% (trucks are armoured, so ramming matters) |
+| Turret | `convoy_truck.gd` | 1.2 s wind-up, 3 shots × 3 damage, every 3.5–5.5 s |
+| Harpoon | `convoy_truck.gd` | 40 m range, 5 armour/s while hooked, break free with 0.5 s of boost |
+| Obstacles | `obstacle.gd` | Spikes 8, wreck 8 (only when hit fast), oil = 1.6 s with little grip |
+| Bike contact | `raider_bike.gd` | 6 damage, at most every 1.2 s per bike |
+| Ramming self-damage | `car.gd` | 0.15 per m/s of relative speed |
+| 3-star time | `mission1.gd` `TARGET_TIME` | 1:30 (placeholder) |
+| Scrap / XMR bonus | `mission1.gd` | Bike 5, escort 20, cargo 40 · +50 XMR under 1:30 (placeholders) |
+
+Autopilot results with these values (8 seeds): **7 wins, 1 loss**. A win takes about 55–85 s, and the bot usually finishes with 0–37 armour.
+Turret bolts are the biggest damage source.
+
+## Autopilot test
+```
+godot --headless --path . --import
+godot --headless --path . --fixed-fps 60 -s tools/mission_test.gd
+```
+A simple bot chases the rear-most truck, rams with boost, dodges wind-ups, uses the steam blast and breaks free from the harpoon. It prints a timeline, the result and the **damage taken per source**. A run takes about 5 seconds.
+Try other seeds with `SEED=3`. `BOT_SKILL=0.3` gives a sloppy driver who doesn't dodge.
+
+## Known gaps
+- The mission is shorter than the GDD's 3–4 minutes: about 1–1.5 minutes when you win.
+- No sound, no real art (code-built placeholder shapes).
+- Bikes and trucks pass through each other, and the bikes ignore the walls (they follow the track).

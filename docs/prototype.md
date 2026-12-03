@@ -23,7 +23,7 @@ Everything is built in code (`scripts/`), with no imported assets, so it's easy 
 
 ## How to run
 1. Install **Godot 4.4** (standard build, not .NET).
-2. In Godot: *Import* → choose `project.godot` in this repo → *Run* (F5).
+2. In Godot: *Import* → choose `project.godot` in this repo → *Run* (F5). The menu offers Mission 1 and the test arena.
 3. Desktop keys (also on a Mac): WASD or arrows to drive, Shift/Space to boost, E for steam blast, R to restart. Clicking the on-screen buttons with the mouse also works.
 
 ### On a Mac

@@ -66,9 +66,12 @@ Rejected: "fuel running out" missions. Do not propose them again.
 - **Track:** canyon → dry riverbed → ruined highway, with shortcuts for skilled drivers.
 - **Rewards:** scrap per destroyed vehicle, an XMR bonus for a fast finish.
 - **Stars:** ★ = win · ★★ = also destroy all escorts (bikes + both escort trucks) · ★★★ = also finish under the target time (value set in playtesting).
+- **Build status:** first playable build done (2026-12-03). See `docs/mission1.md` for what's built and the current balance values.
+- **Prototype values (not final, tune in playtests):** convoy 20 m/s with a 400 m head start; trucks are armoured (auto-gun does 50%, so ramming matters); 3-star time 1:30; scrap 5 / 20 / 40 per bike / escort / cargo; +50 XMR for a fast finish.
 
 ## Prototype
-- **Prototype 1 – driving & combat feel** (MVP spike): arcade car, touch controls, chase camera, auto-gun, boost, ramming, steam blast, dummy targets. See `docs/prototype.md`.
+- **Prototype 1 – driving & combat feel** (MVP spike): arcade car, touch controls, chase camera, auto-gun, boost, ramming, steam blast, dummy targets. See `docs/prototype.md`. Playtested 2026-12-03: driving feels good; the auto-gun may be too strong.
+- **Mission 1** first playable build: see `docs/mission1.md`.
 
 ## Economy (to be detailed)
 - Sources: scrap from destroyed vehicles, mission rewards, time bonuses.
@@ -86,4 +89,6 @@ Vehicle upgrades (armour, engine, gun, special weapon) unlock harder missions.
 - Real cryptocurrency payments
 
 ## Open Questions
-1. Prototype playtest: does the driving and combat feel right on a phone? (checklist in `docs/prototype.md`)
+1. Mission 1 length: a win currently takes about 1–1.5 min, not 3–4 min. Make it longer (more convoy, longer track, tougher trucks) or accept a shorter mission?
+2. Mission 1 balance after a human playtest: turret damage, harpoon, 3-star time.
+3. Auto-gun strength: trucks now take 50% gun damage. Is that enough, or should the gun itself be weaker?

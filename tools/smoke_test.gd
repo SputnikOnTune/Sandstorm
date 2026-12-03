@@ -14,7 +14,7 @@ var _scrap_seen := 0
 
 
 func _initialize() -> void:
-	_main = load("res://scenes/main.tscn").instantiate()
+	_main = load("res://scenes/test_arena.tscn").instantiate()
 	root.add_child(_main)
 	current_scene = _main
 	_input = root.get_node("PlayerInput")
@@ -24,6 +24,10 @@ func _process(_delta: float) -> bool:
 	_frame += 1
 	if _frame == 2:
 		_car = _main.get("car")
+		if _car == null:
+			printerr("FAIL: test arena did not load")
+			quit(1)
+			return false
 		_start = _car.model.global_position
 		_input.set("touch_gas", true)
 	elif _frame == 180:   # 3 s of gas
