@@ -1,0 +1,122 @@
+# Builds an Android APK with Godot.
+# - Pull requests: the APK is attached to the workflow run (Actions tab → run → Artifacts).
+# - Push to main / manual run: also published as a GitHub *prerelease* with the APK attached.
+#
+# Signing: set the repository secrets ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD and
+# ANDROID_KEY_ALIAS to sign with your own key (see docs/android-build.md). Without them the APK
+# is signed with a throwaway debug key, so to update you must uninstall the previous build first.
+name: Android build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GODOT_VERSION: "4.4.1"
+  GODOT_SHA512: "ef4e76880a514257175544952c61191106fdef3095b909bafed9fcbeb230c3e5533920a0f3012882dd4bbde83028a67549825794e2d2c3cf76eba7918b71370e"
+  TEMPLATES_SHA512: "8f461c7d6e91a0fbabfc95b1e4ca70ff1732c6f2920956a16b086ec2a85b5f7e238baf4dbce60dcc5630fae3bcb9a1fa2ae2027b92cb495c02d082705715e441"
+  VERSION_NAME: "0.1.${{ github.run_number }}"
+
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Cache Godot downloads
+        uses: actions/cache@v4
+        with:
+          path: ~/godot-downloads
+          key: godot-${{ env.GODOT_VERSION }}
+
+      - name: Install Godot and export templates
+        run: |
+          set -e
+          mkdir -p ~/godot-downloads ~/godot
+          cd ~/godot-downloads
+          base=https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable
+          [ -f godot.zip ] || curl -fsSL -o godot.zip "$base/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          [ -f templates.tpz ] || curl -fsSL -o templates.tpz "$base/Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
+          echo "$GODOT_SHA512  godot.zip" | sha512sum -c -
+          echo "$TEMPLATES_SHA512  templates.tpz" | sha512sum -c -
+          unzip -oq godot.zip -d ~/godot
+          mv ~/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64 ~/godot/godot
+          tpl=~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
+          mkdir -p "$tpl"
+          unzip -oq templates.tpz "templates/android_*" "templates/version.txt" -d /tmp/tpl
+          mv /tmp/tpl/templates/* "$tpl/"
+          echo "$HOME/godot" >> "$GITHUB_PATH"
+
+      - name: Point Godot at the Android SDK and Java
+        run: |
+          mkdir -p ~/.config/godot
+          cat > ~/.config/godot/editor_settings-4.4.tres <<SETTINGS
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          export/android/java_sdk_path = "$JAVA_HOME"
+          SETTINGS
+
+      - name: Set up signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+            echo "Signing with the release key from repository secrets."
+          else
+            keytool -genkeypair -v -keystore "$RUNNER_TEMP/release.keystore" -alias sandstorm \
+              -keyalg RSA -keysize 2048 -validity 10000 -storepass android -keypass android \
+              -dname "CN=Sandstorm prerelease" >/dev/null 2>&1
+            KEYSTORE_PASSWORD=android
+            KEY_ALIAS=sandstorm
+            echo "::warning::No signing secrets set: signed with a throwaway key. Uninstall the old build before installing this one."
+          fi
+          echo "GODOT_ANDROID_KEYSTORE_RELEASE_PATH=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
+          echo "GODOT_ANDROID_KEYSTORE_RELEASE_USER=$KEY_ALIAS" >> "$GITHUB_ENV"
+          echo "GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=$KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
+
+      - name: Export APK
+        run: |
+          set -e
+          sed -i "s/^version\/code=.*/version\/code=${{ github.run_number }}/; s/^version\/name=.*/version\/name=\"${VERSION_NAME}\"/" export_presets.cfg
+          mkdir -p build
+          godot --headless --path . --import
+          godot --headless --path . --export-release "Android" "build/sandstorm-${VERSION_NAME}.apk"
+          ls -la build
+          test -s "build/sandstorm-${VERSION_NAME}.apk"
+
+      - name: Upload APK to the workflow run
+        uses: actions/upload-artifact@v4
+        with:
+          name: sandstorm-${{ env.VERSION_NAME }}-apk
+          path: build/*.apk
+
+      - name: Publish prerelease
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v${VERSION_NAME}" build/*.apk \
+            --prerelease \
+            --target "${{ github.sha }}" \
+            --title "Sandstorm ${VERSION_NAME} (prerelease)" \
+            --notes "Automatic Android build of ${{ github.sha }}. Install the APK on an Android phone (allow installs from unknown sources)."
