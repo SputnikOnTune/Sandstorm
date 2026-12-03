@@ -188,11 +188,17 @@ func _on_ball_body_entered(body: Node) -> void:
 		return
 	# Relative speed counts: ramming a truck that drives the same way does less.
 	var speed := (ball.linear_velocity - enemy.velocity).length()
-	if speed < ram_min_speed:
+	var threshold := enemy.ram_threshold if enemy.ram_threshold > 0.0 else ram_min_speed
+	if speed < threshold:
 		return
 	_ram_cooldown = 0.3
-	enemy.take_hit(speed * ram_damage_per_speed, ball.global_position)
+	enemy.take_hit(speed * ram_damage_per_speed * enemy.ram_damage_factor, ball.global_position)
 	take_damage(speed * ram_self_damage_per_speed, "ramming")
+
+
+## Push the car sideways (e.g. a bike swipe): an instant change of velocity.
+func shove(velocity_change: Vector3) -> void:
+	ball.apply_central_impulse(velocity_change * ball.mass)
 
 
 ## Put the car back on the road (e.g. after leaving the track), keeping some speed.

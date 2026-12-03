@@ -10,6 +10,10 @@ signal destroyed(enemy: Enemy)
 @export var scrap_value: int = 5
 ## Multiplier for auto-gun damage (armoured trucks take less, so ramming matters).
 @export var gun_damage_factor: float = 1.0
+## Relative speed (m/s) a ram needs to count; <= 0 uses the car's default.
+@export var ram_threshold: float = -1.0
+## Multiplier for ram damage (light bikes take more).
+@export var ram_damage_factor: float = 1.0
 
 var health: float
 ## World-space velocity this frame (m/s), set by subclasses that move.

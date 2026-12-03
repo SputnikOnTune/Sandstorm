@@ -10,6 +10,7 @@ extends SceneTree
 ##                   below 0.5 the bot also stops dodging attacks
 ##   WAIT_RESULTS=1  keep running after the end until the result screen shows
 ##   SCREENSHOTS=<dir> save a screenshot every 10 s and of the result screen
+##   SHOT_EVERY=<frames> screenshot interval instead (e.g. 30 = twice a second)
 ##                   (needs a real renderer, e.g. on Linux without a screen:
 ##                   xvfb-run godot --rendering-driver opengl3 --path . -s tools/mission_test.gd)
 
@@ -24,6 +25,9 @@ var _wobble := 0.0
 var _events: Array[String] = []
 var _shot_dir := ""
 var _result_frame := -1
+var _shot_every := 600
+var _bike_deaths: Array[String] = []
+var _hooked := false
 
 
 func _initialize() -> void:
@@ -36,6 +40,8 @@ func _initialize() -> void:
 	current_scene = _mission
 	_input = root.get_node("PlayerInput")
 	_shot_dir = OS.get_environment("SCREENSHOTS")
+	if OS.get_environment("SHOT_EVERY") != "":
+		_shot_every = int(OS.get_environment("SHOT_EVERY"))
 	_mission.banner.connect(func(text: String, _c: Color) -> void: _log("banner: " + text))
 	_mission.state_changed.connect(_on_state)
 
@@ -63,6 +69,7 @@ func _on_state(state: int) -> void:
 				escorts_alive += 1
 		print("damage taken by source: ", car.damage_by_source)
 		print("put back on track: %d times" % _mission.track_resets)
+		print("bikes destroyed at: ", _bike_deaths)
 		print("bikes alive %d/%d, escort trucks alive %d/2, cargo health %.0f" % [
 			alive, _mission.bikes.size(), escorts_alive, _mission.cargo.health])
 		if OS.get_environment("WAIT_RESULTS") == "" and _shot_dir == "":
@@ -78,10 +85,17 @@ func _process(delta: float) -> bool:
 			_screenshot("result")
 			quit(0)
 		return false
-	if _shot_dir != "" and _frame % 600 == 0:
-		_screenshot("t%03d" % int(_mission.elapsed))
+	if _shot_dir != "" and _frame % _shot_every == 0:
+		_screenshot("f%05d_t%05.1f" % [_frame, _mission.elapsed])
+	if _shot_dir != "" and _mission.elapsed > 22.0:
+		if OS.get_environment("SHOT_UNTIL") != "" and _mission.elapsed > float(OS.get_environment("SHOT_UNTIL")):
+			quit(0)
 	if _mission.state != 1:   # only drive while RUNNING
 		return false
+	if not _hooked:   # the mission builds its enemies in _ready, after _initialize
+		_hooked = true
+		for b in _mission.bikes:
+			b.destroyed.connect(func(_e) -> void: _bike_deaths.append("%.0fs" % _mission.elapsed))
 	if _mission.elapsed > MAX_SECONDS:
 		print("TIMEOUT")
 		quit(1)
@@ -103,6 +117,15 @@ func _process(delta: float) -> bool:
 		gap = chase.progress - s
 		if gap < 80.0:
 			lane = track.lane_of(chase.global_position, chase.progress)
+	# A decent player steers around dropped obstacles in its path.
+	if _skill >= 0.5:
+		for o in get_nodes_in_group("obstacles"):
+			var os: float = track.closest_offset(o.global_position)
+			var ahead := os - s
+			if ahead > 0.0 and ahead < 30.0:
+				var olane: float = track.lane_of(o.global_position, os)
+				if absf(olane - lane) < 4.5:
+					lane = olane + (6.0 if olane < 0.0 else -6.0)
 	# A decent player swerves when a turret charges or the harpoon aims.
 	if _skill >= 0.5:
 		var threat := false
@@ -127,9 +150,13 @@ func _process(delta: float) -> bool:
 	_input.set("touch_gas", not sharp and not too_close)
 	_input.set("touch_brake", sharp)
 	_input.set("touch_boost", harpooned or ram or (gap > 80.0 and car.boost_meter > 50.0 and absf(angle) < 0.15))
-	if car.weapons.current_target != null and car.weapons.special_remaining <= 0.0:
+	if car.weapons.special_remaining <= 0.0:
+		var near := 0
+		for b in _mission.bikes:
+			if b.is_alive() and b.global_position.distance_to(pos) < 10.0:
+				near += 1
 		var t = car.weapons.current_target
-		if t.global_position.distance_to(pos) < 12.0:
+		if near > 0 or (t != null and t.global_position.distance_to(pos) < 12.0):
 			_input.call("queue_special")
 
 	if car.health < _last_health - 0.5 and _frame % 30 == 0:

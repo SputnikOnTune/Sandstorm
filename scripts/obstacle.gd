@@ -13,6 +13,7 @@ var _used: bool = false
 
 
 func _ready() -> void:
+	add_to_group("obstacles")
 	match kind:
 		"wreck":
 			_build_wreck()
