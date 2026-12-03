@@ -25,6 +25,9 @@ Engine: **Godot 4** (decided 2026-12-03, see `docs/engine-comparison.md`). Mobil
 | Currency | XMR, fictional and in-game only |
 | Towns | After every mission the player arrives in a different town (2026-12-03) |
 | Trade | Each town makes its own product and wants specific products; prices differ, so trading between towns pays (2026-12-03) |
+| Towns & trading scope | **MVP** (2026-12-03) |
+| Route | **Fixed loop**: each mission leads to a set town (2026-12-03) |
+| Cargo risk | **Damage in a mission breaks crates** (2026-12-03) |
 | Art style | Low-poly (see `docs/art-style.md`) |
 | Engine | Godot 4 |
 | Mission 1: on loss | Restart the whole mission (no checkpoints) |
@@ -36,7 +39,7 @@ Engine: **Godot 4** (decided 2026-12-03, see `docs/engine-comparison.md`). Mobil
 ## Core Loop (MVP)
 Drive out → fight raiders and collect scrap → return to town → sell for XMR → upgrade the vehicle → unlock more dangerous areas.
 
-_With towns (proposal, 2026-12-03):_ buy the local product → drive the mission road to the next town → sell cargo and scrap → repair and upgrade → pick up the next cargo.
+_With towns (MVP, decided 2026-12-03):_ buy the local product → drive the mission road to the next town → sell cargo and scrap → repair and upgrade → pick up the next cargo.
 
 ## Player & Controls (touch)
 - Left thumb: a floating joystick. Left/right steers, up = gas, down = brake / reverse (decided 2026-12-03; replaces separate gas and brake buttons).
@@ -46,7 +49,7 @@ _With towns (proposal, 2026-12-03):_ buy the local product → drive the mission
 
 ## World Structure
 - MVP: **one desert zone** with a hub town plus several mission tracks.
-  - ⚠ **Conflict (2026-12-03):** the new decision "after every mission you arrive in a different town" replaces the single hub town. Whether the towns are MVP or Later is still open (see Open Questions).
+  - **Replaced (2026-12-03):** instead of one hub town, the MVP has 3 towns on a fixed loop; every mission is the road to the next town.
 - Towns and lore: see `docs/lore.md`.
 - Starting factions: Rustborn (scrap-gang nomads), Brass Covenant (steam-engineering guild, controls water), Neon Remnant (ex-corporate survivors), Ghost Drones (autonomous machines).
 
@@ -80,10 +83,10 @@ Rejected: "fuel running out" missions. Do not propose them again.
 - **Prototype 1 – driving & combat feel** (MVP spike): arcade car, touch controls, chase camera, auto-gun, boost, ramming, steam blast, dummy targets. See `docs/prototype.md`. Playtested 2026-12-03: driving feels good; the auto-gun may be too strong.
 - **Mission 1** first playable build: see `docs/mission1.md`.
 
-## Towns & Trading (proposal, 2026-12-03)
-Decided: after every mission you arrive in a different town; each town makes one product and wants others; prices differ, so trading pays. Everything below is a **proposal**, not yet decided.
+## Towns & Trading (MVP)
+Decided 2026-12-03: after every mission you arrive in a different town; each town makes one product and wants others; prices differ, so trading pays. Towns and trading are **MVP**, the route is a **fixed loop**, and **damage in a mission breaks crates**. Prices, cargo size and the crate-loss rate below are first values to tune in playtests.
 
-**Route:** the missions are the roads between towns. A loop of 3 towns:
+**Route (fixed loop):** the missions are the roads between towns:
 
 | Road (mission) | From → to | Fits because |
 |---|---|---|
@@ -104,13 +107,13 @@ Rule of thumb: 50% of the base price where it's made, 200% where it's wanted, 10
 
 **Cargo:** the car starts with 4 crate slots. Bigger cargo racks are an upgrade (a new XMR sink). Full cargo pays 120–300 XMR per road, on top of scrap and mission rewards.
 
-**Risk (proposal):** losing armour in a mission can break crates (e.g. one crate per 25% armour lost). That ties combat to trade: driving well protects your profit.
+**Risk (decided):** damage in a mission breaks crates. First value: one crate per 25% armour lost. That ties combat to trade: driving well protects your profit.
 
 **Town screen (proposal):** a 2D screen with the trader's portrait, buy/sell list and repairs/upgrades. No 3D town needed. Effort: roughly 1–2 weeks for 3 town screens, trading, cargo and saving progress.
 
 ## Economy (to be detailed)
-- Sources: scrap from destroyed vehicles, mission rewards, time bonuses, **trading profit** (proposal above).
-- Sinks: vehicle upgrades, repairs, special weapons, **buying trade goods, cargo racks** (proposal above).
+- Sources: scrap from destroyed vehicles, mission rewards, time bonuses, **trading profit** (see Towns & Trading).
+- Sinks: vehicle upgrades, repairs, special weapons, **buying trade goods, cargo racks** (see Towns & Trading).
 
 ## Progression (to be detailed)
 Vehicle upgrades (armour, engine, gun, special weapon) unlock harder missions.
@@ -126,6 +129,3 @@ Vehicle upgrades (armour, engine, gun, special weapon) unlock harder missions.
 ## Open Questions
 1. Mission 1 balance after a human playtest: turret damage, harpoon, 3-star time.
 2. Auto-gun strength: trucks now take 50% gun damage. Is that enough, or should the gun itself be weaker?
-3. Towns & trading: MVP or Later? (MVP light = 3 town screens, 3 goods, simple buy/sell.)
-4. Route: fixed loop (each mission leads to a set town) or a map where the player picks the next road?
-5. Cargo risk: should damage in a mission break crates?
