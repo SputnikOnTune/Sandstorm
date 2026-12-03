@@ -36,6 +36,7 @@ var model: Node3D
 var turret: Node3D
 var muzzle: Node3D
 var weapons: CarWeapons
+var _crates: Array[MeshInstance3D] = []
 
 var health: float
 var boost_meter: float
@@ -274,3 +275,41 @@ func _build_model() -> void:
 	muzzle.name = "Muzzle"
 	muzzle.position = Vector3(0, 0.05, -1.45)
 	turret.add_child(muzzle)
+
+
+## Show `count` cargo crates on the back of the car (up to 4).
+func set_crates(count: int) -> void:
+	for c in _crates:
+		c.queue_free()
+	_crates.clear()
+	var spots: Array[Vector3] = [Vector3(-0.3, 0.4, 1.25), Vector3(0.3, 0.4, 1.25), Vector3(-0.3, 0.4, 1.75), Vector3(0.3, 0.4, 1.75)]
+	var wood := Art.mat(Color("8a6a3e"), 0.9)
+	for i in mini(count, spots.size()):
+		var crate := Art.box(model, Vector3(0.5, 0.45, 0.45), spots[i], wood)
+		crate.rotation.y = randf_range(-0.15, 0.15)
+		_crates.append(crate)
+
+
+## A crate breaks: remove one from the car and scatter some splinters.
+func break_crate() -> void:
+	if _crates.is_empty():
+		return
+	var crate: MeshInstance3D = _crates.pop_back()
+	var at := crate.global_position
+	crate.queue_free()
+	var scene := get_tree().current_scene
+	for i in 5:
+		var piece := RigidBody3D.new()
+		piece.collision_layer = 2
+		piece.collision_mask = 1
+		var shape := CollisionShape3D.new()
+		var box := BoxShape3D.new()
+		box.size = Vector3(0.35, 0.08, 0.15)
+		shape.shape = box
+		piece.add_child(shape)
+		Art.box(piece, box.size, Vector3.ZERO, Art.mat(Color("8a6a3e")))
+		scene.add_child(piece)
+		piece.global_position = at + Vector3(randf_range(-0.3, 0.3), 0.3, randf_range(-0.3, 0.3))
+		piece.linear_velocity = ball.linear_velocity * 0.8
+		piece.apply_central_impulse(Vector3(randf_range(-3, 3), randf_range(3, 6), randf_range(-3, 3)) * 0.2)
+		get_tree().create_timer(2.5).timeout.connect(piece.queue_free)

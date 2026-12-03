@@ -101,15 +101,19 @@ Decided 2026-12-03: after every mission you arrive in a different town; each tow
 | Cactus jerky | Cinder Cross: 10 XMR | Sump City: 40 XMR | 20 XMR |
 | Water | Sump City: 15 XMR | Static Mile: 60 XMR | 30 XMR |
 | Glowchips | Static Mile: 25 XMR | Cinder Cross: 100 XMR | 50 XMR |
-| Scrap (from wrecks) | — | Sells everywhere | ~5 XMR each |
+| Scrap (from wrecks) | — | Sells everywhere | 1 XMR per scrap point |
 
 Rule of thumb: 50% of the base price where it's made, 200% where it's wanted, 100% elsewhere. Driving the loop in order pays every time; driving backwards doesn't.
 
 **Cargo:** the car starts with 4 crate slots. Bigger cargo racks are an upgrade (a new XMR sink). Full cargo pays 120–300 XMR per road, on top of scrap and mission rewards.
 
-**Risk (decided):** damage in a mission breaks crates. First value: one crate per 25% armour lost. That ties combat to trade: driving well protects your profit.
+**Risk (decided):** damage in a mission breaks crates. Value now: **one crate per 40 damage** (25 broke 3 of 4 crates on almost every autopilot run, which made trading pointless; 40 breaks 0–2). That ties combat to trade: driving well protects your profit.
 
-**Town screen (proposal):** a 2D screen with the trader's portrait, buy/sell list and repairs/upgrades. No 3D town needed. Effort: roughly 1–2 weeks for 3 town screens, trading, cargo and saving progress.
+**Town screen:** a 2D screen with the trader's portrait and a greeting, the market (buy / sell, sell scrap), the garage (repair) and the road on. No 3D town.
+
+**Build status (2026-12-03):** done: saved progress (XMR, scrap, cargo, town, armour), all 3 town screens, Mission 1 as the road Cinder Cross → Sump City with cargo crates on the car that break with damage. Not built yet: the tanker and sandstorm roads; their towns offer a clearly marked **"skip road (prototype)"** so the whole loop can be tested. Cargo racks (upgrade) are not built yet.
+
+**Other first values:** new game starts with 100 XMR and 4 crate slots; repairs cost 0.5 XMR per armour point; armour carries over between roads (repair in town); losing a mission restarts it with the cargo and armour you set off with.
 
 ## Economy (to be detailed)
 - Sources: scrap from destroyed vehicles, mission rewards, time bonuses, **trading profit** (see Towns & Trading).

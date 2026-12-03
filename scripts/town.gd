@@ -1,0 +1,332 @@
+extends Control
+## Town screen: trader, market (buy / sell), scrap, repairs, and the road on.
+## Built in code; every button is at least 64 px tall for thumbs.
+
+const MENU_SCENE := "res://scenes/menu.tscn"
+const TEXT := Color(1.0, 0.96, 0.88)
+const PANEL := Color(0.12, 0.10, 0.09, 0.85)
+const BUTTON_H := 64
+
+var _town: Dictionary
+var _xmr_label: Label
+var _cargo_label: Label
+var _scrap_label: Label
+var _scrap_button: Button
+var _armour_bar: ProgressBar
+var _armour_label: Label
+var _repair_button: Button
+var _quote: Label
+var _rows: Dictionary = {}   # good id -> {have: Label, buy: Button, sell: Button}
+var _popup: PanelContainer
+
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_town = TradeData.TOWNS[GameState.town]
+	_build()
+	GameState.changed.connect(_refresh)
+	_refresh()
+	if not GameState.last_arrival.is_empty():
+		_show_arrival()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and (event as InputEventKey).pressed and (event as InputEventKey).physical_keycode == KEY_ESCAPE:
+		get_tree().change_scene_to_file(MENU_SCENE)
+
+
+# --- Layout -----------------------------------------------------------------
+
+func _build() -> void:
+	var bg := ColorRect.new()
+	bg.color = _town["color"]
+	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(bg)
+
+	var margin := MarginContainer.new()
+	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	for side in ["left", "right", "top", "bottom"]:
+		margin.add_theme_constant_override("margin_" + side, 24)
+	add_child(margin)
+	var root := VBoxContainer.new()
+	root.add_theme_constant_override("separation", 16)
+	margin.add_child(root)
+
+	# Header: town name, faction, XMR.
+	var header := HBoxContainer.new()
+	root.add_child(header)
+	var titles := VBoxContainer.new()
+	titles.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(titles)
+	titles.add_child(_label(_town["name"].to_upper(), 46, _town["accent"]))
+	titles.add_child(_label(_town["faction"], 20, TEXT.darkened(0.15)))
+	var menu_button := _button("MENU", func() -> void: get_tree().change_scene_to_file(MENU_SCENE))
+	menu_button.custom_minimum_size = Vector2(120, BUTTON_H)
+	_xmr_label = _label("", 34, Art.BRASS.lightened(0.2))
+	_xmr_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	header.add_child(_xmr_label)
+	var spacer := Control.new()
+	spacer.custom_minimum_size = Vector2(24, 0)
+	header.add_child(spacer)
+	header.add_child(menu_button)
+
+	# Body: trader | market | garage & road.
+	var body := HBoxContainer.new()
+	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	body.add_theme_constant_override("separation", 16)
+	root.add_child(body)
+	body.add_child(_trader_panel())
+	body.add_child(_market_panel())
+	body.add_child(_road_panel())
+
+
+func _trader_panel() -> Control:
+	var box := _panel(230)
+	var portrait := Portrait.new()
+	portrait.accent = _town["accent"]
+	portrait.initials = _initials(_town["trader"])
+	portrait.custom_minimum_size = Vector2(0, 150)
+	portrait.clip_contents = true
+	box.add_child(portrait)
+	box.add_child(_label(_town["trader"], 26, TEXT))
+	box.add_child(_label(_town["trader_title"], 18, TEXT.darkened(0.25)))
+	var lines: Array = _town["lines"]
+	_quote = _label("“%s”" % lines[randi() % lines.size()], 19, _town["accent"].lightened(0.35))
+	_quote.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(_quote)
+	return box.get_parent()
+
+
+func _market_panel() -> Control:
+	var box := _panel(0)
+	box.get_parent().size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var head := HBoxContainer.new()
+	box.add_child(head)
+	var title := _label("MARKET", 26, TEXT)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(title)
+	_cargo_label = _label("", 22, TEXT)
+	head.add_child(_cargo_label)
+
+	var grid := GridContainer.new()
+	grid.columns = 5
+	grid.add_theme_constant_override("h_separation", 14)
+	grid.add_theme_constant_override("v_separation", 10)
+	box.add_child(grid)
+	for good_id in TradeData.GOODS:
+		var good: Dictionary = TradeData.GOODS[good_id]
+		var name_box := VBoxContainer.new()
+		name_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		name_box.add_child(_label(good["name"], 22, TEXT))
+		name_box.add_child(_label(good["desc"], 14, TEXT.darkened(0.3)))
+		grid.add_child(name_box)
+		var tag := TradeData.price_tag(GameState.town, good_id)
+		var price_text := "%d XMR" % TradeData.price(GameState.town, good_id)
+		if tag != "":
+			price_text += "\n" + tag
+		var tag_color := Art.NEON_CYAN if tag == "CHEAP" else (Art.NEON_MAGENTA.lightened(0.2) if tag == "WANTED" else TEXT)
+		var price_label := _label(price_text, 20, tag_color)
+		price_label.custom_minimum_size = Vector2(96, 0)
+		grid.add_child(price_label)
+		var have := _label("", 20, TEXT)
+		have.custom_minimum_size = Vector2(50, 0)
+		grid.add_child(have)
+		var buy := _button("BUY", func() -> void: GameState.buy(good_id))
+		var sell := _button("SELL", func() -> void: GameState.sell(good_id))
+		buy.custom_minimum_size.x = 92
+		sell.custom_minimum_size.x = 92
+		grid.add_child(buy)
+		grid.add_child(sell)
+		_rows[good_id] = {"have": have, "buy": buy, "sell": sell}
+
+	var scrap_row := HBoxContainer.new()
+	scrap_row.add_theme_constant_override("separation", 14)
+	box.add_child(scrap_row)
+	_scrap_label = _label("", 18, TEXT)
+	_scrap_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scrap_row.add_child(_scrap_label)
+	_scrap_button = _button("SELL SCRAP", func() -> void: GameState.sell_scrap())
+	_scrap_button.custom_minimum_size = Vector2(190, BUTTON_H)
+	scrap_row.add_child(_scrap_button)
+	return box.get_parent()
+
+
+func _road_panel() -> Control:
+	var box := _panel(270)
+	box.add_child(_label("GARAGE", 26, TEXT))
+	_armour_label = _label("", 20, TEXT)
+	box.add_child(_armour_label)
+	_armour_bar = ProgressBar.new()
+	_armour_bar.max_value = GameState.MAX_HEALTH
+	_armour_bar.show_percentage = false
+	_armour_bar.custom_minimum_size = Vector2(0, 22)
+	var bar_bg := StyleBoxFlat.new()
+	bar_bg.bg_color = Color(0, 0, 0, 0.5)
+	bar_bg.border_color = Art.BRASS
+	bar_bg.set_border_width_all(2)
+	var bar_fill := StyleBoxFlat.new()
+	bar_fill.bg_color = Art.RUSTBORN_RED.lightened(0.2)
+	_armour_bar.add_theme_stylebox_override("background", bar_bg)
+	_armour_bar.add_theme_stylebox_override("fill", bar_fill)
+	box.add_child(_armour_bar)
+	_repair_button = _button("REPAIR", func() -> void: GameState.repair())
+	box.add_child(_repair_button)
+
+	var gap := Control.new()
+	gap.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	box.add_child(gap)
+
+	var road := GameState.current_road()
+	box.add_child(_label("THE ROAD ON", 22, TEXT))
+	var where := _label("%s\nto %s" % [road["name"], TradeData.town_name(road["to"])], 18, TEXT.darkened(0.1))
+	where.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(where)
+	if road["scene"] != "":
+		var drive := _button("DRIVE ON", func() -> void: get_tree().change_scene_to_file(road["scene"]))
+		drive.custom_minimum_size = Vector2(0, 84)
+		drive.add_theme_font_size_override("font_size", 30)
+		box.add_child(drive)
+	else:
+		var note := _label("This road isn't built yet.", 16, Art.NEON_MAGENTA.lightened(0.3))
+		box.add_child(note)
+		var skip := _button("SKIP ROAD\n(prototype)", _skip_road)
+		skip.add_theme_font_size_override("font_size", 18)
+		box.add_child(skip)
+	return box.get_parent()
+
+
+func _skip_road() -> void:
+	GameState.skip_road()
+	get_tree().reload_current_scene()
+
+
+# --- Refresh ----------------------------------------------------------------
+
+func _refresh() -> void:
+	_xmr_label.text = "%d XMR" % GameState.xmr
+	_cargo_label.text = "Cargo %d / %d crates" % [GameState.cargo_count(), GameState.cargo_slots]
+	for good_id in _rows:
+		var row: Dictionary = _rows[good_id]
+		(row["have"] as Label).text = "× %d" % GameState.crates_of(good_id)
+		(row["buy"] as Button).disabled = not GameState.can_buy(good_id)
+		(row["sell"] as Button).disabled = GameState.crates_of(good_id) <= 0
+	_scrap_label.text = "Scrap: %d  (%d XMR each, any town)" % [GameState.scrap, TradeData.SCRAP_PRICE]
+	_scrap_button.disabled = GameState.scrap <= 0
+	_armour_bar.value = GameState.car_health
+	_armour_label.text = "Armour %d / %d" % [int(GameState.car_health), int(GameState.MAX_HEALTH)]
+	var cost := GameState.repair_cost()
+	_repair_button.text = "REPAIR  %d XMR" % cost if cost > 0 else "REPAIRED"
+	_repair_button.disabled = cost <= 0 or GameState.xmr <= 0
+
+
+# --- Arrival summary --------------------------------------------------------
+
+func _show_arrival() -> void:
+	var a := GameState.last_arrival
+	var lines: Array[String] = []
+	if a.get("skipped", false):
+		lines.append("You took the road \"%s\" (prototype skip: no mission yet)." % a["road"])
+	else:
+		lines.append("You made it through \"%s\"." % a["road"])
+		var stars := int(a.get("stars", 0))
+		lines.append("Stars: %d / 3     Time: %d:%02d" % [stars, int(a.get("time", 0.0)) / 60, int(a.get("time", 0.0)) % 60])
+		lines.append("Scrap collected: +%d     XMR bonus: +%d" % [int(a.get("scrap", 0)), int(a.get("xmr_bonus", 0))])
+		var lost: Array = a.get("crates_lost", [])
+		if lost.is_empty():
+			lines.append("All crates arrived in one piece.")
+		else:
+			var names: Array[String] = []
+			for good in lost:
+				names.append(TradeData.GOODS[good]["name"])
+			lines.append("Crates broken on the road: %d (%s)" % [lost.size(), ", ".join(names)])
+	_popup = PanelContainer.new()
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.1, 0.08, 0.07, 0.97)
+	style.border_color = _town["accent"]
+	style.set_border_width_all(3)
+	style.set_content_margin_all(28)
+	_popup.add_theme_stylebox_override("panel", style)
+	_popup.custom_minimum_size = Vector2(620, 0)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 12)
+	_popup.add_child(box)
+	box.add_child(_label("WELCOME TO %s" % _town["name"].to_upper(), 32, _town["accent"]))
+	for line in lines:
+		var l := _label(line, 20, TEXT)
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		box.add_child(l)
+	var ok := _button("TO THE MARKET", func() -> void:
+		GameState.clear_arrival()
+		_popup.queue_free())
+	box.add_child(ok)
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var dim := ColorRect.new()
+	dim.color = Color(0, 0, 0, 0.6)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(dim)
+	add_child(center)
+	center.add_child(_popup)
+	_popup.tree_exited.connect(func() -> void:
+		dim.queue_free()
+		center.queue_free())
+
+
+# --- Helpers ----------------------------------------------------------------
+
+func _label(text: String, size_px: int, color: Color) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.add_theme_font_size_override("font_size", size_px)
+	l.add_theme_color_override("font_color", color)
+	return l
+
+
+func _button(text: String, on_press: Callable) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.custom_minimum_size = Vector2(110, BUTTON_H)
+	b.add_theme_font_size_override("font_size", 22)
+	b.pressed.connect(on_press)
+	return b
+
+
+## A dark panel with padding; returns the inner VBox (its parent is the panel).
+func _panel(width: float) -> VBoxContainer:
+	var panel := PanelContainer.new()
+	var style := StyleBoxFlat.new()
+	style.bg_color = PANEL
+	style.border_color = Art.BRASS.darkened(0.3)
+	style.set_border_width_all(2)
+	style.set_content_margin_all(16)
+	panel.add_theme_stylebox_override("panel", style)
+	if width > 0.0:
+		panel.custom_minimum_size = Vector2(width, 0)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 10)
+	panel.add_child(box)
+	return box
+
+
+func _initials(name: String) -> String:
+	var parts := name.split(" ")
+	var s := ""
+	for p in parts:
+		if p.length() > 0:
+			s += p[0]
+	return s.to_upper()
+
+
+## Placeholder trader portrait: a silhouette in the town's accent colour.
+class Portrait extends Control:
+	var accent := Color.WHITE
+	var initials := ""
+
+	func _draw() -> void:
+		var c := Vector2(size.x * 0.5, size.y * 0.42)
+		draw_rect(Rect2(Vector2.ZERO, size), Color(0, 0, 0, 0.35))
+		draw_circle(c + Vector2(0, size.y * 0.62), size.y * 0.45, accent.darkened(0.45))   # shoulders
+		draw_circle(c, size.y * 0.24, accent.darkened(0.2))                               # head
+		draw_arc(c, size.y * 0.24, 0, TAU, 32, accent.lightened(0.3), 3.0)
+		var font := ThemeDB.fallback_font
+		draw_string(font, c + Vector2(-60, 12), initials, HORIZONTAL_ALIGNMENT_CENTER, 120, 32, Color(1, 1, 1, 0.9))

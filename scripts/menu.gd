@@ -1,7 +1,7 @@
 extends Control
-## Start menu: Mission 1 and the driving test arena.
+## Start menu: continue the journey, start a new one, or the driving test arena.
 
-const MISSION_1 := "res://scenes/mission1.tscn"
+const TOWN := "res://scenes/town.tscn"
 const TEST_ARENA := "res://scenes/test_arena.tscn"
 
 
@@ -32,7 +32,12 @@ func _ready() -> void:
 	subtitle.add_theme_color_override("font_color", Art.SKY)
 	column.add_child(subtitle)
 
-	column.add_child(_button("MISSION 1: CHASE THE CONVOY", MISSION_1))
+	if GameState.has_save():
+		var where := "CONTINUE  ·  %s  ·  %d XMR" % [TradeData.town_name(GameState.town).to_upper(), GameState.xmr]
+		column.add_child(_button(where, TOWN))
+	var new_game := _button("NEW GAME", TOWN)
+	new_game.pressed.connect(func() -> void: GameState.new_game(), CONNECT_ONE_SHOT)
+	column.add_child(new_game)
 	column.add_child(_button("TEST ARENA", TEST_ARENA))
 
 

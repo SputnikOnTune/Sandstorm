@@ -1,0 +1,76 @@
+extends SceneTree
+## Headless test of trading and saved progress (GameState + TradeData):
+##   godot --headless --path . -s tools/trade_test.gd
+## Uses the real save file location, then restores what was there.
+
+var _failures: Array[String] = []
+var _gs: Node
+
+
+func _initialize() -> void:
+	_gs = root.get_node("GameState")
+	var backup := ""
+	if FileAccess.file_exists(_gs.SAVE_PATH):
+		backup = FileAccess.get_file_as_string(_gs.SAVE_PATH)
+
+	_gs.new_game()
+	_check(_gs.town == "cinder_cross" and _gs.xmr == 100 and _gs.cargo_count() == 0, "new game starts in Cinder Cross with 100 XMR and no cargo")
+	_check(TradeData.price("cinder_cross", "jerky") == 10, "jerky is cheap where it's made (10)")
+	_check(TradeData.price("sump_city", "jerky") == 40, "jerky is wanted in Sump City (40)")
+	_check(TradeData.price("static_mile", "jerky") == 20, "jerky is normal price elsewhere (20)")
+	for i in 4:
+		_gs.buy("jerky")
+	_check(_gs.crates_of("jerky") == 4 and _gs.xmr == 60, "buy 4 jerky for 40 XMR (xmr=%d)" % _gs.xmr)
+	_check(not _gs.buy("jerky"), "can't buy more than 4 crates")
+	_check(_gs.current_road()["scene"] == "res://scenes/mission1.tscn", "the road from Cinder Cross is Mission 1")
+
+	# Crate breaking works on a copy of the cargo.
+	var load_copy: Dictionary = _gs.cargo.duplicate()
+	var broken: Array[String] = _gs.break_crates(load_copy, 1)
+	_check(broken.size() == 1 and int(load_copy["jerky"]) == 3 and _gs.crates_of("jerky") == 4, "breaking a crate changes only the mission's copy")
+
+	_gs.complete_road({"scrap": 80, "xmr_bonus": 50, "stars": 2, "time": 75.0, "car_health": 40.0, "cargo": load_copy, "crates_lost": broken})
+	_check(_gs.town == "sump_city", "winning Mission 1 arrives in Sump City")
+	_check(_gs.crates_of("jerky") == 3 and _gs.scrap == 80 and _gs.xmr == 110, "arrival keeps 3 crates, adds scrap and the XMR bonus")
+	_check(not _gs.last_arrival.is_empty(), "arrival summary is stored for the town screen")
+
+	for i in 3:
+		_gs.sell("jerky")
+	_check(_gs.xmr == 230, "sell 3 jerky in Sump City for 120 (xmr=%d)" % _gs.xmr)
+	_gs.sell_scrap()
+	_check(_gs.xmr == 310 and _gs.scrap == 0, "sell 80 scrap for 80 XMR")
+	_check(_gs.repair_cost() == 30, "repairing 60 armour costs 30 XMR")
+	_gs.repair()
+	_check(is_equal_approx(_gs.car_health, 100.0) and _gs.xmr == 280, "repair to full")
+
+	_gs.buy("water")
+	_check(_gs.current_road()["scene"] == "", "the road from Sump City has no mission yet")
+	_gs.skip_road()
+	_check(_gs.town == "static_mile", "prototype skip arrives in Static Mile")
+	_check(TradeData.price("static_mile", "water") == 60, "water is wanted in Static Mile (60)")
+
+	# Save / load round trip.
+	var xmr_before: int = _gs.xmr
+	_gs.xmr = 0
+	_gs.town = "cinder_cross"
+	_check(_gs.load_game(), "save file loads")
+	_check(_gs.xmr == xmr_before and _gs.town == "static_mile" and _gs.crates_of("water") == 1, "loading restores XMR, town and cargo")
+
+	# Restore the player's real save.
+	if backup != "":
+		var f := FileAccess.open(_gs.SAVE_PATH, FileAccess.WRITE)
+		f.store_string(backup)
+		f.close()
+	else:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(_gs.SAVE_PATH))
+
+	for f in _failures:
+		printerr("FAIL: ", f)
+	print("TRADE TEST ", "PASSED" if _failures.is_empty() else "FAILED")
+	quit(0 if _failures.is_empty() else 1)
+
+
+func _check(ok: bool, what: String) -> void:
+	print(("ok   " if ok else "FAIL ") + what)
+	if not ok:
+		_failures.append(what)

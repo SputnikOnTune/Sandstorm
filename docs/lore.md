@@ -88,6 +88,6 @@ One line of function plus one line of flavour each.
 | Good | Made in | Wanted in | Description |
 |---|---|---|---|
 | **Cactus jerky** | Cinder Cross | Sump City | Food crate. _Chewy, salty, and probably cactus._ |
-| **Water** | Sump City | Static Mile | Sealed barrel of guild-certified water. _Stamped with a brass valve: tamper and the Covenant will know._ |
-| **Glowchips** | Static Mile | Cinder Cross | Box of reflashed circuit boards. _Still faintly warm, still faintly humming a corporate jingle._ |
+| **Water** | Sump City | Static Mile | Guild-sealed water barrel. _Stamped with a brass valve: tamper and the Covenant will know._ |
+| **Glowchips** | Static Mile | Cinder Cross | Reflashed circuit boards. _Still faintly warm, still faintly humming a corporate jingle._ |
 | **Scrap** | Wrecked vehicles (missions) | Everywhere | Twisted metal, pipes and parts. _Somebody's car, once._ |

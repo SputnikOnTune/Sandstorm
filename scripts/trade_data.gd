@@ -1,0 +1,92 @@
+class_name TradeData
+extends RefCounted
+## Towns, trade goods and roads (see docs/lore.md and docs/gdd.md).
+## Prices: 50% of the base price where a good is made, 200% where it's
+## wanted, 100% elsewhere. Values are first numbers to tune in playtests.
+
+const GOODS := {
+	"jerky": {
+		"name": "Cactus jerky", "base": 20,
+		"desc": "Food crate.", "flavour": "Chewy, salty, and probably cactus.",
+	},
+	"water": {
+		"name": "Water", "base": 30,
+		"desc": "Guild-sealed water barrel.", "flavour": "Stamped with a brass valve: tamper and the Covenant will know.",
+	},
+	"glowchips": {
+		"name": "Glowchips", "base": 50,
+		"desc": "Reflashed circuit boards.", "flavour": "Still faintly warm, still faintly humming a corporate jingle.",
+	},
+}
+
+## XMR per point of scrap from wrecked vehicles (same in every town).
+const SCRAP_PRICE := 1
+## XMR per point of armour repaired.
+const REPAIR_PRICE := 0.5
+
+const TOWNS := {
+	"cinder_cross": {
+		"name": "Cinder Cross", "faction": "Neutral crossroads market",
+		"makes": "jerky", "wants": "glowchips",
+		"trader": "Ma Tallow", "trader_title": "Jerky trader",
+		"lines": [
+			"Chips, love. Bring me chips and I'll light this whole crossing up.",
+			"Jerky's fresh. Well. Fresh-ish.",
+		],
+		"color": Color("6b4a2f"), "accent": Color("b5a642"),
+	},
+	"sump_city": {
+		"name": "Sump City", "faction": "Brass Covenant pump town",
+		"makes": "water", "wants": "jerky",
+		"trader": "Clerk Ordway", "trader_title": "Guild quartermaster",
+		"lines": [
+			"Water at guild rate. Food at a premium. The pump crews must eat.",
+			"By valve and gauge, state your business.",
+		],
+		"color": Color("4a4426"), "accent": Color("b87333"),
+	},
+	"static_mile": {
+		"name": "Static Mile", "faction": "Neon Remnant enclave",
+		"makes": "glowchips", "wants": "water",
+		"trader": "Vex-9", "trader_title": "Chip broker",
+		"lines": [
+			"Liquid assets, finally. I can offer a very competitive chip rate.",
+			"Welcome to Static Mile. Please enjoy our complimentary neon.",
+		],
+		"color": Color("2a2233"), "accent": Color("ff2e88"),
+	},
+}
+
+## The fixed loop: each town's road leads to the next town. A road with no
+## scene isn't built yet (the town screen offers a prototype skip).
+const ROADS := {
+	"cinder_cross": {"to": "sump_city", "name": "Mission 1: Chase the Rustborn Convoy", "scene": "res://scenes/mission1.tscn"},
+	"sump_city": {"to": "static_mile", "name": "Protect the water tanker", "scene": ""},
+	"static_mile": {"to": "cinder_cross", "name": "Escape the sandstorm", "scene": ""},
+}
+
+const START_TOWN := "cinder_cross"
+
+
+static func price(town_id: String, good_id: String) -> int:
+	var base: int = GOODS[good_id]["base"]
+	var town: Dictionary = TOWNS[town_id]
+	if town["makes"] == good_id:
+		return int(round(base * 0.5))
+	if town["wants"] == good_id:
+		return base * 2
+	return base
+
+
+## "CHEAP" where it's made, "WANTED" where it's wanted, "" elsewhere.
+static func price_tag(town_id: String, good_id: String) -> String:
+	var town: Dictionary = TOWNS[town_id]
+	if town["makes"] == good_id:
+		return "CHEAP"
+	if town["wants"] == good_id:
+		return "WANTED"
+	return ""
+
+
+static func town_name(town_id: String) -> String:
+	return TOWNS[town_id]["name"]
