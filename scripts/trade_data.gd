@@ -62,7 +62,7 @@ const TOWNS := {
 const ROADS := {
 	"cinder_cross": {"to": "sump_city", "name": "Mission 1: Chase the Rustborn Convoy", "scene": "res://scenes/mission1.tscn"},
 	"sump_city": {"to": "static_mile", "name": "Mission 2: Protect the Water Tanker", "scene": "res://scenes/mission_tanker.tscn"},
-	"static_mile": {"to": "cinder_cross", "name": "Escape the sandstorm", "scene": ""},
+	"static_mile": {"to": "cinder_cross", "name": "Mission 3: Escape the Sandstorm", "scene": "res://scenes/mission_storm.tscn"},
 }
 
 const START_TOWN := "cinder_cross"

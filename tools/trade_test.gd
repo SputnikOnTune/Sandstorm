@@ -47,7 +47,8 @@ func _initialize() -> void:
 	_check(_gs.current_road()["scene"] == "res://scenes/mission_tanker.tscn", "the road from Sump City is Mission 2 (the tanker)")
 	_gs.skip_road()   # stands in for winning Mission 2
 	_check(_gs.town == "static_mile", "the road from Sump City arrives in Static Mile")
-	_check(_gs.current_road()["scene"] == "", "the road from Static Mile has no mission yet (prototype skip)")
+	_check(_gs.current_road()["scene"] == "res://scenes/mission_storm.tscn", "the road from Static Mile is Mission 3 (the sandstorm)")
+	_check(_gs.current_road()["to"] == "cinder_cross", "the loop closes: Static Mile leads back to Cinder Cross")
 	_check(TradeData.price("static_mile", "water") == 60, "water is wanted in Static Mile (60)")
 
 	# Save / load round trip.

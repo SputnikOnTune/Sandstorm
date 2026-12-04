@@ -90,6 +90,18 @@ Rejected: "fuel running out" missions. Do not propose them again.
 - **Rewards:** scrap per wrecked raider; a Covenant delivery fee of 40 XMR + up to 60 for the water that arrives (placeholder).
 - Build notes and balance: `docs/mission2.md`.
 
+### Mission 3 – "Escape the Sandstorm" (built 2026-12-04)
+- **Road:** Static Mile → Cinder Cross. It closes the fixed loop.
+- **Story:** a huge sandstorm rolls in over Static Mile and the Neon Remnant shut their doors. Race it to Cinder Cross.
+- **Track:** corporate ruins → open desert (crosswinds, wrecks on the road) → the burnt-out highway into Cinder Cross. About 1.9 km, roughly 1 minute.
+- **The storm (decided 2026-12-04):** a wall that chases you and speeds up (and closes in faster if you get far ahead). Inside it: thick fog, gusts, and **armour loss every second** (so crates break too). You only lose if the car is wrecked.
+- **Ghost Drones (decided 2026-12-04):** the fourth faction appears. They fly out of the storm, overtake you and drop charges: a red ring marks the spot, then it explodes. Dodge, or shoot them down.
+- **Crosswinds** in the open desert: a warning, then a sideways push for a moment.
+- **Win:** reach Cinder Cross. **Lose:** your car is wrecked (restart the whole mission).
+- **Stars (decided 2026-12-04): time.** ★ escape · ★★ under 1:10 · ★★★ under 1:00 (placeholders set from autopilot runs).
+- **Rewards:** scrap per drone; XMR bonus 25 (★★) / 50 (★★★) (placeholder).
+- Build notes and balance: `docs/mission3.md`.
+
 ## Prototype
 - **Prototype 1 – driving & combat feel** (MVP spike): arcade car, touch controls, chase camera, auto-gun, boost, ramming, steam blast, dummy targets. See `docs/prototype.md`. Playtested 2026-12-03: driving feels good; the auto-gun may be too strong.
 - **Mission 1** first playable build: see `docs/mission1.md`.

@@ -27,6 +27,7 @@ var track: Track
 var car: Car
 var hud: Hud
 var mission_hud: MissionHud
+var environment: Environment
 
 ## How often the car was put back on the track (for tests and balancing).
 var track_resets: int = 0
@@ -45,7 +46,7 @@ var _rng := RandomNumberGenerator.new()
 
 func _ready() -> void:
 	_rng.seed = 5
-	World.add_environment(self)
+	environment = World.add_environment(self)
 	_build_level()
 	_spawn_player()
 	_spawn_enemies()

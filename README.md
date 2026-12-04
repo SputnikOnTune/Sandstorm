@@ -9,6 +9,7 @@ Post-apocalyptic 3D arcade vehicle-combat game (Mad Max meets steampunk and cybe
 - Current prototype and how to run it: [`docs/prototype.md`](docs/prototype.md)
 - Mission 1 build notes and balance values: [`docs/mission1.md`](docs/mission1.md)
 - Mission 2 (water tanker) build notes: [`docs/mission2.md`](docs/mission2.md)
+- Mission 3 (sandstorm) build notes: [`docs/mission3.md`](docs/mission3.md)
 - Android APK builds (GitHub Actions, prereleases, signing): [`docs/android-build.md`](docs/android-build.md)
 - **To do:** set up the Android signing key so updates install: [`docs/signing-key-setup.md`](docs/signing-key-setup.md)
 
@@ -22,4 +23,5 @@ godot --headless --path . --fixed-fps 60 -s tools/smoke_test.gd     # driving, t
 godot --headless --path . -s tools/trade_test.gd                    # trading and saved progress
 godot --headless --path . --fixed-fps 60 -s tools/mission_test.gd   # Mission 1 autopilot
 godot --headless --path . --fixed-fps 60 -s tools/tanker_test.gd    # Mission 2 autopilot
+godot --headless --path . --fixed-fps 60 -s tools/storm_test.gd     # Mission 3 autopilot
 ```
