@@ -65,9 +65,19 @@ func _find_target() -> Enemy:
 		var flat_dir := Vector3(to_target.x, 0.0, to_target.z).normalized()
 		if flat_dir.dot(flat_forward) < cos_limit:
 			continue
+		if not _has_line_of_sight(t):
+			continue   # e.g. behind the tanker: pick something the gun can actually hit
 		best = t
 		best_dist = dist
 	return best
+
+
+func _has_line_of_sight(target: Enemy) -> bool:
+	var query := PhysicsRayQueryParameters3D.create(car.muzzle.global_position, target.global_position + Vector3.UP * 0.3)
+	query.exclude = [car.ball.get_rid()]
+	query.collision_mask = 1
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	return hit.is_empty() or hit["collider"] == target
 
 
 func _aim_turret(delta: float) -> void:

@@ -82,6 +82,17 @@ After every mission the player arrives in a different town (decided 2026-12-03).
 - **Trader:** **Vex-9**, a smiling broker with a glowing jaw implant.
   _"Liquid assets, finally. I can offer a very competitive chip rate."_
 
+## Roads
+- **Mission 1, Cinder Cross → Sump City:** canyon, dry riverbed, ruined highway past **Gearjaw**. You take the stolen pump back from a Rustborn convoy and bring it home to the Covenant.
+- **Mission 2, Sump City → Static Mile:** white **salt flats**, a **dune pass**, and an old **corporate causeway** lined with half-dead neon posts. You escort a Covenant water tanker.
+  - Clerk Ordway: _"The tanker is guild property. So is the water. You are… temporarily useful."_
+
+## Rustborn siphon raiders
+- **Pitch:** Rustborn buggies with a pump drum and a hose spike, built to drink a tanker dry on the move.
+- **Look:** red paint, a rusty drum on the back, a copper pump pipe, a spiked nose.
+- **Motivation:** a full drum of water buys a month at Gearjaw.
+- **Speech:** _"Just a sip, chrome boy. Just a little sip."_
+
 ## Trade goods
 One line of function plus one line of flavour each.
 

@@ -138,6 +138,7 @@ func _draw() -> void:
 
 	# Top-right: speed, scrap, FPS.
 	var right_x := size.x - 24.0
+	draw_rect(Rect2(right_x - 190, 14, 196, 108), PANEL)   # readable on bright ground (salt flats)
 	draw_string(font, Vector2(right_x - 300, 48), "%d km/h" % int(car.get_speed() * 3.6),
 		HORIZONTAL_ALIGNMENT_RIGHT, 300, 30, TEXT)
 	draw_string(font, Vector2(right_x - 300, 84), "SCRAP %d" % scrap,
