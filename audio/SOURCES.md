@@ -12,7 +12,9 @@ music in stereo at −18 LUFS. The mix (how loud each sound plays) is set in `sc
 | File(s) | Source file | Pack / page | Author |
 |---|---|---|---|
 | engine_low, engine_high | loop_0.wav, loop_4.wav | [racing car engine sound loops](https://opengameart.org/content/racing-car-engine-sound-loops) | domasx2 |
-| boost, steam_blast | steam hisses – Marker #1 / #3 | [Steam release sounds](https://opengameart.org/content/steam-release-sounds) | bart |
+| steam_blast | steam hiss – Marker #3 | [Steam release sounds](https://opengameart.org/content/steam-release-sounds) | bart |
+| nitro_burn, rocket_launch | thruster_fire_000, thruster_fire_002 (trimmed, faded) | [Sci-Fi Sounds](https://kenney.nl/assets/sci-fi-sounds) | Kenney |
+| nitro_ignite | low_frequency_explosion_001 | Sci-Fi Sounds | Kenney |
 | gun | PPSh/P_30P.wav, one shot cut out | [The Free Firearm Sound Library](https://opengameart.org/content/the-free-firearm-sound-library) | Still North Media (posted by bart) |
 | ram_1–3 | impact_metal_heavy_000–002 | [Impact Sounds](https://kenney.nl/assets/impact-sounds) | Kenney |
 | crate_break_1–2 | impact_wood_heavy_000–001 | Impact Sounds | Kenney |

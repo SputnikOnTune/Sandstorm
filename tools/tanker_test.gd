@@ -25,6 +25,9 @@ func _initialize() -> void:
 	_gs.new_game(false)
 	_gs.town = "sump_city"
 	_gs.cargo = {"water": 4}
+	if OS.get_environment("SPECIAL") == "rockets":   # rocket launcher instead of the steam blast
+		_gs.owned_specials.append("rockets")
+		_gs.equipped_special = "rockets"
 	if OS.get_environment("UPGRADES") == "max":   # every upgrade at its top level
 		for id in TradeData.UPGRADES:
 			_gs.upgrades[id] = _gs.upgrade_max_level(id)
@@ -108,10 +111,15 @@ func _process(delta: float) -> bool:
 	_input.set("touch_brake", brake)
 	_input.set("touch_boost", ramming and gap > 6.0 and absf(angle) < 0.25 and car.boost_meter > 20.0)
 	if car.weapons.special_remaining <= 0.0:
-		for e in _mission.siphons + _mission.bikes:
-			if e.is_alive() and e.global_position.distance_to(pos) < 10.0:
+		if car.weapons.special_kind == "rockets":
+			var t = car.weapons.current_target
+			if t != null and t.global_position.distance_to(pos) < 50.0:
 				_input.call("queue_special")
-				break
+		else:
+			for e in _mission.siphons + _mission.bikes:
+				if e.is_alive() and e.global_position.distance_to(pos) < 10.0:
+					_input.call("queue_special")
+					break
 	if _frame % 600 == 0:
 		_log("tanker %d%% at %.0f m (%s), car %.0f hp, latched %d" % [
 			int(tanker.health_fraction() * 100.0), tanker.progress, tanker.waiting_for if tanker.waiting_for != "" else "driving", car.health, _mission.latched_siphons()])

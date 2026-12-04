@@ -43,6 +43,9 @@ func _initialize() -> void:
 		_save_backup = FileAccess.get_file_as_string(_gs.SAVE_PATH)
 	_gs.new_game(false)
 	_gs.cargo = {"jerky": 4}
+	if OS.get_environment("SPECIAL") == "rockets":   # rocket launcher instead of the steam blast
+		_gs.owned_specials.append("rockets")
+		_gs.equipped_special = "rockets"
 	if OS.get_environment("UPGRADES") == "max":   # every upgrade at its top level
 		for id in TradeData.UPGRADES:
 			_gs.upgrades[id] = _gs.upgrade_max_level(id)
@@ -171,7 +174,11 @@ func _process(delta: float) -> bool:
 			if b.is_alive() and b.global_position.distance_to(pos) < 10.0:
 				near += 1
 		var t = car.weapons.current_target
-		if near > 0 or (t != null and t.global_position.distance_to(pos) < 12.0):
+		if car.weapons.special_kind == "rockets":
+			# Rockets: fire at range, at whatever the auto-gun is aiming at.
+			if t != null and t.global_position.distance_to(pos) < 50.0:
+				_input.call("queue_special")
+		elif near > 0 or (t != null and t.global_position.distance_to(pos) < 12.0):
 			_input.call("queue_special")
 
 	if car.health < _last_health - 0.5 and _frame % 30 == 0:

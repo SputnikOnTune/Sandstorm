@@ -106,3 +106,4 @@ One line of function plus one line of flavour each.
 | **Water** | Sump City | Static Mile | Guild-sealed water barrel. _Stamped with a brass valve: tamper and the Covenant will know._ |
 | **Glowchips** | Static Mile | Cinder Cross | Reflashed circuit boards. _Still faintly warm, still faintly humming a corporate jingle._ |
 | **Scrap** | Wrecked vehicles (missions) | Everywhere | Twisted metal, pipes and parts. _Somebody's car, once._ |
+| **Rocket launcher** (car equipment, 500 XMR) | Any workshop | — | Fires a homing rocket at your target, full damage even on armoured trucks. _Rustborn-made, Covenant-fused. Mostly reliable._ |

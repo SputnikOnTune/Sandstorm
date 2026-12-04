@@ -27,6 +27,9 @@ func _initialize() -> void:
 	_gs.new_game(false)
 	_gs.town = "static_mile"
 	_gs.cargo = {"glowchips": 4}
+	if OS.get_environment("SPECIAL") == "rockets":   # rocket launcher instead of the steam blast
+		_gs.owned_specials.append("rockets")
+		_gs.equipped_special = "rockets"
 	if OS.get_environment("UPGRADES") == "max":   # every upgrade at its top level
 		for id in TradeData.UPGRADES:
 			_gs.upgrades[id] = _gs.upgrade_max_level(id)
@@ -100,10 +103,15 @@ func _process(delta: float) -> bool:
 	var boost_ok: bool = OS.get_environment("NO_BOOST") == "" or _mission.storm_gap() < 25.0   # NO_BOOST: only boosts in an emergency
 	_input.set("touch_boost", boost_ok and car.boost_meter > 40.0 and absf(angle) < 0.12)
 	if car.weapons.special_remaining <= 0.0:
-		for d in _mission.drones:
-			if d.is_alive() and d.global_position.distance_to(pos) < 13.0:
+		if car.weapons.special_kind == "rockets":
+			var t = car.weapons.current_target
+			if t != null and t.global_position.distance_to(pos) < 50.0:
 				_input.call("queue_special")
-				break
+		else:
+			for d in _mission.drones:
+				if d.is_alive() and d.global_position.distance_to(pos) < 13.0:
+					_input.call("queue_special")
+					break
 	if _frame % 600 == 0:
 		print("[%6.1fs] progress %.0f m, storm gap %.0f m, speed %.0f m/s, car %.0f hp" % [
 			_mission.elapsed, s, _mission.storm_gap(), car.get_speed(), car.health])

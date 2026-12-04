@@ -24,6 +24,7 @@ Tests (headless):
 godot --headless --path . --import
 godot --headless --path . --fixed-fps 60 -s tools/smoke_test.gd     # driving, touch joystick, weapons
 godot --headless --path . -s tools/trade_test.gd                    # trading and saved progress
+godot --headless --path . -s tools/town_test.gd                     # town screen buttons (armour bar, cargo racks, special weapons)
 godot --headless --path . --fixed-fps 60 -s tools/mission_test.gd   # Mission 1 autopilot
 godot --headless --path . --fixed-fps 60 -s tools/tanker_test.gd    # Mission 2 autopilot
 godot --headless --path . --fixed-fps 60 -s tools/storm_test.gd     # Mission 3 autopilot

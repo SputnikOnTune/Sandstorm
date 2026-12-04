@@ -75,7 +75,7 @@ const UPGRADES := {
 		"prices": [150, 350, 700],
 	},
 	"engine": {
-		"name": "Engine", "desc": "+2 m/s top speed, boost refills 25% faster per level.",
+		"name": "Engine", "desc": "+2 m/s top speed, nitro refills 25% faster per level.",
 		"prices": [150, 350, 700],
 	},
 	"gun": {
@@ -83,7 +83,7 @@ const UPGRADES := {
 		"prices": [150, 350, 700],
 	},
 	"steam": {
-		"name": "Steam blast", "desc": "Cooldown -12% and +2 m radius per level.",
+		"name": "Special weapon", "desc": "Cooldown -12%, bigger blast per level.",
 		"prices": [150, 350, 700],
 	},
 	"racks": {
@@ -91,6 +91,22 @@ const UPGRADES := {
 		"prices": [200, 450],
 	},
 }
+
+## Special weapons: one is equipped at a time (the special button fires it).
+## The steam blast comes with the car; the rocket launcher is bought once.
+const SPECIALS := {
+	"steam": {
+		"name": "Steam blast", "price": 0,
+		"desc": "Blasts everything around you.",
+		"flavour": "Boiler pressure, released all at once.",
+	},
+	"rockets": {
+		"name": "Rocket launcher", "price": 500,
+		"desc": "Homing rocket, full damage vs armour.",
+		"flavour": "Rustborn-made, Covenant-fused. Mostly reliable.",
+	},
+}
+const ROCKET_SPLASH_PER_LEVEL := 1.0
 
 ## Per-level effects (used by GameState.apply_upgrades).
 const ARMOUR_PER_LEVEL := 20.0

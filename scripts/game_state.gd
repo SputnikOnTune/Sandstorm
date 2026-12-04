@@ -19,6 +19,9 @@ var town: String = TradeData.START_TOWN
 var car_health: float = BASE_HEALTH
 ## Upgrade id -> level bought (see TradeData.UPGRADES).
 var upgrades: Dictionary = {}
+## Special weapons owned, and the one on the car (see TradeData.SPECIALS).
+var owned_specials: Array[String] = ["steam"]
+var equipped_special: String = "steam"
 var best_stars: Dictionary = {}     # road town id -> best stars
 ## Summary of the last road, shown once on arrival (empty = nothing to show).
 var last_arrival: Dictionary = {}
@@ -36,6 +39,8 @@ func new_game(save := true) -> void:
 	town = TradeData.START_TOWN
 	car_health = BASE_HEALTH
 	upgrades = {}
+	owned_specials = ["steam"]
+	equipped_special = "steam"
 	best_stars = {}
 	last_arrival = {}
 	if save:
@@ -50,7 +55,7 @@ func has_save() -> bool:
 func save_game() -> void:
 	var data := {
 		"version": 1, "xmr": xmr, "scrap": scrap, "cargo": cargo, "cargo_slots": cargo_slots,
-		"town": town, "car_health": car_health, "upgrades": upgrades, "best_stars": best_stars, "last_arrival": last_arrival,
+		"town": town, "car_health": car_health, "upgrades": upgrades, "owned_specials": owned_specials, "equipped_special": equipped_special, "best_stars": best_stars, "last_arrival": last_arrival,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f == null:
@@ -82,6 +87,12 @@ func load_game() -> bool:
 		if TradeData.UPGRADES.has(id):
 			upgrades[id] = clampi(int(saved_upgrades[id]), 0, (TradeData.UPGRADES[id]["prices"] as Array).size())
 	cargo_slots = CARGO_SLOTS + upgrade_level("racks")
+	owned_specials = ["steam"]
+	for id in data.get("owned_specials", []):
+		if TradeData.SPECIALS.has(id) and not owned_specials.has(id):
+			owned_specials.append(id)
+	var eq: String = data.get("equipped_special", "steam")
+	equipped_special = eq if owned_specials.has(eq) else "steam"
 	var saved_town: String = data.get("town", TradeData.START_TOWN)
 	town = saved_town if TradeData.TOWNS.has(saved_town) else TradeData.START_TOWN
 	car_health = clampf(float(data.get("car_health", max_health())), 1.0, max_health())
@@ -193,6 +204,34 @@ func buy_upgrade(id: String) -> bool:
 	return true
 
 
+func owns_special(id: String) -> bool:
+	return owned_specials.has(id)
+
+
+func can_buy_special(id: String) -> bool:
+	return not owns_special(id) and xmr >= int(TradeData.SPECIALS[id]["price"])
+
+
+## Buy a special weapon (and put it on the car).
+func buy_special(id: String) -> bool:
+	if not can_buy_special(id):
+		return false
+	xmr -= int(TradeData.SPECIALS[id]["price"])
+	owned_specials.append(id)
+	equipped_special = id
+	_changed()
+	return true
+
+
+## Put an owned special weapon on the car (the other one comes off).
+func equip_special(id: String) -> bool:
+	if not owns_special(id) or equipped_special == id:
+		return false
+	equipped_special = id
+	_changed()
+	return true
+
+
 ## Apply the bought upgrades to a car that's already in the scene tree.
 func apply_upgrades(car: Car) -> void:
 	car.max_health = max_health()
@@ -204,7 +243,9 @@ func apply_upgrades(car: Car) -> void:
 	var steam := upgrade_level("steam")
 	car.weapons.special_cooldown *= 1.0 - TradeData.STEAM_COOLDOWN_PER_LEVEL * steam
 	car.weapons.special_radius += TradeData.STEAM_RADIUS_PER_LEVEL * steam
-	car.visuals.set_upgrade_look(upgrades)
+	car.weapons.rocket_splash_radius += TradeData.ROCKET_SPLASH_PER_LEVEL * steam
+	car.weapons.special_kind = equipped_special
+	car.visuals.set_upgrade_look(upgrades, equipped_special)
 
 
 # --- Roads -------------------------------------------------------------------
