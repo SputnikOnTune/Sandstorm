@@ -2,7 +2,7 @@ class_name Hud
 extends Control
 ## Touch controls + HUD, drawn in code. Handles multi-touch itself:
 ## left half of the screen = a floating joystick (left/right steers, up = gas,
-## down = brake / reverse); right side = BOOST and STEAM (special weapon) buttons.
+## down = brake / reverse); right side = NITRO and the special-weapon button (STEAM or ROCKET).
 ## Mouse clicks work too (touch is emulated from the mouse).
 
 const STICK_RANGE := 110.0      # Pixels of drag for full steering lock / full gas.
@@ -65,7 +65,7 @@ func _input(event: InputEvent) -> void:
 func _buttons() -> Dictionary:
 	var s := size
 	return {
-		"BOOST": {"center": Vector2(s.x - 120.0, s.y - 120.0), "radius": BOOST_RADIUS},
+		"NITRO": {"center": Vector2(s.x - 120.0, s.y - 120.0), "radius": BOOST_RADIUS},
 		"STEAM": {"center": Vector2(s.x - 290.0, s.y - 95.0), "radius": STEAM_RADIUS},
 	}
 
@@ -116,7 +116,7 @@ func _deadzone(v: float) -> float:
 
 func _set_button(key: String, down: bool) -> void:
 	match key:
-		"BOOST":
+		"NITRO":
 			PlayerInput.touch_boost = down
 		"STEAM":
 			if down:
@@ -134,7 +134,7 @@ func _draw() -> void:
 
 	# Top-left: armour and boost bars on a riveted-panel strip.
 	_bar(Vector2(24, 24), "ARMOR", car.health / car.max_health, Art.RUSTBORN_RED.lightened(0.2))
-	_bar(Vector2(24, 64), "BOOST", car.boost_meter / car.boost_max, Art.NEON_CYAN)
+	_bar(Vector2(24, 64), "NITRO", car.boost_meter / car.boost_max, Art.NEON_CYAN)
 
 	# Top-right: speed, scrap, FPS.
 	var right_x := size.x - 24.0
@@ -164,9 +164,12 @@ func _draw() -> void:
 		var radius: float = b["radius"]
 		var held := _is_held(key)
 		draw_circle(center, radius, Art.COPPER.darkened(0.2) if held else PANEL)
-		var ring := Art.NEON_CYAN if key == "BOOST" else Art.BRASS
+		var ring := Art.NEON_CYAN if key == "NITRO" else Art.BRASS
 		draw_arc(center, radius, 0.0, TAU, 32, ring, 3.0)
-		draw_string(font, center + Vector2(-radius, 7), key, HORIZONTAL_ALIGNMENT_CENTER, radius * 2.0, 20, TEXT)
+		var label := key
+		if key == "STEAM" and weapons != null:
+			label = weapons.special_label()
+		draw_string(font, center + Vector2(-radius, 7), label, HORIZONTAL_ALIGNMENT_CENTER, radius * 2.0, 20, TEXT)
 
 	# Steam cooldown ring.
 	if weapons != null and weapons.special_remaining > 0.0:
@@ -182,7 +185,7 @@ func _draw() -> void:
 
 	# Desktop hint.
 	draw_string(font, Vector2(0, size.y - 16),
-		"Keys: WASD/arrows drive · Shift/Space boost · E steam blast · R restart · Esc menu",
+		"Keys: WASD/arrows drive · Shift/Space nitro · E special weapon · R restart · Esc menu",
 		HORIZONTAL_ALIGNMENT_CENTER, size.x, 14, TEXT.darkened(0.2))
 
 	if car.is_wrecked and not mission_mode:

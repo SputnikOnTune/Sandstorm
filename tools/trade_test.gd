@@ -63,6 +63,13 @@ func _initialize() -> void:
 	_check(_gs.buy_upgrade("racks") and _gs.cargo_slots == 5, "cargo racks 1: 5 crate slots")
 	_gs.xmr = 10
 	_check(not _gs.buy_upgrade("engine"), "can't buy an upgrade without the XMR")
+	# Special weapons: steam comes with the car, rockets are bought and swapped in.
+	_check(_gs.equipped_special == "steam" and _gs.owns_special("steam") and not _gs.owns_special("rockets"), "new game: steam blast on the car, no rockets")
+	_gs.xmr = 600
+	_check(_gs.buy_special("rockets") and _gs.xmr == 100 and _gs.equipped_special == "rockets", "buy the rocket launcher (500): it goes on the car")
+	_check(not _gs.buy_special("rockets"), "can't buy the rocket launcher twice")
+	_check(_gs.equip_special("steam") and _gs.equipped_special == "steam", "swap back to the steam blast")
+	_check(_gs.equip_special("rockets") and _gs.equipped_special == "rockets", "and to rockets again (no extra cost)")
 	_gs.xmr = 1000
 	_gs.save_game()
 
@@ -73,6 +80,7 @@ func _initialize() -> void:
 	_check(_gs.load_game(), "save file loads")
 	_check(_gs.xmr == xmr_before and _gs.town == "static_mile" and _gs.crates_of("water") == 1, "loading restores XMR, town and cargo")
 	_check(_gs.upgrade_level("armour") == 3 and _gs.cargo_slots == 5 and is_equal_approx(_gs.max_health(), 160.0), "loading restores upgrades (armour 3, racks 1)")
+	_check(_gs.owns_special("rockets") and _gs.equipped_special == "rockets", "loading restores the rocket launcher (owned and equipped)")
 
 	# Restore the player's real save.
 	if backup != "":

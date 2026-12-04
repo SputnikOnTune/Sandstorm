@@ -11,10 +11,19 @@ signal special_used(cooldown: float)
 @export var fire_interval: float = 0.12
 @export var gun_damage: float = 3.0
 
-@export_group("Steam blast")
+@export_group("Special weapon")
+## "steam" (steam blast around the car) or "rockets" (rocket launcher). One or the other.
+@export_enum("steam", "rockets") var special_kind: String = "steam"
 @export var special_cooldown: float = 5.0
+
+@export_group("Steam blast")
 @export var special_radius: float = 14.0
 @export var special_damage: float = 35.0
+
+@export_group("Rocket launcher")
+@export var rocket_damage: float = 60.0
+@export var rocket_splash_damage: float = 30.0
+@export var rocket_splash_radius: float = 5.0
 
 var car: Car
 var current_target: Enemy = null
@@ -45,7 +54,10 @@ func _physics_process(delta: float) -> void:
 		_fire()
 
 	if PlayerInput.consume_special() and special_remaining <= 0.0:
-		_steam_blast()
+		if special_kind == "rockets":
+			_fire_rocket()
+		else:
+			_steam_blast()
 
 
 ## Nearest living enemy inside the cone in front of the car.
@@ -124,6 +136,29 @@ func _spawn_tracer(from: Vector3, to: Vector3) -> void:
 	tracer.look_at_from_position((from + to) * 0.5, to, Vector3.UP)
 	tracer.scale = Vector3(1.0, 1.0, length)
 	get_tree().create_timer(0.05).timeout.connect(tracer.queue_free)
+
+
+## Label for the special-weapon button.
+func special_label() -> String:
+	return "ROCKET" if special_kind == "rockets" else "STEAM"
+
+
+## Rocket launcher: one rocket at the auto-gun's target (or straight ahead).
+func _fire_rocket() -> void:
+	special_remaining = special_cooldown
+	special_used.emit(special_cooldown)
+	var from := car.model.global_transform * Vector3(0.55, 1.25, -0.6)   # the rocket pod on the roll cage
+	var dir := car.get_forward()
+	if current_target != null:
+		dir = (current_target.global_position + Vector3.UP * 0.5 - from).normalized()
+	var rocket := Rocket.new()
+	rocket.target = current_target
+	rocket.damage = rocket_damage
+	rocket.splash_damage = rocket_splash_damage
+	rocket.splash_radius = rocket_splash_radius
+	get_tree().current_scene.add_child(rocket)
+	rocket.launch(from, dir)
+	Sfx.play("rocket_launch", from)
 
 
 func _steam_blast() -> void:

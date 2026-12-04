@@ -18,6 +18,7 @@ var _repair_button: Button
 var _quote: Label
 var _rows: Dictionary = {}   # good id -> {have: Label, buy: Button, sell: Button}
 var _upgrade_rows: Dictionary = {}   # upgrade id -> {level: Label, buy: Button}
+var _special_rows: Dictionary = {}   # special id -> {state: Label, button: Button}
 var _market_box: VBoxContainer
 var _workshop_box: VBoxContainer
 var _market_tab: Button
@@ -190,10 +191,37 @@ func _build_workshop() -> VBoxContainer:
 		level.custom_minimum_size = Vector2(70, 0)
 		grid.add_child(level)
 		var buy := _button("", func() -> void: GameState.buy_upgrade(id))
-		buy.custom_minimum_size = Vector2(150, 56)
+		buy.custom_minimum_size = Vector2(150, 52)
 		buy.add_theme_font_size_override("font_size", 19)
 		grid.add_child(buy)
 		_upgrade_rows[id] = {"level": level, "buy": buy}
+
+	# Special weapon: one or the other on the car.
+	w.add_child(_label("SPECIAL WEAPON  (one at a time)", 18, Art.BRASS.lightened(0.2)))
+	var sgrid := GridContainer.new()
+	sgrid.columns = 3
+	sgrid.add_theme_constant_override("h_separation", 14)
+	sgrid.add_theme_constant_override("v_separation", 8)
+	w.add_child(sgrid)
+	for id in TradeData.SPECIALS:
+		var sp: Dictionary = TradeData.SPECIALS[id]
+		var name_box := VBoxContainer.new()
+		name_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		name_box.add_child(_label(sp["name"], 21, TEXT))
+		name_box.add_child(_label(sp["desc"], 14, TEXT.darkened(0.3)))
+		sgrid.add_child(name_box)
+		var state := _label("", 16, Art.NEON_CYAN)
+		state.custom_minimum_size = Vector2(70, 0)
+		sgrid.add_child(state)
+		var b := _button("", func() -> void:
+			if GameState.owns_special(id):
+				GameState.equip_special(id)
+			else:
+				GameState.buy_special(id))
+		b.custom_minimum_size = Vector2(150, 52)
+		b.add_theme_font_size_override("font_size", 19)
+		sgrid.add_child(b)
+		_special_rows[id] = {"state": state, "button": b}
 	return w
 
 
@@ -264,6 +292,20 @@ func _refresh() -> void:
 		(row["buy"] as Button).disabled = not GameState.can_buy(good_id)
 		(row["sell"] as Button).disabled = GameState.crates_of(good_id) <= 0
 	_scrap_label.text = "Scrap: %d  (%d XMR each, any town)" % [GameState.scrap, TradeData.SCRAP_PRICE]
+	for id in _special_rows:
+		var srow: Dictionary = _special_rows[id]
+		var sb := srow["button"] as Button
+		var equipped: bool = GameState.equipped_special == id
+		(srow["state"] as Label).text = "ON CAR" if equipped else ""
+		if equipped:
+			sb.text = "EQUIPPED"
+			sb.disabled = true
+		elif GameState.owns_special(id):
+			sb.text = "EQUIP"
+			sb.disabled = false
+		else:
+			sb.text = "BUY  %d XMR" % int(TradeData.SPECIALS[id]["price"])
+			sb.disabled = not GameState.can_buy_special(id)
 	for id in _upgrade_rows:
 		var row: Dictionary = _upgrade_rows[id]
 		var lvl := GameState.upgrade_level(id)
@@ -274,8 +316,9 @@ func _refresh() -> void:
 		b.text = "MAX" if price < 0 else "BUY  %d XMR" % price
 		b.disabled = not GameState.can_buy_upgrade(id)
 	_scrap_button.disabled = GameState.scrap <= 0
-	_armour_bar.value = GameState.car_health
+	# Max first: a ProgressBar clamps the value to the current max (a new armour plate showed as damage).
 	_armour_bar.max_value = GameState.max_health()
+	_armour_bar.value = GameState.car_health
 	_armour_label.text = "Armour %d / %d" % [int(GameState.car_health), int(GameState.max_health())]
 	var cost := GameState.repair_cost()
 	_repair_button.text = "REPAIR  %d XMR" % cost if cost > 0 else "REPAIRED"

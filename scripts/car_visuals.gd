@@ -161,8 +161,9 @@ func break_crate(velocity: Vector3) -> void:
 
 # --- Upgrades ---------------------------------------------------------------------
 
-## Rebuild the parts that show the upgrades. `levels`: upgrade id -> level.
-func set_upgrade_look(levels: Dictionary) -> void:
+## Rebuild the parts that show the upgrades. `levels`: upgrade id -> level;
+## `special`: the equipped special weapon ("steam" boiler or "rockets" pod).
+func set_upgrade_look(levels: Dictionary, special: String = "steam") -> void:
 	for c in _upgrade_parts.get_children() + _gun_parts.get_children():
 		c.queue_free()
 	var p := _upgrade_parts
@@ -208,8 +209,25 @@ func set_upgrade_look(levels: Dictionary) -> void:
 		drum.rotation.z = PI / 2.0
 		Art.box(g, Vector3(0.08, 0.08, 0.3), Vector3(0, 0.28, -0.3), Art.neon(Art.NEON_CYAN, 3.0))   # neon sight
 
+	# Rocket launcher: a pod of four tubes on the roll cage (more brass per special level).
+	if special == "rockets":
+		var pod := Node3D.new()
+		pod.position = Vector3(0.55, 1.2, -0.1)
+		p.add_child(pod)
+		Art.box(pod, Vector3(0.62, 0.5, 0.9), Vector3.ZERO, _dark)
+		for x: float in [-0.14, 0.14]:
+			for y: float in [-0.12, 0.12]:
+				var tube := Art.cylinder(pod, 0.1, 0.95, Vector3(x, y, 0.0), _rust, 8)
+				tube.rotation.x = PI / 2.0
+				var tip := Art.cone(pod, 0.08, 0.2, Vector3(x, y, -0.55), Art.mat(Art.RUSTBORN_RED))
+				tip.rotation.x = -PI / 2.0
+		Art.box(pod, Vector3(0.66, 0.08, 0.94), Vector3(0, 0.29, 0), _brass)
+		if steam >= 2:
+			Art.box(pod, Vector3(0.68, 0.06, 0.2), Vector3(0, 0, 0.3), _brass)
+		if steam >= 3:
+			Art.box(pod, Vector3(0.05, 0.05, 0.6), Vector3(0.33, 0.2, 0), Art.neon(Art.NEON_MAGENTA, 2.5))
 	# Steam blast: the boiler behind the seat grows; level 3 gets a glowing gauge.
-	if steam >= 1:
+	if special == "steam" and steam >= 1:
 		var r := 0.22 + 0.06 * steam
 		var boiler := Art.cylinder(p, r, 0.9, Vector3(0, 0.45, 0.85), _copper, 10)
 		boiler.rotation.z = PI / 2.0

@@ -14,15 +14,15 @@ const MUSIC_DIR := "res://audio/music/"
 ## Sounds with several takes (files name_1 … name_N); one is picked at random.
 const VARIANTS := {"ram": 3, "crate_break": 2, "enemy_hit": 3, "explosion": 3, "coins": 2}
 ## Sounds that loop.
-const LOOPING := ["engine_low", "engine_high", "siphon_loop", "drone_hum", "wind_loop"]
+const LOOPING := ["engine_low", "engine_high", "siphon_loop", "drone_hum", "wind_loop", "nitro_burn"]
 
 ## Mix: volume in dB per sound (all files are normalized to the same peak level).
 const VOLUME_DB := {
 	# Player car
-	"engine_low": -9.0, "engine_high": -11.0, "boost": -8.0,
+	"engine_low": -9.0, "engine_high": -11.0, "nitro_ignite": -6.0, "nitro_burn": -8.0,
 	"ram": -5.0, "crate_break": -6.0, "explosion_big": 0.0,
 	# Player weapons
-	"gun": -15.0, "steam_blast": -3.0, "special_ready": -10.0,
+	"gun": -15.0, "steam_blast": -3.0, "rocket_launch": -4.0, "special_ready": -10.0,
 	# Enemies
 	"enemy_hit": -17.0, "explosion": -4.0, "bolt_fire": -12.0,
 	"harpoon_fire": -5.0, "harpoon_hit": -4.0, "harpoon_break": -4.0,

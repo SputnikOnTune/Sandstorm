@@ -61,6 +61,7 @@ var _bump_timer: float = 0.0   # After touching an enemy: don't let the car get 
 var _spawn: Vector3
 var _engine_low: AudioStreamPlayer3D
 var _engine_high: AudioStreamPlayer3D
+var _nitro_burn: AudioStreamPlayer3D
 var _was_boosting: bool = false
 
 
@@ -77,6 +78,8 @@ func _ready() -> void:
 	add_child(weapons)
 	_engine_low = Sfx.loop("engine_low", model)
 	_engine_high = Sfx.loop("engine_high", model)
+	_nitro_burn = Sfx.loop("nitro_burn", model)
+	_nitro_burn.volume_db = -80.0   # silent until nitro is on
 
 
 func get_speed() -> float:
@@ -185,9 +188,12 @@ func _physics_process(delta: float) -> void:
 
 ## Two engine loops (low and high revs) crossfade and rise in pitch with speed.
 func _update_engine_sound(forward_speed: float) -> void:
+	# Nitro: an ignition whoomp, then a burning roar while it lasts.
 	if is_boosting and not _was_boosting:
-		Sfx.play("boost", model.global_position)
+		Sfx.play("nitro_ignite", model.global_position)
 	_was_boosting = is_boosting
+	var burn_target := Sfx.base_db("nitro_burn") if is_boosting and not is_wrecked else -80.0
+	_nitro_burn.volume_db = move_toward(_nitro_burn.volume_db, burn_target, 400.0 * get_physics_process_delta_time())
 	if is_wrecked:
 		return
 	var revs := clampf(absf(forward_speed) / 30.0, 0.0, 1.0)

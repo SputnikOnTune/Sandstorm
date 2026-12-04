@@ -1,0 +1,66 @@
+extends SceneTree
+## Headless test of the town screen, pressing its real buttons:
+##   godot --headless --path . -s tools/town_test.gd
+## Covers two bugs found in playtesting: the armour bar after buying armour
+## plating at full armour, and buying a 5th crate right after the first cargo rack.
+## Restores the player's save afterwards.
+
+var _f := 0
+var _gs: Node
+var _backup := ""
+var _failures: Array[String] = []
+
+
+func _initialize() -> void:
+	_gs = root.get_node("GameState")
+	if FileAccess.file_exists(_gs.SAVE_PATH):
+		_backup = FileAccess.get_file_as_string(_gs.SAVE_PATH)
+	_gs.new_game(false)
+	_gs.xmr = 2000
+	_gs.save_game()
+	change_scene_to_file("res://scenes/town.tscn")
+
+
+func _process(_d: float) -> bool:
+	_f += 1
+	if _f != 5:
+		return false
+	var t = current_scene
+	# Cargo rack, then crates, through the buttons.
+	t._workshop_tab.emit_signal("pressed")
+	t._upgrade_rows["racks"]["buy"].emit_signal("pressed")
+	t._market_tab.emit_signal("pressed")
+	for i in 6:
+		t._rows["jerky"]["buy"].emit_signal("pressed")
+	_check(_gs.crates_of("jerky") == 5, "after the first cargo rack, 5 crates can be bought (got %d)" % _gs.crates_of("jerky"))
+	_check(t._rows["jerky"]["buy"].disabled, "the 6th crate can't be bought")
+	# Armour plating at full armour: the bar must be full.
+	_gs.car_health = _gs.max_health()
+	t._upgrade_rows["armour"]["buy"].emit_signal("pressed")
+	var bar: ProgressBar = t._armour_bar
+	_check(is_equal_approx(bar.max_value, 120.0) and is_equal_approx(bar.value, 120.0), "armour plating at full armour: bar 120/120 (got %d/%d)" % [bar.value, bar.max_value])
+	# Special weapon buttons.
+	t._special_rows["rockets"]["button"].emit_signal("pressed")
+	_check(_gs.equipped_special == "rockets", "BUY rocket launcher puts it on the car")
+	_check(t._special_rows["rockets"]["button"].text == "EQUIPPED" and t._special_rows["steam"]["button"].text == "EQUIP", "buttons show EQUIPPED / EQUIP")
+	t._special_rows["steam"]["button"].emit_signal("pressed")
+	_check(_gs.equipped_special == "steam", "EQUIP steam swaps back")
+	_end()
+	return false
+
+
+func _check(ok: bool, what: String) -> void:
+	print(("ok   " if ok else "FAIL ") + what)
+	if not ok:
+		_failures.append(what)
+
+
+func _end() -> void:
+	if _backup != "":
+		var fa := FileAccess.open(_gs.SAVE_PATH, FileAccess.WRITE)
+		fa.store_string(_backup)
+		fa.close()
+	elif FileAccess.file_exists(_gs.SAVE_PATH):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(_gs.SAVE_PATH))
+	print("TOWN TEST ", "PASSED" if _failures.is_empty() else "FAILED")
+	quit(0 if _failures.is_empty() else 1)

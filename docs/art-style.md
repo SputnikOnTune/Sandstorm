@@ -60,7 +60,8 @@ The prototype uses code-built primitive meshes in palette colours:
 | Armour | riveted side plates | bonnet plate | brass spikes on the sides |
 | Engine | extra copper stacks | more stacks | supercharger on the bonnet |
 | Auto-gun | muzzle brake | twin barrel | ammo drum and cyan sight |
-| Steam blast | copper boiler behind the seat (grows per level) | bigger | glowing magenta gauge |
+| Special weapon (steam) | copper boiler behind the seat (grows per level) | bigger | glowing magenta gauge |
+| Special weapon (rockets) | rocket pod with four tubes on the roll cage | extra brass band | magenta neon strip |
 | Cargo racks | brass frame over the bed (5th crate) | 6th crate | — |
 
 Budget check: well under 10k triangles (mostly boxes and 6–10-sided cylinders). A real model (`.glb`) can replace the parts later and keep the animation (see the generation prompt in the chat notes / GDD).

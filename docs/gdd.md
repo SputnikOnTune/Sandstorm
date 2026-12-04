@@ -155,6 +155,16 @@ Vehicle upgrades, bought in the town **workshop** (built 2026-12-04; values as p
 
 Everything maxed costs about 5,450 XMR, which is several laps of the loop (one lap brings ~500–800 XMR including trade). Upgrades are saved, and they apply in every mission.
 
+**Special weapon (decided 2026-12-04): one or the other.** The steam blast comes with the car; the **rocket launcher** (500 XMR) is bought once in the workshop, and you can swap between them there at any time. The "Special weapon" upgrade levels apply to whichever is equipped (cooldown, and the blast radius: +2 m steam / +1 m rocket splash).
+
+| | Steam blast | Rocket launcher |
+|---|---|---|
+| What it does | Damages everything within 14 m of the car (35) | A homing rocket at the auto-gun's target: 60 damage, 30 splash within 5 m |
+| Good against | Bikes at your side, siphons on the tanker | Trucks (rockets ignore their armour against the gun), siphons at range |
+| Autopilot | Mission 1: 10/12 wins · Tanker ★★ · Storm ★★★ | Mission 1: 6/12 (no answer to the bikes) · Tanker ★★★ · Storm ★★★ |
+
+**Nitro (decided 2026-12-04):** the boost is now called **nitro**: an ignition whoomp and a burning roar while it lasts (it used to be a steam hiss). The cyan flame from the stacks stays.
+
 **Balance (autopilot, everything maxed):** all three missions become easy (Mission 1 won in 35–49 s, the tanker and storm always ★★★). That's intended as the end state of the first lap. Next: harder missions for a fully upgraded car (see Open Questions).
 ## Out of Scope (MVP)
 - Multiplayer (Later)
