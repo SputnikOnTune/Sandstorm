@@ -17,6 +17,11 @@ var _armour_label: Label
 var _repair_button: Button
 var _quote: Label
 var _rows: Dictionary = {}   # good id -> {have: Label, buy: Button, sell: Button}
+var _upgrade_rows: Dictionary = {}   # upgrade id -> {level: Label, buy: Button}
+var _market_box: VBoxContainer
+var _workshop_box: VBoxContainer
+var _market_tab: Button
+var _workshop_tab: Button
 var _popup: PanelContainer
 
 
@@ -101,18 +106,29 @@ func _market_panel() -> Control:
 	var box := _panel(0)
 	box.get_parent().size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", 10)
 	box.add_child(head)
-	var title := _label("MARKET", 26, TEXT)
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	head.add_child(title)
-	_cargo_label = _label("", 22, TEXT)
+	_market_tab = _button("MARKET", func() -> void: _show_tab(true))
+	_workshop_tab = _button("WORKSHOP", func() -> void: _show_tab(false))
+	for tab in [_market_tab, _workshop_tab]:
+		tab.toggle_mode = true
+		tab.custom_minimum_size = Vector2(150, 56)
+		head.add_child(tab)
+	var spacer := Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(spacer)
+	_cargo_label = _label("", 20, TEXT)
+	_cargo_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	head.add_child(_cargo_label)
 
+	_market_box = VBoxContainer.new()
+	_market_box.add_theme_constant_override("separation", 10)
+	box.add_child(_market_box)
 	var grid := GridContainer.new()
 	grid.columns = 5
 	grid.add_theme_constant_override("h_separation", 14)
 	grid.add_theme_constant_override("v_separation", 10)
-	box.add_child(grid)
+	_market_box.add_child(grid)
 	for good_id in TradeData.GOODS:
 		var good: Dictionary = TradeData.GOODS[good_id]
 		var name_box := VBoxContainer.new()
@@ -141,14 +157,50 @@ func _market_panel() -> Control:
 
 	var scrap_row := HBoxContainer.new()
 	scrap_row.add_theme_constant_override("separation", 14)
-	box.add_child(scrap_row)
+	_market_box.add_child(scrap_row)
 	_scrap_label = _label("", 18, TEXT)
 	_scrap_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scrap_row.add_child(_scrap_label)
 	_scrap_button = _button("SELL SCRAP", func() -> void: GameState.sell_scrap())
 	_scrap_button.custom_minimum_size = Vector2(190, BUTTON_H)
 	scrap_row.add_child(_scrap_button)
+	_workshop_box = _build_workshop()
+	box.add_child(_workshop_box)
+	_show_tab(true)
 	return box.get_parent()
+
+
+func _build_workshop() -> VBoxContainer:
+	var w := VBoxContainer.new()
+	w.add_theme_constant_override("separation", 8)
+	var grid := GridContainer.new()
+	grid.columns = 3
+	grid.add_theme_constant_override("h_separation", 14)
+	grid.add_theme_constant_override("v_separation", 8)
+	w.add_child(grid)
+	for id in TradeData.UPGRADES:
+		var up: Dictionary = TradeData.UPGRADES[id]
+		var name_box := VBoxContainer.new()
+		name_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		name_box.add_child(_label(up["name"], 21, TEXT))
+		name_box.add_child(_label(up["desc"], 14, TEXT.darkened(0.3)))
+		grid.add_child(name_box)
+		var level := _label("", 20, Art.BRASS.lightened(0.2))
+		level.custom_minimum_size = Vector2(70, 0)
+		grid.add_child(level)
+		var buy := _button("", func() -> void: GameState.buy_upgrade(id))
+		buy.custom_minimum_size = Vector2(150, 56)
+		buy.add_theme_font_size_override("font_size", 19)
+		grid.add_child(buy)
+		_upgrade_rows[id] = {"level": level, "buy": buy}
+	return w
+
+
+func _show_tab(market: bool) -> void:
+	_market_box.visible = market
+	_workshop_box.visible = not market
+	_market_tab.button_pressed = market
+	_workshop_tab.button_pressed = not market
 
 
 func _road_panel() -> Control:
@@ -157,7 +209,7 @@ func _road_panel() -> Control:
 	_armour_label = _label("", 20, TEXT)
 	box.add_child(_armour_label)
 	_armour_bar = ProgressBar.new()
-	_armour_bar.max_value = GameState.MAX_HEALTH
+	_armour_bar.max_value = GameState.max_health()
 	_armour_bar.show_percentage = false
 	_armour_bar.custom_minimum_size = Vector2(0, 22)
 	var bar_bg := StyleBoxFlat.new()
@@ -211,9 +263,19 @@ func _refresh() -> void:
 		(row["buy"] as Button).disabled = not GameState.can_buy(good_id)
 		(row["sell"] as Button).disabled = GameState.crates_of(good_id) <= 0
 	_scrap_label.text = "Scrap: %d  (%d XMR each, any town)" % [GameState.scrap, TradeData.SCRAP_PRICE]
+	for id in _upgrade_rows:
+		var row: Dictionary = _upgrade_rows[id]
+		var lvl := GameState.upgrade_level(id)
+		var top := GameState.upgrade_max_level(id)
+		(row["level"] as Label).text = "●".repeat(lvl) + "○".repeat(top - lvl)
+		var price := GameState.upgrade_price(id)
+		var b := row["buy"] as Button
+		b.text = "MAX" if price < 0 else "BUY  %d XMR" % price
+		b.disabled = not GameState.can_buy_upgrade(id)
 	_scrap_button.disabled = GameState.scrap <= 0
 	_armour_bar.value = GameState.car_health
-	_armour_label.text = "Armour %d / %d" % [int(GameState.car_health), int(GameState.MAX_HEALTH)]
+	_armour_bar.max_value = GameState.max_health()
+	_armour_label.text = "Armour %d / %d" % [int(GameState.car_health), int(GameState.max_health())]
 	var cost := GameState.repair_cost()
 	_repair_button.text = "REPAIR  %d XMR" % cost if cost > 0 else "REPAIRED"
 	_repair_button.disabled = cost <= 0 or GameState.xmr <= 0

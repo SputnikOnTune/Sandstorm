@@ -27,6 +27,10 @@ func _initialize() -> void:
 	_gs.new_game(false)
 	_gs.town = "static_mile"
 	_gs.cargo = {"glowchips": 4}
+	if OS.get_environment("UPGRADES") == "max":   # every upgrade at its top level
+		for id in TradeData.UPGRADES:
+			_gs.upgrades[id] = _gs.upgrade_max_level(id)
+		_gs.car_health = _gs.max_health()
 	_mission = load("res://scenes/mission_storm.tscn").instantiate()
 	root.add_child(_mission)
 	current_scene = _mission

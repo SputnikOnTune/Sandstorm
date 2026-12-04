@@ -67,6 +67,39 @@ const ROADS := {
 
 const START_TOWN := "cinder_cross"
 
+## Vehicle upgrades, bought in the town workshop (docs/gdd.md, Progression).
+## "prices": XMR for level 1, 2, 3…; "levels": what each level adds (shown in the shop).
+const UPGRADES := {
+	"armour": {
+		"name": "Armour plating", "desc": "+20 max armour per level. Fewer crates break.",
+		"prices": [150, 350, 700],
+	},
+	"engine": {
+		"name": "Engine", "desc": "+2 m/s top speed, boost refills 25% faster per level.",
+		"prices": [150, 350, 700],
+	},
+	"gun": {
+		"name": "Auto-gun", "desc": "+20% damage per level.",
+		"prices": [150, 350, 700],
+	},
+	"steam": {
+		"name": "Steam blast", "desc": "Cooldown -12% and +2 m radius per level.",
+		"prices": [150, 350, 700],
+	},
+	"racks": {
+		"name": "Cargo racks", "desc": "+1 crate slot per level.",
+		"prices": [200, 450],
+	},
+}
+
+## Per-level effects (used by GameState.apply_upgrades).
+const ARMOUR_PER_LEVEL := 20.0
+const ENGINE_SPEED_PER_LEVEL := 0.067     ## +6.7% acceleration ≈ +2 m/s top speed.
+const ENGINE_REGEN_PER_LEVEL := 0.25
+const GUN_DAMAGE_PER_LEVEL := 0.2
+const STEAM_COOLDOWN_PER_LEVEL := 0.12
+const STEAM_RADIUS_PER_LEVEL := 2.0
+
 
 static func price(town_id: String, good_id: String) -> int:
 	var base: int = GOODS[good_id]["base"]

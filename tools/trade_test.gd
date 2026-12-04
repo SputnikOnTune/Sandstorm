@@ -51,12 +51,28 @@ func _initialize() -> void:
 	_check(_gs.current_road()["to"] == "cinder_cross", "the loop closes: Static Mile leads back to Cinder Cross")
 	_check(TradeData.price("static_mile", "water") == 60, "water is wanted in Static Mile (60)")
 
+	# Upgrades.
+	_gs.xmr = 2000
+	_check(_gs.upgrade_price("armour") == 150, "armour level 1 costs 150")
+	_check(_gs.buy_upgrade("armour") and _gs.xmr == 1850, "buy armour level 1")
+	_check(is_equal_approx(_gs.max_health(), 120.0) and is_equal_approx(_gs.car_health, 120.0), "armour 1: max armour 120, new plates undamaged")
+	_gs.buy_upgrade("armour")
+	_gs.buy_upgrade("armour")
+	_check(_gs.upgrade_price("armour") == -1 and not _gs.buy_upgrade("armour"), "armour stops at level 3")
+	_check(_gs.repair_cost() == 0, "no repair needed after new plates")
+	_check(_gs.buy_upgrade("racks") and _gs.cargo_slots == 5, "cargo racks 1: 5 crate slots")
+	_gs.xmr = 10
+	_check(not _gs.buy_upgrade("engine"), "can't buy an upgrade without the XMR")
+	_gs.xmr = 1000
+	_gs.save_game()
+
 	# Save / load round trip.
 	var xmr_before: int = _gs.xmr
 	_gs.xmr = 0
 	_gs.town = "cinder_cross"
 	_check(_gs.load_game(), "save file loads")
 	_check(_gs.xmr == xmr_before and _gs.town == "static_mile" and _gs.crates_of("water") == 1, "loading restores XMR, town and cargo")
+	_check(_gs.upgrade_level("armour") == 3 and _gs.cargo_slots == 5 and is_equal_approx(_gs.max_health(), 160.0), "loading restores upgrades (armour 3, racks 1)")
 
 	# Restore the player's real save.
 	if backup != "":
