@@ -38,6 +38,8 @@ Then add three repository secrets on GitHub (*Settings → Secrets and variables
 
 The next build is signed with it automatically.
 
+How it works: Godot exports the APK unsigned, then the workflow aligns it and signs it with `apksigner`. The password goes in through an environment variable, so any characters are fine (an earlier version passed it through a shell command line and failed on characters like `` ` `` or `$`).
+
 ## Package and version
 - Package name: `org.sandstorm.game` (in `export_presets.cfg`). Changing it later makes Android treat it as a different app.
 - Version name `0.1.<build number>`; the version code is the build number, so every build counts up.

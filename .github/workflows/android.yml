@@ -73,36 +73,55 @@ jobs:
           export/android/java_sdk_path = "$JAVA_HOME"
           SETTINGS
 
-      - name: Set up signing
+      - name: Prepare the signing key
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
         run: |
           if [ -n "$KEYSTORE_BASE64" ]; then
             echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+            echo "SIGN_WITH_SECRETS=1" >> "$GITHUB_ENV"
             echo "Signing with the release key from repository secrets."
           else
             keytool -genkeypair -v -keystore "$RUNNER_TEMP/release.keystore" -alias sandstorm \
               -keyalg RSA -keysize 2048 -validity 10000 -storepass android -keypass android \
               -dname "CN=Sandstorm prerelease" >/dev/null 2>&1
-            KEYSTORE_PASSWORD=android
-            KEY_ALIAS=sandstorm
+            echo "SIGN_WITH_SECRETS=0" >> "$GITHUB_ENV"
             echo "::warning::No signing secrets set: signed with a throwaway key. Uninstall the old build before installing this one."
           fi
-          echo "GODOT_ANDROID_KEYSTORE_RELEASE_PATH=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
-          echo "GODOT_ANDROID_KEYSTORE_RELEASE_USER=$KEY_ALIAS" >> "$GITHUB_ENV"
-          echo "GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=$KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
 
-      - name: Export APK
+      # Godot exports the APK unsigned; we sign it ourselves below. (Godot passes the
+      # password to apksigner through a shell command line, which breaks on passwords
+      # with characters like ` or $.)
+      - name: Export APK (unsigned)
         run: |
           set -e
-          sed -i "s/^version\/code=.*/version\/code=${{ github.run_number }}/; s/^version\/name=.*/version\/name=\"${VERSION_NAME}\"/" export_presets.cfg
+          sed -i "s/^version\/code=.*/version\/code=${{ github.run_number }}/; s/^version\/name=.*/version\/name=\"${VERSION_NAME}\"/; s/^package\/signed=.*/package\/signed=false/" export_presets.cfg
           mkdir -p build
           godot --headless --path . --import
-          godot --headless --path . --export-release "Android" "build/sandstorm-${VERSION_NAME}.apk"
+          godot --headless --path . --export-release "Android" build/unsigned.apk
+          test -s build/unsigned.apk
+
+      - name: Sign APK
+        env:
+          SECRET_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          SECRET_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          set -e
+          if [ "$SIGN_WITH_SECRETS" = "1" ]; then
+            export KEYSTORE_PASSWORD="$SECRET_KEYSTORE_PASSWORD"
+            KEY_ALIAS="$SECRET_KEY_ALIAS"
+          else
+            export KEYSTORE_PASSWORD=android
+            KEY_ALIAS=sandstorm
+          fi
+          TOOLS="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)"
+          "$TOOLS/zipalign" -p -f 4 build/unsigned.apk build/aligned.apk
+          # The password goes in through an environment variable, never a command line.
+          "$TOOLS/apksigner" sign --ks "$RUNNER_TEMP/release.keystore" --ks-key-alias "$KEY_ALIAS" \
+            --ks-pass env:KEYSTORE_PASSWORD --out "build/sandstorm-${VERSION_NAME}.apk" build/aligned.apk
+          "$TOOLS/apksigner" verify "build/sandstorm-${VERSION_NAME}.apk"
+          rm -f build/unsigned.apk build/aligned.apk build/*.idsig
           ls -la build
-          test -s "build/sandstorm-${VERSION_NAME}.apk"
 
       - name: Upload APK to the workflow run
         uses: actions/upload-artifact@v7
