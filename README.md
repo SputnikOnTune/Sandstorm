@@ -10,6 +10,7 @@ Post-apocalyptic 3D arcade vehicle-combat game (Mad Max meets steampunk and cybe
 - Mission 1 build notes and balance values: [`docs/mission1.md`](docs/mission1.md)
 - Mission 2 (water tanker) build notes: [`docs/mission2.md`](docs/mission2.md)
 - Android APK builds (GitHub Actions, prereleases, signing): [`docs/android-build.md`](docs/android-build.md)
+- **To do:** set up the Android signing key so updates install: [`docs/signing-key-setup.md`](docs/signing-key-setup.md)
 
 ## Quick start
 Open `project.godot` in Godot 4.4 and press F5. *New game* starts in Cinder Cross; *Continue* picks up your saved journey.
