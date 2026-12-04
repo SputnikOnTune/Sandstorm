@@ -285,7 +285,8 @@ func _build_body() -> void:
 	turret = Node3D.new()
 	turret.name = "Turret"
 	turret.position = Vector3(0, 1.1, 0.25)
-	b.add_child(turret)
+	# The turret sits on the frame, not the sprung body: it shouldn't wobble when aiming.
+	add_child(turret)
 	Art.cylinder(turret, 0.32, 0.25, Vector3.ZERO, _brass, 8)
 	var barrel := Art.cylinder(turret, 0.09, 1.4, Vector3(0, 0.05, -0.7), _dark, 6)
 	barrel.rotation.x = PI / 2.0
