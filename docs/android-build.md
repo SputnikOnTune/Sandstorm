@@ -16,6 +16,8 @@ Only 64-bit ARM phones are built for (`arm64-v8a`): practically every Android ph
 3. Without your own signing key (see below), every build has a different key, so **uninstall the previous build first**.
 
 ## Your own signing key (recommended)
+> **Step-by-step checklist:** [`signing-key-setup.md`](signing-key-setup.md). It's also the fix for "package conflicts with an existing package" when installing an update.
+
 With a fixed key, new builds install as updates over the old one, and the same key can later be used for the Play Store. Create it once on your Mac:
 
 ```

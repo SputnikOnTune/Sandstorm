@@ -3,7 +3,8 @@ extends RefCounted
 ## Shared scene setup: desert sky, dust fog, sun.
 
 
-static func add_environment(parent: Node) -> void:
+## Returns the Environment, so a mission can change the fog (e.g. a sandstorm).
+static func add_environment(parent: Node) -> Environment:
 	var sky_material := ProceduralSkyMaterial.new()
 	sky_material.sky_top_color = Color("a8916e")
 	sky_material.sky_horizon_color = Art.SKY
@@ -33,6 +34,7 @@ static func add_environment(parent: Node) -> void:
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 80.0
 	parent.add_child(sun)
+	return env
 
 
 static func add_ground(parent: Node, center: Vector3, extent: float) -> void:

@@ -87,6 +87,10 @@ After every mission the player arrives in a different town (decided 2026-12-03).
 - **Mission 2, Sump City → Static Mile:** white **salt flats**, a **dune pass**, and an old **corporate causeway** lined with half-dead neon posts. You escort a Covenant water tanker.
   - Clerk Ordway: _"The tanker is guild property. So is the water. You are… temporarily useful."_
 
+- **Mission 3, Static Mile → Cinder Cross:** out through the **corporate ruins** (broken chrome towers), across the **open desert**, and down the **burnt-out highway** to Cinder Cross. A sandstorm chases you all the way. The Neon Remnant lock their doors when it comes.
+  - Vex-9: _"Our doors are closed for weather. Your contract, regrettably, is not."_
+- **Ghost Drones in the storm:** they ride the storm front like gulls behind a ship, dropping charges on anything that moves through "company property". Nobody knows whose company.
+
 ## Rustborn siphon raiders
 - **Pitch:** Rustborn buggies with a pump drum and a hose spike, built to drink a tanker dry on the move.
 - **Look:** red paint, a rusty drum on the back, a copper pump pipe, a spiked nose.
