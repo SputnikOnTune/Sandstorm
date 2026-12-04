@@ -43,8 +43,12 @@ func take_hit(amount: float, _at: Vector3) -> void:
 	if health <= 0.0:
 		health = 0.0
 		_alive = false
+		Sfx.play("explosion", global_position)
+		Sfx.stop_loops(self)
 		destroyed.emit(self)
 		_on_destroyed()
+	else:
+		Sfx.play("enemy_hit", global_position)
 
 
 func _physics_process(delta: float) -> void:

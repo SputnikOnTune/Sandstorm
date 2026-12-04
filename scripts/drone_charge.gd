@@ -16,6 +16,8 @@ var _ring_mat: StandardMaterial3D
 var _bomb: MeshInstance3D
 var _drop_from: Vector3
 var _exploded: bool = false
+var _beeps: int = 0
+const BEEP_AT := [0.0, 0.45, 0.7, 0.85, 0.95]
 
 
 ## Call after adding to the tree: `target` is the spot on the road, `from` the drone.
@@ -45,6 +47,9 @@ func _physics_process(delta: float) -> void:
 		return
 	_time += delta
 	var t := clampf(_time / fuse, 0.0, 1.0)
+	if _beeps < BEEP_AT.size() and t >= BEEP_AT[_beeps]:
+		_beeps += 1
+		Sfx.play("charge_beep", global_position, 0.0, 1.0 + 0.1 * _beeps)
 	# The ring pulses faster as the fuse runs down; the charge falls onto the mark.
 	var pulse := 0.5 + 0.5 * sin(_time * (8.0 + 20.0 * t))
 	_ring_mat.albedo_color.a = 0.3 + 0.45 * pulse
@@ -55,6 +60,7 @@ func _physics_process(delta: float) -> void:
 
 func _explode() -> void:
 	_exploded = true
+	Sfx.play("charge_explode", global_position)
 	_ring.visible = false
 	_bomb.visible = false
 	if car != null and not car.is_wrecked:

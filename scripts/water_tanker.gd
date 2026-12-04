@@ -35,6 +35,7 @@ var _materials: Array[StandardMaterial3D] = []
 func _ready() -> void:
 	health = max_health
 	_build()
+	Sfx.loop("engine_low", self, -2.0, 0.6)
 	if track != null:
 		global_transform = track.transform_at(progress, lane, HEIGHT)
 
@@ -58,6 +59,7 @@ func take_damage(amount: float) -> void:
 	health = maxf(health - amount, 0.0)
 	if amount >= 1.0:
 		_flash = 0.06
+		Sfx.play("enemy_hit", global_position, 4.0, 0.7)
 	if health <= 0.0:
 		_alive = false
 		_wreck()
@@ -91,6 +93,8 @@ func _physics_process(delta: float) -> void:
 
 
 func _wreck() -> void:
+	Sfx.play("explosion_big", global_position)
+	Sfx.stop_loops(self)
 	for m in _materials:
 		m.albedo_color = m.albedo_color.darkened(0.6)
 	var smoke := CPUParticles3D.new()
