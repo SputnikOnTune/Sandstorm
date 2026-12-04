@@ -1,6 +1,7 @@
 # Sound proposals (for approval)
 
-_Status: proposal, 2026-12-04. Nothing has been downloaded or added to the game yet._
+_Status: approved and built in, 2026-12-04 (all ⭐ picks). What was actually used, file by file: [`audio/SOURCES.md`](../audio/SOURCES.md).
+Changes from the ⭐ picks: the harpoon uses metal clanks (no CC0 chain found); bikes use the car engine pitched up._
 
 **How to approve:** for each sound, tick one option (or write "none" / your own link). Recommended picks are marked ⭐.
 Once approved, I download the files, check that the license on each page is really CC0, listen for loop seams,

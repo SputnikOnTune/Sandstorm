@@ -59,5 +59,5 @@ This saves a picture every 10 s and one of the result screen, which is handy for
 Mission 1 is the road from Cinder Cross to Sump City. It starts with the armour and cargo from the town screen; cargo crates sit on the back of the car, and one breaks for every 40 damage (banner: "A crate of … broke!"). Win: "ON TO SUMP CITY" saves the arrival (scrap, XMR bonus, armour, remaining cargo). Lose: RETRY or BACK TO TOWN, both with the cargo and armour you set off with.
 
 ## Known gaps
-- No sound, no real art (code-built placeholder shapes).
+- No real art yet (code-built placeholder shapes). Sound: see [`audio/SOURCES.md`](../audio/SOURCES.md).
 - Bikes and trucks pass through each other, and the bikes ignore the walls (they follow the track).

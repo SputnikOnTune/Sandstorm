@@ -23,6 +23,7 @@ var _popup: PanelContainer
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_town = TradeData.TOWNS[GameState.town]
+	Sfx.play_music("town")
 	_build()
 	GameState.changed.connect(_refresh)
 	_refresh()
@@ -131,8 +132,8 @@ func _market_panel() -> Control:
 		var have := _label("", 20, TEXT)
 		have.custom_minimum_size = Vector2(50, 0)
 		grid.add_child(have)
-		var buy := _button("BUY", func() -> void: GameState.buy(good_id))
-		var sell := _button("SELL", func() -> void: GameState.sell(good_id))
+		var buy := _button("BUY", func() -> void: GameState.buy(good_id); Sfx.play("coins"))
+		var sell := _button("SELL", func() -> void: GameState.sell(good_id); Sfx.play("coins"))
 		buy.custom_minimum_size.x = 92
 		sell.custom_minimum_size.x = 92
 		grid.add_child(buy)
@@ -145,7 +146,7 @@ func _market_panel() -> Control:
 	_scrap_label = _label("", 18, TEXT)
 	_scrap_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scrap_row.add_child(_scrap_label)
-	_scrap_button = _button("SELL SCRAP", func() -> void: GameState.sell_scrap())
+	_scrap_button = _button("SELL SCRAP", func() -> void: GameState.sell_scrap(); Sfx.play("coins"))
 	_scrap_button.custom_minimum_size = Vector2(190, BUTTON_H)
 	scrap_row.add_child(_scrap_button)
 	return box.get_parent()
@@ -169,7 +170,7 @@ func _road_panel() -> Control:
 	_armour_bar.add_theme_stylebox_override("background", bar_bg)
 	_armour_bar.add_theme_stylebox_override("fill", bar_fill)
 	box.add_child(_armour_bar)
-	_repair_button = _button("REPAIR", func() -> void: GameState.repair())
+	_repair_button = _button("REPAIR", func() -> void: GameState.repair(); Sfx.play("repair"))
 	box.add_child(_repair_button)
 
 	var gap := Control.new()

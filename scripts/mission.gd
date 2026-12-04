@@ -42,6 +42,8 @@ var _off_track_time: float = 0.0
 var _start_health: float = 100.0
 var _damage_steps: int = 0   # How many DAMAGE_PER_BROKEN_CRATE steps have been counted.
 var _rng := RandomNumberGenerator.new()
+## Music track (audio/music/<name>.ogg) for this road.
+var music: String = "convoy"
 
 
 func _ready() -> void:
@@ -53,6 +55,8 @@ func _ready() -> void:
 	_build_hud()
 	_set_running(false)
 	banner.emit("3", Art.BRASS)
+	Sfx.play("ui_tick")
+	Sfx.play_music(music)
 
 
 func _physics_process(delta: float) -> void:
@@ -62,10 +66,12 @@ func _physics_process(delta: float) -> void:
 			countdown -= delta
 			if ceili(countdown) != before and countdown > 0.0:
 				banner.emit(str(ceili(countdown)), Art.BRASS)
+				Sfx.play("ui_tick")
 			if countdown <= 0.0:
 				state = State.RUNNING
 				_set_running(true)
 				banner.emit(_go_text(), Art.NEON_CYAN)
+				Sfx.play("ui_go")
 				state_changed.emit(state)
 		State.RUNNING:
 			elapsed += delta
@@ -166,6 +172,7 @@ func _finish(won: bool, reason: String) -> void:
 	state = State.WON if won else State.LOST
 	result_reason = reason
 	_set_running(false)
+	Sfx.play("ui_win" if won else "ui_lose")
 	if won:
 		_compute_rewards()
 		GameState.complete_road({

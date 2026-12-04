@@ -34,6 +34,8 @@ func _physics_process(delta: float) -> void:
 		current_target = null
 		return
 	_fire_timer -= delta
+	if special_remaining > 0.0 and special_remaining - delta <= 0.0:
+		Sfx.play("special_ready")
 	special_remaining = maxf(special_remaining - delta, 0.0)
 
 	current_target = _find_target()
@@ -105,6 +107,7 @@ func _fire() -> void:
 		if collider is Enemy:
 			(collider as Enemy).take_hit(gun_damage * (collider as Enemy).gun_damage_factor, end)
 	_spawn_tracer(from, end)
+	Sfx.play("gun", from)
 
 
 func _spawn_tracer(from: Vector3, to: Vector3) -> void:
@@ -132,6 +135,7 @@ func _steam_blast() -> void:
 		if t != null and t.is_alive() and t.global_position.distance_to(center) <= special_radius:
 			t.take_hit(special_damage, t.global_position)
 	_spawn_blast_fx(center)
+	Sfx.play("steam_blast", center)
 
 
 func _spawn_blast_fx(center: Vector3) -> void:

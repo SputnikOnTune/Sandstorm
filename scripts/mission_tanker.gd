@@ -40,6 +40,7 @@ var _arrival_warning_given: bool = false
 
 
 func _build_level() -> void:
+	music = "tanker"
 	_build_track()
 	World.add_ground(self, Vector3(20, 0, -800), 2600.0)
 	_decorate()

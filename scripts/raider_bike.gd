@@ -38,6 +38,7 @@ var _lane_velocity: float = 0.0
 
 func _build() -> void:
 	_build_bike_visual()
+	Sfx.loop("engine_high", self, -6.0, 1.35)
 	ram_threshold = 3.0          # A light side-swipe from the car is enough.
 	ram_damage_factor = 3.0      # Bikes are fragile against rams.
 	if track != null:

@@ -64,6 +64,7 @@ var _attached_time: float = 0.0
 
 
 func _build() -> void:
+	Sfx.loop("engine_low", self, -3.0, 0.7 if kind == "cargo" else 0.85)
 	_phase = randf() * TAU
 	_lane = base_lane
 	if kind == "cargo":
@@ -184,6 +185,7 @@ func _escort_attacks(delta: float) -> void:
 
 
 func _fire_bolt() -> void:
+	Sfx.play("bolt_fire", _muzzle.global_position)
 	var bolt := Bolt.new()
 	bolt.car = car
 	bolt.damage = bolt_damage
@@ -193,6 +195,7 @@ func _fire_bolt() -> void:
 
 
 func _drop_obstacle() -> void:
+	Sfx.play("obstacle_drop", global_position)
 	var obstacle := Obstacle.new()
 	obstacle.kind = ["wreck", "spikes", "oil"][randi() % 3]
 	obstacle.car = car
@@ -229,6 +232,7 @@ func _cargo_attacks(delta: float) -> void:
 				_hook_dir = (car.model.global_position - _muzzle.global_position).normalized()
 				_hook.global_position = _muzzle.global_position
 				_hook.visible = true
+				Sfx.play("harpoon_fire", _muzzle.global_position)
 
 
 func _update_harpoon(delta: float) -> void:
@@ -245,6 +249,7 @@ func _update_harpoon(delta: float) -> void:
 			harpoon_attached = true
 			_break_progress = 0.0
 			_attached_time = 0.0
+			Sfx.play("harpoon_hit", c)
 			harpoon_hit.emit()
 		elif _hook_travel > harpoon_range * 1.3 or not _alive:
 			_release_harpoon(false)
@@ -273,6 +278,8 @@ func _release_harpoon(broke_free: bool) -> void:
 	_cable.visible = false
 	_reset_attack(5.0)
 	if was_attached:
+		if broke_free:
+			Sfx.play("harpoon_break", car.model.global_position)
 		harpoon_released.emit(broke_free)
 
 

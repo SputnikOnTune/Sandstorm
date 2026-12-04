@@ -27,6 +27,7 @@ var state: int = State.APPROACH
 var _speed: float = 30.0
 var _state_time: float = 0.0
 var _hose: MeshInstance3D
+var _siphon_sound: AudioStreamPlayer3D
 
 
 func _build() -> void:
@@ -116,6 +117,12 @@ func _physics_process(delta: float) -> void:
 func _set_state(new_state: int) -> void:
 	state = new_state
 	_state_time = 0.0
+	if state == State.LATCHED:
+		_siphon_sound = Sfx.loop("siphon_loop", self)
+		Sfx.play("harpoon_hit", global_position, -6.0)
+	elif _siphon_sound != null:
+		_siphon_sound.queue_free()
+		_siphon_sound = null
 
 
 func _drive_to(target_s: float, base_speed: float, delta: float) -> void:
