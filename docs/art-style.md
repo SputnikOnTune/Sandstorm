@@ -44,6 +44,23 @@ In code, the palette lives in `scripts/art.gd`.
 
 ## Prototype placeholders (2026-12-03)
 The prototype uses code-built primitive meshes in palette colours:
-- Player buggy: rust body, brass ram bar and exhausts, a thin cyan neon strip
 - Rustborn raider bike: red paint, rust, front spikes
 - Brass Covenant water tower; a dead Neon Remnant sign (the only magenta neon)
+
+## Player buggy (code-built, 2026-12-04)
+`scripts/car_visuals.gd`. Low-poly, made of primitives in the palette colours.
+
+- **Silhouette:** rusty tub with a wedge bonnet, open roll cage with the driver (helmet, brass goggles), riveted brass ram with rust spikes, warm headlights, two brass exhaust stacks, a spare wheel on the back, the auto-gun turret on the cage, a thin cyan underglow (the only neon).
+- **Movement:** the body sits on a spring. It pitches when accelerating or braking, rolls out of turns and bounces on landings. The wheels spin (with visible spokes) and the front wheels steer.
+- **Effects:** sand dust behind the rear wheels; steam puffs from the stacks (more on boost); a cyan neon flame from the stacks while boosting; dark smoke below 40% armour, sparks below 20%.
+- **Upgrades show on the car:**
+
+| Upgrade | Level 1 | Level 2 | Level 3 |
+|---|---|---|---|
+| Armour | riveted side plates | bonnet plate | brass spikes on the sides |
+| Engine | extra copper stacks | more stacks | supercharger on the bonnet |
+| Auto-gun | muzzle brake | twin barrel | ammo drum and cyan sight |
+| Steam blast | copper boiler behind the seat (grows per level) | bigger | glowing magenta gauge |
+| Cargo racks | brass frame over the bed (5th crate) | 6th crate | — |
+
+Budget check: well under 10k triangles (mostly boxes and 6–10-sided cylinders). A real model (`.glb`) can replace the parts later and keep the animation (see the generation prompt in the chat notes / GDD).
