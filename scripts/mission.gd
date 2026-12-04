@@ -246,7 +246,8 @@ func _spawn_player() -> void:
 	# Bring the car's armour and cargo from the town the player set off from.
 	from_town = TradeData.town_name(GameState.town)
 	to_town = TradeData.town_name(GameState.current_road()["to"])
-	car.health = GameState.car_health
+	GameState.apply_upgrades(car)
+	car.health = minf(GameState.car_health, car.max_health)
 	_start_health = car.health
 	trade_cargo = GameState.cargo.duplicate()
 	car.set_crates(GameState.cargo_count())

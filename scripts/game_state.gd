@@ -7,7 +7,7 @@ signal changed
 const SAVE_PATH := "user://savegame.json"
 const START_XMR := 100
 const CARGO_SLOTS := 4
-const MAX_HEALTH := 100.0
+const BASE_HEALTH := 100.0
 ## One crate breaks for every this much damage taken during a mission.
 const DAMAGE_PER_BROKEN_CRATE := 40.0
 
@@ -16,7 +16,9 @@ var scrap: int = 0
 var cargo: Dictionary = {}          # good id -> crates
 var cargo_slots: int = CARGO_SLOTS
 var town: String = TradeData.START_TOWN
-var car_health: float = MAX_HEALTH
+var car_health: float = BASE_HEALTH
+## Upgrade id -> level bought (see TradeData.UPGRADES).
+var upgrades: Dictionary = {}
 var best_stars: Dictionary = {}     # road town id -> best stars
 ## Summary of the last road, shown once on arrival (empty = nothing to show).
 var last_arrival: Dictionary = {}
@@ -32,7 +34,8 @@ func new_game(save := true) -> void:
 	cargo = {}
 	cargo_slots = CARGO_SLOTS
 	town = TradeData.START_TOWN
-	car_health = MAX_HEALTH
+	car_health = BASE_HEALTH
+	upgrades = {}
 	best_stars = {}
 	last_arrival = {}
 	if save:
@@ -47,7 +50,7 @@ func has_save() -> bool:
 func save_game() -> void:
 	var data := {
 		"version": 1, "xmr": xmr, "scrap": scrap, "cargo": cargo, "cargo_slots": cargo_slots,
-		"town": town, "car_health": car_health, "best_stars": best_stars, "last_arrival": last_arrival,
+		"town": town, "car_health": car_health, "upgrades": upgrades, "best_stars": best_stars, "last_arrival": last_arrival,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f == null:
@@ -73,10 +76,15 @@ func load_game() -> bool:
 	for good in saved_cargo:
 		if TradeData.GOODS.has(good) and int(saved_cargo[good]) > 0:
 			cargo[good] = int(saved_cargo[good])
-	cargo_slots = int(data.get("cargo_slots", CARGO_SLOTS))
+	upgrades = {}
+	var saved_upgrades: Dictionary = data.get("upgrades", {})
+	for id in saved_upgrades:
+		if TradeData.UPGRADES.has(id):
+			upgrades[id] = clampi(int(saved_upgrades[id]), 0, (TradeData.UPGRADES[id]["prices"] as Array).size())
+	cargo_slots = CARGO_SLOTS + upgrade_level("racks")
 	var saved_town: String = data.get("town", TradeData.START_TOWN)
 	town = saved_town if TradeData.TOWNS.has(saved_town) else TradeData.START_TOWN
-	car_health = clampf(float(data.get("car_health", MAX_HEALTH)), 1.0, MAX_HEALTH)
+	car_health = clampf(float(data.get("car_health", max_health())), 1.0, max_health())
 	best_stars = data.get("best_stars", {})
 	last_arrival = data.get("last_arrival", {})
 	changed.emit()
@@ -130,19 +138,72 @@ func sell_scrap() -> int:
 
 ## XMR for a full repair.
 func repair_cost() -> int:
-	return int(ceil((MAX_HEALTH - car_health) * TradeData.REPAIR_PRICE))
+	return int(ceil((max_health() - car_health) * TradeData.REPAIR_PRICE))
 
 
 ## Repairs as much as the player can afford. Returns the XMR spent.
 func repair() -> int:
-	var points := minf(MAX_HEALTH - car_health, floor(xmr / TradeData.REPAIR_PRICE))
+	var points := minf(max_health() - car_health, floor(xmr / TradeData.REPAIR_PRICE))
 	if points <= 0.0:
 		return 0
 	var cost := int(ceil(points * TradeData.REPAIR_PRICE))
 	xmr -= cost
-	car_health = minf(car_health + points, MAX_HEALTH)
+	car_health = minf(car_health + points, max_health())
 	_changed()
 	return cost
+
+
+# --- Upgrades ----------------------------------------------------------------
+
+func max_health() -> float:
+	return BASE_HEALTH + TradeData.ARMOUR_PER_LEVEL * upgrade_level("armour")
+
+
+func upgrade_level(id: String) -> int:
+	return int(upgrades.get(id, 0))
+
+
+func upgrade_max_level(id: String) -> int:
+	return (TradeData.UPGRADES[id]["prices"] as Array).size()
+
+
+## XMR for the next level, or -1 if it's maxed out.
+func upgrade_price(id: String) -> int:
+	var level := upgrade_level(id)
+	var prices: Array = TradeData.UPGRADES[id]["prices"]
+	return int(prices[level]) if level < prices.size() else -1
+
+
+func can_buy_upgrade(id: String) -> bool:
+	var price := upgrade_price(id)
+	return price >= 0 and xmr >= price
+
+
+func buy_upgrade(id: String) -> bool:
+	if not can_buy_upgrade(id):
+		return false
+	xmr -= upgrade_price(id)
+	upgrades[id] = upgrade_level(id) + 1
+	match id:
+		"armour":
+			car_health += TradeData.ARMOUR_PER_LEVEL   # the new plates come undamaged
+		"racks":
+			cargo_slots = CARGO_SLOTS + upgrade_level("racks")
+	_changed()
+	return true
+
+
+## Apply the bought upgrades to a car that's already in the scene tree.
+func apply_upgrades(car: Car) -> void:
+	car.max_health = max_health()
+	var engine := upgrade_level("engine")
+	car.accel *= 1.0 + TradeData.ENGINE_SPEED_PER_LEVEL * engine
+	car.boost_accel *= 1.0 + TradeData.ENGINE_SPEED_PER_LEVEL * engine
+	car.boost_regen *= 1.0 + TradeData.ENGINE_REGEN_PER_LEVEL * engine
+	car.weapons.gun_damage *= 1.0 + TradeData.GUN_DAMAGE_PER_LEVEL * upgrade_level("gun")
+	var steam := upgrade_level("steam")
+	car.weapons.special_cooldown *= 1.0 - TradeData.STEAM_COOLDOWN_PER_LEVEL * steam
+	car.weapons.special_radius += TradeData.STEAM_RADIUS_PER_LEVEL * steam
 
 
 # --- Roads -------------------------------------------------------------------
@@ -180,7 +241,7 @@ func complete_road(result: Dictionary) -> void:
 	var from := town
 	scrap += int(result.get("scrap", 0))
 	xmr += int(result.get("xmr_bonus", 0))
-	car_health = clampf(float(result.get("car_health", car_health)), 1.0, MAX_HEALTH)
+	car_health = clampf(float(result.get("car_health", car_health)), 1.0, max_health())
 	cargo = result.get("cargo", cargo)
 	var stars := int(result.get("stars", 0))
 	best_stars[from] = maxi(int(best_stars.get(from, 0)), stars)

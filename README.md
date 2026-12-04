@@ -14,7 +14,9 @@ Post-apocalyptic 3D arcade vehicle-combat game (Mad Max meets steampunk and cybe
 - **To do:** set up the Android signing key so updates install: [`docs/signing-key-setup.md`](docs/signing-key-setup.md)
 
 ## Quick start
-Open `project.godot` in Godot 4.4 and press F5. *New game* starts in Cinder Cross; *Continue* picks up your saved journey.
+Open `project.godot` in Godot 4.4 and press F5. *New game* starts in Cinder Cross; *Continue* picks up your saved journey. Upgrades are in each town's *Workshop* tab.
+
+The mission autopilots take `UPGRADES=max` to test with a fully upgraded car.
 
 Tests (headless):
 ```

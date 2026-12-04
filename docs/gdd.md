@@ -140,11 +140,22 @@ X a clearly marked **"skip road (prototype)"** so the whole loop can be tested. 
 
 ## Economy (to be detailed)
 - Sources: scrap from destroyed vehicles, mission rewards, time bonuses, **trading profit** (see Towns & Trading).
-- Sinks: vehicle upgrades, repairs, special weapons, **buying trade goods, cargo racks** (see Towns & Trading).
+- Sinks: **vehicle upgrades** (see Progression), repairs, **buying trade goods, cargo racks** (see Towns & Trading).
 
-## Progression (to be detailed)
-Vehicle upgrades (armour, engine, gun, special weapon) unlock harder missions.
+## Progression
+Vehicle upgrades, bought in the town **workshop** (built 2026-12-04; values as proposed and decided 2026-12-04):
 
+| Upgrade | Per level | Levels | Prices (XMR) |
+|---|---|---|---|
+| Armour plating | +20 max armour (fewer crates break) | 3 | 150 / 350 / 700 |
+| Engine | +2 m/s top speed, boost refills 25% faster | 3 | 150 / 350 / 700 |
+| Auto-gun | +20% damage | 3 | 150 / 350 / 700 |
+| Steam blast | cooldown −12%, radius +2 m | 3 | 150 / 350 / 700 |
+| Cargo racks | +1 crate slot | 2 | 200 / 450 |
+
+Everything maxed costs about 5,450 XMR, which is several laps of the loop (one lap brings ~500–800 XMR including trade). Upgrades are saved, and they apply in every mission.
+
+**Balance (autopilot, everything maxed):** all three missions become easy (Mission 1 won in 35–49 s, the tanker and storm always ★★★). That's intended as the end state of the first lap. Next: harder missions for a fully upgraded car (see Open Questions).
 ## Out of Scope (MVP)
 - Multiplayer (Later)
 - Leaving the vehicle / on-foot looting (Later)
@@ -156,3 +167,4 @@ Vehicle upgrades (armour, engine, gun, special weapon) unlock harder missions.
 ## Open Questions
 1. Mission 1 balance after a human playtest: turret damage, harpoon, 3-star time.
 2. Auto-gun strength: trucks now take 50% gun damage. Is that enough, or should the gun itself be weaker?
+3. A harder second lap of the loop ("upgrades unlock harder missions"): once the car is upgraded the missions get easy. How should difficulty grow: per lap, per upgrade level, or new roads?
