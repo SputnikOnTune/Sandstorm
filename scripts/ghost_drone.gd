@@ -38,6 +38,7 @@ func _build() -> void:
 		Art.box(rotor, Vector3(1.4, 0.05, 0.18), Vector3.ZERO, shell)
 		_rotors.append(rotor)
 	_add_box_collision(Vector3(2.4, 1.4, 2.4), Vector3.ZERO)
+	Sfx.loop("drone_hum", self)
 	_lane_target = lane
 	if track != null:
 		global_transform = track.transform_at(progress, lane, HEIGHT)
@@ -75,6 +76,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _drop_charge() -> void:
+	Sfx.play("charge_drop", global_position)
 	var charge := DroneCharge.new()
 	charge.car = car
 	get_tree().current_scene.add_child(charge)

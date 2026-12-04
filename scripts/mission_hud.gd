@@ -64,6 +64,7 @@ func _input(event: InputEvent) -> void:
 
 ## Won: drive on to the next town. Lost: restart the whole mission.
 func _primary_action() -> void:
+	Sfx.play("ui_click")
 	if mission.state == Mission.State.WON:
 		get_tree().change_scene_to_file(TOWN_SCENE)
 	else:

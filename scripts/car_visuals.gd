@@ -140,6 +140,7 @@ func break_crate(velocity: Vector3) -> void:
 	var crate: MeshInstance3D = _crates.pop_back()
 	var at := crate.global_position
 	crate.queue_free()
+	Sfx.play("crate_break", at)
 	var scene := get_tree().current_scene
 	for i in 5:
 		var piece := RigidBody3D.new()

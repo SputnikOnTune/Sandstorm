@@ -59,6 +59,9 @@ var _yaw: float = 0.0
 var _ram_cooldown: float = 0.0
 var _bump_timer: float = 0.0   # After touching an enemy: don't let the car get launched upwards.
 var _spawn: Vector3
+var _engine_low: AudioStreamPlayer3D
+var _engine_high: AudioStreamPlayer3D
+var _was_boosting: bool = false
 
 
 func _ready() -> void:
@@ -72,6 +75,8 @@ func _ready() -> void:
 	weapons.name = "Weapons"
 	weapons.car = self
 	add_child(weapons)
+	_engine_low = Sfx.loop("engine_low", model)
+	_engine_high = Sfx.loop("engine_high", model)
 
 
 func get_speed() -> float:
@@ -89,8 +94,12 @@ func take_damage(amount: float, source: String = "other") -> void:
 	health = maxf(health - amount, 0.0)
 	time_since_damage = 0.0
 	health_changed.emit(health, max_health)
+	if amount >= 2.0:
+		Sfx.play("ram", model.global_position, -4.0)
 	if health <= 0.0:
 		is_wrecked = true
+		Sfx.play("explosion_big", model.global_position)
+		Sfx.stop_loops(model)
 		wrecked.emit()
 
 
@@ -171,6 +180,23 @@ func _physics_process(delta: float) -> void:
 	model.global_basis = model.global_basis.slerp(target, clampf(12.0 * delta, 0.0, 1.0))
 	visuals.animate(delta, forward_speed, PlayerInput.steer if driving else 0.0, on_ground,
 		vel.y, is_boosting, health / max_health, is_wrecked)
+	_update_engine_sound(forward_speed)
+
+
+## Two engine loops (low and high revs) crossfade and rise in pitch with speed.
+func _update_engine_sound(forward_speed: float) -> void:
+	if is_boosting and not _was_boosting:
+		Sfx.play("boost", model.global_position)
+	_was_boosting = is_boosting
+	if is_wrecked:
+		return
+	var revs := clampf(absf(forward_speed) / 30.0, 0.0, 1.0)
+	if is_boosting:
+		revs = minf(revs + 0.25, 1.25)
+	_engine_low.pitch_scale = 0.8 + revs * 0.5
+	_engine_high.pitch_scale = 0.75 + revs * 0.45
+	_engine_low.volume_db = Sfx.base_db("engine_low") + linear_to_db(maxf(1.0 - revs * 0.8, 0.05))
+	_engine_high.volume_db = Sfx.base_db("engine_high") + linear_to_db(maxf(revs, 0.05))
 
 
 func _ground_basis(yaw: float, up: Vector3) -> Basis:
@@ -195,6 +221,7 @@ func _on_ball_body_entered(body: Node) -> void:
 	if speed < threshold:
 		return
 	_ram_cooldown = 0.3
+	Sfx.play("ram", ball.global_position)
 	enemy.take_hit(speed * ram_damage_per_speed * enemy.ram_damage_factor, ball.global_position)
 	take_damage(speed * ram_self_damage_per_speed, "ramming")
 

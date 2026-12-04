@@ -7,6 +7,7 @@ const TEST_ARENA := "res://scenes/test_arena.tscn"
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	Sfx.play_music("menu")
 	var bg := ColorRect.new()
 	bg.color = Art.OIL
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

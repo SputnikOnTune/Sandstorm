@@ -51,6 +51,7 @@ var _crosswind_timer: float = 6.0
 var _crosswind_left: float = 0.0     # >0: blowing now; time left
 var _crosswind_warn: float = 0.0     # >0: warning shown; time left
 var _crosswind_side: float = 1.0
+var _wind: AudioStreamPlayer
 
 
 func _build_level() -> void:
@@ -61,6 +62,8 @@ func _build_level() -> void:
 	_build_storm_wall()
 	_base_fog_density = environment.fog_density
 	_base_fog_color = environment.fog_light_color
+	music = "storm"
+	_wind = Sfx.loop_2d("wind_loop", self, -30.0)
 
 
 func _go_text() -> String:
@@ -94,6 +97,8 @@ func _storm_effects(delta: float) -> void:
 	if in_storm:
 		density = 0.055
 	environment.fog_density = density
+	_wind.volume_db = Sfx.base_db("wind_loop") + linear_to_db(1.0 if in_storm else 0.08 + 0.7 * closeness)
+	_wind.pitch_scale = 1.15 if in_storm else 1.0
 	environment.fog_light_color = _base_fog_color.lerp(SAND, closeness)
 	# Inside, the wall layers would hide the car completely: leave it to the fog and dust.
 	for layer in _storm_layers:
