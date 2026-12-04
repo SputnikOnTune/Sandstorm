@@ -36,7 +36,7 @@ var model: Node3D
 var turret: Node3D
 var muzzle: Node3D
 var weapons: CarWeapons
-var _crates: Array[MeshInstance3D] = []
+var visuals: CarVisuals
 
 var health: float
 var boost_meter: float
@@ -174,10 +174,12 @@ func _physics_process(delta: float) -> void:
 		ball.apply_central_force(external_accel * ball.mass)
 		external_accel = Vector3.ZERO
 
-	# Visible car follows the ball and tilts with the ground.
+	# Visible car follows the ball and tilts with the ground; the body animates on top.
 	model.global_position = ball.global_position
 	var target := _ground_basis(_yaw, normal)
 	model.global_basis = model.global_basis.slerp(target, clampf(12.0 * delta, 0.0, 1.0))
+	visuals.animate(delta, forward_speed, PlayerInput.steer if driving else 0.0, on_ground,
+		vel.y, is_boosting, health / max_health, is_wrecked)
 	_update_engine_sound(forward_speed)
 
 
@@ -268,76 +270,25 @@ func _build_ball() -> void:
 	ball.body_entered.connect(_on_ball_body_entered)
 
 
-## Player buggy: rusty hand-built body, brass details, a thin cyan neon strip.
+## The visible buggy (look, animation, effects, upgrade parts): see car_visuals.gd.
 func _build_model() -> void:
 	model = Node3D.new()
 	model.name = "Model"
 	model.top_level = true
 	add_child(model)
 	model.global_position = global_position
-
-	var rust := Art.mat(Art.RUST, 0.85, 0.3)
-	var dark := Art.mat(Art.OIL, 0.9)
-	var brass := Art.mat(Art.BRASS, 0.35, 0.8)
-
-	Art.box(model, Vector3(2.0, 0.6, 3.8), Vector3(0, -0.15, 0), rust)        # chassis
-	Art.box(model, Vector3(1.6, 0.55, 1.5), Vector3(0, 0.4, 0.5), dark)       # cab
-	Art.box(model, Vector3(2.2, 0.35, 0.35), Vector3(0, -0.2, -2.0), brass)   # ram bar
-	Art.box(model, Vector3(2.02, 0.06, 2.6), Vector3(0, -0.42, 0), Art.neon(Art.NEON_CYAN, 3.0))
-	for x: float in [-0.7, 0.7]:
-		Art.cylinder(model, 0.12, 1.2, Vector3(x, 0.5, 1.7), brass, 6)         # exhaust stacks
-	for x: float in [-1.05, 1.05]:
-		for z: float in [-1.3, 1.3]:
-			var wheel := Art.cylinder(model, 0.45, 0.4, Vector3(x, -0.55, z), dark, 8)
-			wheel.rotation.z = PI / 2.0
-
-	turret = Node3D.new()
-	turret.name = "Turret"
-	turret.position = Vector3(0, 0.75, 0.2)
-	model.add_child(turret)
-	Art.cylinder(turret, 0.35, 0.3, Vector3.ZERO, brass, 8)
-	var barrel := Art.cylinder(turret, 0.09, 1.4, Vector3(0, 0.05, -0.7), dark, 6)
-	barrel.rotation.x = PI / 2.0
-	muzzle = Node3D.new()
-	muzzle.name = "Muzzle"
-	muzzle.position = Vector3(0, 0.05, -1.45)
-	turret.add_child(muzzle)
+	visuals = CarVisuals.new()
+	visuals.name = "Visuals"
+	model.add_child(visuals)
+	turret = visuals.turret
+	muzzle = visuals.muzzle
 
 
-## Show `count` cargo crates on the back of the car (up to 4).
+## Show `count` cargo crates on the back of the car.
 func set_crates(count: int) -> void:
-	for c in _crates:
-		c.queue_free()
-	_crates.clear()
-	var spots: Array[Vector3] = [Vector3(-0.3, 0.4, 1.25), Vector3(0.3, 0.4, 1.25), Vector3(-0.3, 0.4, 1.75), Vector3(0.3, 0.4, 1.75)]
-	var wood := Art.mat(Color("8a6a3e"), 0.9)
-	for i in mini(count, spots.size()):
-		var crate := Art.box(model, Vector3(0.5, 0.45, 0.45), spots[i], wood)
-		crate.rotation.y = randf_range(-0.15, 0.15)
-		_crates.append(crate)
+	visuals.set_crates(count)
 
 
 ## A crate breaks: remove one from the car and scatter some splinters.
 func break_crate() -> void:
-	if _crates.is_empty():
-		return
-	var crate: MeshInstance3D = _crates.pop_back()
-	var at := crate.global_position
-	crate.queue_free()
-	Sfx.play("crate_break", at)
-	var scene := get_tree().current_scene
-	for i in 5:
-		var piece := RigidBody3D.new()
-		piece.collision_layer = 2
-		piece.collision_mask = 1
-		var shape := CollisionShape3D.new()
-		var box := BoxShape3D.new()
-		box.size = Vector3(0.35, 0.08, 0.15)
-		shape.shape = box
-		piece.add_child(shape)
-		Art.box(piece, box.size, Vector3.ZERO, Art.mat(Color("8a6a3e")))
-		scene.add_child(piece)
-		piece.global_position = at + Vector3(randf_range(-0.3, 0.3), 0.3, randf_range(-0.3, 0.3))
-		piece.linear_velocity = ball.linear_velocity * 0.8
-		piece.apply_central_impulse(Vector3(randf_range(-3, 3), randf_range(3, 6), randf_range(-3, 3)) * 0.2)
-		get_tree().create_timer(2.5).timeout.connect(piece.queue_free)
+	visuals.break_crate(ball.linear_velocity)

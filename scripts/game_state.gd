@@ -204,6 +204,7 @@ func apply_upgrades(car: Car) -> void:
 	var steam := upgrade_level("steam")
 	car.weapons.special_cooldown *= 1.0 - TradeData.STEAM_COOLDOWN_PER_LEVEL * steam
 	car.weapons.special_radius += TradeData.STEAM_RADIUS_PER_LEVEL * steam
+	car.visuals.set_upgrade_look(upgrades)
 
 
 # --- Roads -------------------------------------------------------------------
