@@ -1,6 +1,6 @@
 # Wasteland – Game Design Document
 
-_Last updated: 2026-12-03 (planning chat handoff)_
+_Last updated: 2026-12-05_
 
 ## Vision
 A 3D post-apocalyptic **arcade vehicle-combat** game. The setting is Mad Max mixed with steampunk (brass, steam, hand-built machines) and cyberpunk (neon, implants, drones, corporate ruins). Players pay with **XMR**, a fictional in-game currency styled after Monero (no real cryptocurrency).
@@ -128,13 +128,13 @@ Decided 2026-12-03: after every mission you arrive in a different town; each tow
 
 Rule of thumb: 50% of the base price where it's made, 200% where it's wanted, 100% elsewhere. Driving the loop in order pays every time; driving backwards doesn't.
 
-**Cargo:** the car starts with 4 crate slots. Bigger cargo racks are an upgrade (a new XMR sink). Full cargo pays 120–300 XMR per road, on top of scrap and mission rewards.
+**Cargo:** the car starts with 4 crate slots. Cargo racks add one slot each for a fixed 100 XMR, up to **10 crates** (decided 2026-12-05). Full cargo pays 120–300 XMR per road, on top of scrap and mission rewards.
 
 **Risk (decided):** damage in a mission breaks crates. Value now: **one crate per 40 damage** (25 broke 3 of 4 crates on almost every autopilot run, which made trading pointless; 40 breaks 0–2). That ties combat to trade: driving well protects your profit.
 
 **Town screen:** a 2D screen with the trader's portrait and a greeting, the market (buy / sell, sell scrap), the garage (repair) and the road on. No 3D town.
 
-X a clearly marked **"skip road (prototype)"** so the whole loop can be tested. Cargo racks (upgrade) are not built yet.
+A clearly marked **"skip road (prototype)"** so the whole loop can be tested. Cargo racks are built (workshop): 100 XMR per extra crate, up to 10 crates. The crates on the car are smaller so all 10 fit (4 in the bed corners, 2 in the middle, 4 on the rack shelf).
 
 **Other first values:** new game starts with 100 XMR and 4 crate slots; repairs cost 0.5 XMR per armour point; armour carries over between roads (repair in town); losing a mission restarts it with the cargo and armour you set off with.
 
@@ -151,9 +151,9 @@ Vehicle upgrades, bought in the town **workshop** (built 2026-12-04; values as p
 | Engine | +2 m/s top speed, boost refills 25% faster | 3 | 150 / 350 / 700 |
 | Auto-gun | +20% damage | 3 | 150 / 350 / 700 |
 | Steam blast | cooldown −12%, radius +2 m | 3 | 150 / 350 / 700 |
-| Cargo racks | +1 crate slot | 2 | 200 / 450 |
+| Cargo racks | +1 crate slot (up to 10 crates) | 6 | **100 each** (fixed price, decided 2026-12-05) |
 
-Everything maxed costs about 5,450 XMR, which is several laps of the loop (one lap brings ~500–800 XMR including trade). Upgrades are saved, and they apply in every mission.
+Everything maxed costs about 5,600 XMR (racks: 6 × 100), which is several laps of the loop (one lap brings ~500–800 XMR including trade). Upgrades are saved, and they apply in every mission.
 
 **Special weapon (decided 2026-12-04): one or the other.** The steam blast comes with the car; the **rocket launcher** (500 XMR) is bought once in the workshop, and you can swap between them there at any time. The "Special weapon" upgrade levels apply to whichever is equipped (cooldown, and the blast radius: +2 m steam / +1 m rocket splash).
 
@@ -165,7 +165,9 @@ Everything maxed costs about 5,450 XMR, which is several laps of the loop (one l
 
 **Nitro (decided 2026-12-04):** the boost is now called **nitro**: an ignition whoomp and a burning roar while it lasts (it used to be a steam hiss). The cyan flame from the stacks stays.
 
-**Balance (autopilot, everything maxed):** all three missions become easy (Mission 1 won in 35–49 s, the tanker and storm always ★★★). That's intended as the end state of the first lap. Next: harder missions for a fully upgraded car (see Open Questions).
+**Balance (autopilot, everything maxed):** all three missions become easy (Mission 1 won in 35–49 s, the tanker and storm always ★★★). That's intended as the end state of the first lap. Next: harder missions for a fully upgraded car, see the proposal in `docs/endgame.md`.
+
+**Enemy health bars (decided 2026-12-05):** bigger enemies (60+ health: escort and cargo trucks, siphon raiders, Ghost Drones) show a small health bar over them, green → yellow → red, flashing white on a hit. Bikes don't (they die fast, and the bars would clutter the screen).
 ## Out of Scope (MVP)
 - Multiplayer (Later)
 - Leaving the vehicle / on-foot looting (Later)
@@ -177,4 +179,4 @@ Everything maxed costs about 5,450 XMR, which is several laps of the loop (one l
 ## Open Questions
 1. Mission 1 balance after a human playtest: turret damage, harpoon, 3-star time.
 2. Auto-gun strength: trucks now take 50% gun damage. Is that enough, or should the gun itself be weaker?
-3. A harder second lap of the loop ("upgrades unlock harder missions"): once the car is upgraded the missions get easy. How should difficulty grow: per lap, per upgrade level, or new roads?
+3. A harder second lap of the loop ("upgrades unlock harder missions"): once the car is upgraded the missions get easy. **Proposal (2026-12-05), see `docs/endgame.md`:** (A) *Heat*: each lap makes the three roads harder and pay more; (B) the gate road **"Breaking Gearjaw"**: one very hard road through the Rustborn fortress, only beatable with an almost maxed car (armour, engine and gun/rockets are each tested in one part, with a boss train "Old Mother" at the end); (C) zone 2 behind it (Later). Not decided yet.

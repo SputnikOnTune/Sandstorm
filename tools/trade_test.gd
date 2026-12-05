@@ -60,7 +60,13 @@ func _initialize() -> void:
 	_gs.buy_upgrade("armour")
 	_check(_gs.upgrade_price("armour") == -1 and not _gs.buy_upgrade("armour"), "armour stops at level 3")
 	_check(_gs.repair_cost() == 0, "no repair needed after new plates")
+	_check(_gs.upgrade_price("racks") == 100, "an extra crate slot costs 100")
 	_check(_gs.buy_upgrade("racks") and _gs.cargo_slots == 5, "cargo racks 1: 5 crate slots")
+	var racks_xmr: int = _gs.xmr
+	for i in 5:
+		_gs.buy_upgrade("racks")
+	_check(_gs.cargo_slots == 10 and _gs.xmr == racks_xmr - 500, "six racks: 10 crate slots, 100 XMR each (got %d slots)" % _gs.cargo_slots)
+	_check(_gs.upgrade_price("racks") == -1 and not _gs.buy_upgrade("racks"), "racks stop at 10 crates")
 	_gs.xmr = 10
 	_check(not _gs.buy_upgrade("engine"), "can't buy an upgrade without the XMR")
 	# Special weapons: steam comes with the car, rockets are bought and swapped in.
@@ -79,7 +85,7 @@ func _initialize() -> void:
 	_gs.town = "cinder_cross"
 	_check(_gs.load_game(), "save file loads")
 	_check(_gs.xmr == xmr_before and _gs.town == "static_mile" and _gs.crates_of("water") == 1, "loading restores XMR, town and cargo")
-	_check(_gs.upgrade_level("armour") == 3 and _gs.cargo_slots == 5 and is_equal_approx(_gs.max_health(), 160.0), "loading restores upgrades (armour 3, racks 1)")
+	_check(_gs.upgrade_level("armour") == 3 and _gs.cargo_slots == 10 and is_equal_approx(_gs.max_health(), 160.0), "loading restores upgrades (armour 3, racks 6)")
 	_check(_gs.owns_special("rockets") and _gs.equipped_special == "rockets", "loading restores the rocket launcher (owned and equipped)")
 
 	# Restore the player's real save.

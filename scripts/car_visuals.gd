@@ -11,10 +11,14 @@ extends Node3D
 
 const WHEEL_RADIUS := 0.5
 const STEER_ANGLE := 0.45
+## Up to 10 small crates: 4 in the bed's corners, 2 in the middle, 4 on the rack shelf.
+const CRATE_SIZE := Vector3(0.36, 0.3, 0.34)
 const CRATE_SPOTS: Array[Vector3] = [
-	Vector3(-0.32, 0.22, 1.15), Vector3(0.32, 0.22, 1.15),
-	Vector3(-0.32, 0.22, 1.65), Vector3(0.32, 0.22, 1.65),
-	Vector3(-0.32, 0.7, 1.4), Vector3(0.32, 0.7, 1.4),       # on the cargo racks
+	Vector3(-0.42, 0.21, 1.15), Vector3(0.42, 0.21, 1.15),
+	Vector3(-0.42, 0.21, 1.65), Vector3(0.42, 0.21, 1.65),
+	Vector3(0.0, 0.21, 1.15), Vector3(0.0, 0.21, 1.65),       # bed middle (cargo racks)
+	Vector3(-0.24, 0.65, 1.2), Vector3(0.24, 0.65, 1.2),     # on the rack shelf
+	Vector3(-0.24, 0.65, 1.64), Vector3(0.24, 0.65, 1.64),
 ]
 const WOOD := Color("8a6a3e")
 const STEAM := Color(0.92, 0.9, 0.85)
@@ -120,16 +124,16 @@ func animate(delta: float, forward_speed: float, steer: float, on_ground: bool,
 
 # --- Cargo ----------------------------------------------------------------------
 
-## Show `count` crates on the back (up to 4, or 6 with cargo racks).
+## Show `count` crates on the back (4, up to 10 with cargo racks).
 func set_crates(count: int) -> void:
 	for c in _crates:
 		c.queue_free()
 	_crates.clear()
 	var wood := Art.mat(WOOD, 0.9)
 	for i in mini(count, CRATE_SPOTS.size()):
-		var crate := Art.box(_body, Vector3(0.5, 0.42, 0.45), CRATE_SPOTS[i], wood)
+		var crate := Art.box(_body, CRATE_SIZE, CRATE_SPOTS[i], wood)
 		crate.rotation.y = randf_range(-0.12, 0.12)
-		Art.box(crate, Vector3(0.52, 0.06, 0.47), Vector3(0, 0.1, 0), _brass)   # strap
+		Art.box(crate, CRATE_SIZE + Vector3(0.02, -0.25, 0.02), Vector3(0, 0.07, 0), _brass)   # strap
 		_crates.append(crate)
 
 

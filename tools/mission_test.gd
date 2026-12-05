@@ -49,6 +49,8 @@ func _initialize() -> void:
 	if OS.get_environment("UPGRADES") == "max":   # every upgrade at its top level
 		for id in TradeData.UPGRADES:
 			_gs.upgrades[id] = _gs.upgrade_max_level(id)
+		_gs.cargo_slots = _gs.CARGO_SLOTS + _gs.upgrade_level("racks")
+		_gs.cargo = {"jerky": _gs.cargo_slots}   # a full load: 10 crates
 		_gs.car_health = _gs.max_health()
 	_mission = load("res://scenes/mission1.tscn").instantiate()
 	root.add_child(_mission)
