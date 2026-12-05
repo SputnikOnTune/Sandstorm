@@ -51,6 +51,17 @@ func _initialize() -> void:
 	_check(_gs.current_road()["to"] == "cinder_cross", "the loop closes: Static Mile leads back to Cinder Cross")
 	_check(TradeData.price("static_mile", "water") == 60, "water is wanted in Static Mile (60)")
 
+	# Heat: +1 for each finished lap (arriving back in Cinder Cross), up to 3.
+	_check(_gs.heat == 0 and not _gs.last_arrival.get("heat_up", false), "no Heat during the first lap")
+	_gs.skip_road()
+	_check(_gs.heat == 1 and _gs.last_arrival.get("heat_up", false), "closing the loop raises Heat to 1")
+	_check(is_equal_approx(_gs.heat_info()["health"], 1.2) and is_equal_approx(_gs.heat_info()["reward"], 1.25), "Heat 1: enemies +20% health, rewards +25%")
+	for i in 4:
+		_gs.town = "static_mile"
+		_gs.skip_road()
+	_check(_gs.heat == 3 and not _gs.last_arrival.get("heat_up", false), "Heat stops at 3")
+	_gs.town = "static_mile"
+
 	# Upgrades.
 	_gs.xmr = 2000
 	_check(_gs.upgrade_price("armour") == 150, "armour level 1 costs 150")
@@ -87,6 +98,7 @@ func _initialize() -> void:
 	_check(_gs.xmr == xmr_before and _gs.town == "static_mile" and _gs.crates_of("water") == 1, "loading restores XMR, town and cargo")
 	_check(_gs.upgrade_level("armour") == 3 and _gs.cargo_slots == 10 and is_equal_approx(_gs.max_health(), 160.0), "loading restores upgrades (armour 3, racks 6)")
 	_check(_gs.owns_special("rockets") and _gs.equipped_special == "rockets", "loading restores the rocket launcher (owned and equipped)")
+	_check(_gs.heat == 3, "loading restores Heat")
 
 	# Restore the player's real save.
 	if backup != "":

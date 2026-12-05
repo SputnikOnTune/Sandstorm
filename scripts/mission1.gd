@@ -124,7 +124,7 @@ func hud_info() -> String:
 
 
 func hud_timer_text() -> String:
-	return MissionHud.format_time(elapsed) + "   (3 stars: under " + MissionHud.format_time(TARGET_TIME) + ")"
+	return MissionHud.format_time(elapsed) + "   (3 stars: under " + MissionHud.format_time(TARGET_TIME) + ")" + heat_text()
 
 
 func hud_alert() -> String:
@@ -249,7 +249,11 @@ func _spawn_enemies() -> void:
 	escorts.append(_truck("escort", REAR_ESCORT_START + 27.0, 3.0))
 	escorts.append(_truck("escort", REAR_ESCORT_START, -3.0))
 	cargo.harpoon_released.connect(_on_harpoon_released)
-	var bike_lanes: Array[float] = [-6.0, 6.0, -2.0, 2.0]
+	# Heat: one extra bike per level.
+	var all_lanes: Array[float] = [-6.0, 6.0, -2.0, 2.0, -4.0, 4.0, 0.0]
+	var bike_lanes: Array[float] = []
+	for i in mini(4 + heat, all_lanes.size()):
+		bike_lanes.append(all_lanes[i])
 	for i in bike_lanes.size():
 		bikes.append(_make_bike(REAR_ESCORT_START - 14.0 - i * 6.0, bike_lanes[i], CONVOY_SPEED,
 			HEALTH["bike"], SCRAP["bike"], BIKE_GUN_DAMAGE_FACTOR))

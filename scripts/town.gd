@@ -262,6 +262,11 @@ func _road_panel() -> Control:
 	var where := _label("%s\nto %s" % [road["name"], TradeData.town_name(road["to"])], 18, TEXT.darkened(0.1))
 	where.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(where)
+	if GameState.heat > 0:
+		var h := GameState.heat_info()
+		var heat_label := _label("HEAT %d: %s\n%s Enemies tougher, rewards +%d%%." % [GameState.heat, String(h["name"]).to_upper(), h["desc"], int(round((float(h["reward"]) - 1.0) * 100.0))], 16, Art.RUSTBORN_RED.lightened(0.35))
+		heat_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		box.add_child(heat_label)
 	if road["scene"] != "":
 		var drive := _button("DRIVE ON", func() -> void: get_tree().change_scene_to_file(road["scene"]))
 		drive.custom_minimum_size = Vector2(0, 84)
@@ -345,6 +350,9 @@ func _show_arrival() -> void:
 			for good in lost:
 				names.append(TradeData.GOODS[good]["name"])
 			lines.append("Crates broken on the road: %d (%s)" % [lost.size(), ", ".join(names)])
+	if a.get("heat_up", false):
+		var h := GameState.heat_info()
+		lines.append("You closed the loop. HEAT %d (%s): %s Enemies are tougher from now on, rewards +%d%%." % [GameState.heat, h["name"], h["desc"], int(round((float(h["reward"]) - 1.0) * 100.0))])
 	_popup = PanelContainer.new()
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0.1, 0.08, 0.07, 0.97)

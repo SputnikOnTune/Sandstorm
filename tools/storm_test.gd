@@ -30,9 +30,12 @@ func _initialize() -> void:
 	if OS.get_environment("SPECIAL") == "rockets":   # rocket launcher instead of the steam blast
 		_gs.owned_specials.append("rockets")
 		_gs.equipped_special = "rockets"
-	if OS.get_environment("UPGRADES") == "max":   # every upgrade at its top level
+	if OS.get_environment("HEAT") != "":   # Heat level 0-3 (harder laps)
+		_gs.heat = int(OS.get_environment("HEAT"))
+	var up_text := OS.get_environment("UPGRADES")   # "max" = every upgrade at its top level, "1" = all at level 1, …
+	if up_text != "":
 		for id in TradeData.UPGRADES:
-			_gs.upgrades[id] = _gs.upgrade_max_level(id)
+			_gs.upgrades[id] = _gs.upgrade_max_level(id) if up_text == "max" else mini(int(up_text), _gs.upgrade_max_level(id))
 		_gs.cargo_slots = _gs.CARGO_SLOTS + _gs.upgrade_level("racks")
 		_gs.cargo = {"glowchips": _gs.cargo_slots}   # a full load: 10 crates
 		_gs.car_health = _gs.max_health()

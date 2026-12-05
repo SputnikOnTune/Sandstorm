@@ -24,6 +24,9 @@ signal wrecked
 
 @export_group("Health & ramming")
 @export var max_health: float = 100.0
+## Multiplies damage from enemies and their traps (Heat). Not the storm or your own rams.
+var enemy_damage_factor: float = 1.0
+const NOT_ENEMY_DAMAGE := ["storm", "ramming", "other"]
 @export var ram_min_speed: float = 8.0   ## m/s needed for a ram to count.
 @export var ram_damage_per_speed: float = 2.0
 @export var ram_self_damage_per_speed: float = 0.15
@@ -93,6 +96,8 @@ func get_forward() -> Vector3:
 func take_damage(amount: float, source: String = "other") -> void:
 	if is_wrecked:
 		return
+	if not (source in NOT_ENEMY_DAMAGE):
+		amount *= enemy_damage_factor
 	damage_by_source[source] = float(damage_by_source.get(source, 0.0)) + minf(amount, health)
 	health = maxf(health - amount, 0.0)
 	time_since_damage = 0.0
