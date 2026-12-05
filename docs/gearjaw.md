@@ -132,7 +132,7 @@ Autopilot: `godot --headless --path . --fixed-fps 60 -s tools/gearjaw_test.gd` w
 
 | Car | Result | Where it ends |
 |---|---|---|
-| Maxed + rockets | **2/2 won** (15 and 47 armour left, ~2:20) | — |
+| Maxed + rockets | **3/3 won** (15–47 armour left, ~2:20) | — |
 | Maxed + steam blast | 1/2 won | once Old Mother escaped with 3% left |
 | Everything level 2 + rockets | 0/2 | wrecked by the train (it was at 54–87%) |
 | Everything level 2 + steam | 0/2 | the smoke costs ~60 armour, then the train |
