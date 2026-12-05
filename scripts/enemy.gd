@@ -14,6 +14,8 @@ signal destroyed(enemy: Enemy)
 @export var ram_threshold: float = -1.0
 ## Multiplier for ram damage (light bikes take more).
 @export var ram_damage_factor: float = 1.0
+## Enemies with at least this much health get a health bar over them (bikes don't).
+const HEALTH_BAR_MIN_HEALTH := 60.0
 
 var health: float
 ## World-space velocity this frame (m/s), set by subclasses that move.
@@ -23,12 +25,15 @@ var _alive: bool = true
 var _flash: float = 0.0
 var _flashing: bool = false
 var _materials: Array[StandardMaterial3D] = []
+var _health_bar: HealthBar
 
 
 func _ready() -> void:
 	add_to_group("enemies")
 	health = max_health
 	_build()
+	if max_health >= HEALTH_BAR_MIN_HEALTH:
+		_add_health_bar()
 
 
 func is_alive() -> bool:
@@ -40,9 +45,13 @@ func take_hit(amount: float, _at: Vector3) -> void:
 		return
 	health -= amount
 	_flash = 0.05
+	if _health_bar:
+		_health_bar.set_fill(health / max_health)
 	if health <= 0.0:
 		health = 0.0
 		_alive = false
+		if _health_bar:
+			_health_bar.visible = false
 		Sfx.play("explosion", global_position)
 		Sfx.stop_loops(self)
 		destroyed.emit(self)
@@ -55,6 +64,23 @@ func _physics_process(delta: float) -> void:
 	if _flash > 0.0:
 		_flash -= delta
 	_set_flash(_flash > 0.0)
+
+
+## A health bar just above the enemy's model, as wide as the model (within limits).
+func _add_health_bar() -> void:
+	var box := AABB()
+	var first := true
+	for c in get_children():
+		if c is MeshInstance3D:
+			var b: AABB = (c as MeshInstance3D).transform * (c as MeshInstance3D).get_aabb()
+			box = b if first else box.merge(b)
+			first = false
+	if first:
+		box = AABB(Vector3(-1, -1, -1), Vector3(2, 2, 2))
+	_health_bar = HealthBar.new()
+	add_child(_health_bar)
+	_health_bar.setup(clampf(maxf(box.size.x, box.size.z * 0.4), 1.2, 2.6))
+	_health_bar.position = Vector3(0, box.end.y + 0.7, box.get_center().z)
 
 
 ## Override: build meshes and collision shapes.

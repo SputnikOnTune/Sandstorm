@@ -87,8 +87,8 @@ const UPGRADES := {
 		"prices": [150, 350, 700],
 	},
 	"racks": {
-		"name": "Cargo racks", "desc": "+1 crate slot per level.",
-		"prices": [200, 450],
+		"name": "Cargo racks", "desc": "+1 crate slot each, up to 10 crates.",
+		"prices": [100, 100, 100, 100, 100, 100],   # fixed price per extra crate (4 + 6 = 10)
 	},
 }
 
