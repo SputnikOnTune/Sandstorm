@@ -5,6 +5,7 @@ extends SceneTree
 ## free from the harpoon. Prints a timeline and the result, so balance changes
 ## can be checked quickly. Exit code 0 = the mission ran to an end without
 ## script errors (winning is not required). Optional environment variables:
+##   HEAT=<0-3>      Heat level (harder laps: tougher enemies, more of them)
 ##   SEED=<n>        random seed (default 1)
 ##   BOT_SKILL=<0-1> 1 = perfect lines, lower = sloppier steering (default 1);
 ##                   below 0.5 the bot also stops dodging attacks
@@ -46,6 +47,8 @@ func _initialize() -> void:
 	if OS.get_environment("SPECIAL") == "rockets":   # rocket launcher instead of the steam blast
 		_gs.owned_specials.append("rockets")
 		_gs.equipped_special = "rockets"
+	if OS.get_environment("HEAT") != "":   # Heat level 0-3 (harder laps)
+		_gs.heat = int(OS.get_environment("HEAT"))
 	if OS.get_environment("UPGRADES") == "max":   # every upgrade at its top level
 		for id in TradeData.UPGRADES:
 			_gs.upgrades[id] = _gs.upgrade_max_level(id)

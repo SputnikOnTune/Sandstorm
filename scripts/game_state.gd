@@ -23,6 +23,8 @@ var upgrades: Dictionary = {}
 var owned_specials: Array[String] = ["steam"]
 var equipped_special: String = "steam"
 var best_stars: Dictionary = {}     # road town id -> best stars
+## Heat: +1 for every finished lap of the loop (see TradeData.HEAT).
+var heat: int = 0
 ## Summary of the last road, shown once on arrival (empty = nothing to show).
 var last_arrival: Dictionary = {}
 
@@ -42,6 +44,7 @@ func new_game(save := true) -> void:
 	owned_specials = ["steam"]
 	equipped_special = "steam"
 	best_stars = {}
+	heat = 0
 	last_arrival = {}
 	if save:
 		save_game()
@@ -55,7 +58,7 @@ func has_save() -> bool:
 func save_game() -> void:
 	var data := {
 		"version": 1, "xmr": xmr, "scrap": scrap, "cargo": cargo, "cargo_slots": cargo_slots,
-		"town": town, "car_health": car_health, "upgrades": upgrades, "owned_specials": owned_specials, "equipped_special": equipped_special, "best_stars": best_stars, "last_arrival": last_arrival,
+		"town": town, "car_health": car_health, "upgrades": upgrades, "owned_specials": owned_specials, "equipped_special": equipped_special, "best_stars": best_stars, "heat": heat, "last_arrival": last_arrival,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f == null:
@@ -97,6 +100,7 @@ func load_game() -> bool:
 	town = saved_town if TradeData.TOWNS.has(saved_town) else TradeData.START_TOWN
 	car_health = clampf(float(data.get("car_health", max_health())), 1.0, max_health())
 	best_stars = data.get("best_stars", {})
+	heat = clampi(int(data.get("heat", 0)), 0, TradeData.MAX_HEAT)
 	last_arrival = data.get("last_arrival", {})
 	changed.emit()
 	return true
@@ -292,6 +296,7 @@ func complete_road(result: Dictionary) -> void:
 		"road": road["name"], "from": from, "scrap": int(result.get("scrap", 0)),
 		"xmr_bonus": int(result.get("xmr_bonus", 0)), "stars": stars,
 		"time": float(result.get("time", 0.0)), "crates_lost": result.get("crates_lost", []),
+		"heat_up": _lap_finished(),
 	}
 	_changed()
 
@@ -301,7 +306,22 @@ func skip_road() -> void:
 	var road := current_road()
 	last_arrival = {"road": road["name"], "from": town, "skipped": true}
 	town = road["to"]
+	last_arrival["heat_up"] = _lap_finished()
 	_changed()
+
+
+## After arriving in a town: back in the start town means a lap of the loop is
+## done, and Heat goes up (until the top). Returns true if it went up.
+func _lap_finished() -> bool:
+	if town != TradeData.START_TOWN or heat >= TradeData.MAX_HEAT:
+		return false
+	heat += 1
+	return true
+
+
+## The current Heat level's multipliers ({health, damage, reward, name, desc}).
+func heat_info() -> Dictionary:
+	return TradeData.HEAT[clampi(heat, 0, TradeData.MAX_HEAT)]
 
 
 func clear_arrival() -> void:

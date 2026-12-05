@@ -141,7 +141,8 @@ func _run_waves(s: float) -> void:
 	if s / track.length < float(wave["at"]):
 		return
 	_next_wave += 1
-	for i in int(wave["drones"]):
+	# Heat: the first `heat` waves bring one more drone each.
+	for i in int(wave["drones"]) + (1 if _next_wave <= heat else 0):
 		var drone := GhostDrone.new()
 		drone.track = track
 		drone.car = car
@@ -191,7 +192,7 @@ func hud_info() -> String:
 
 
 func hud_timer_text() -> String:
-	return MissionHud.format_time(elapsed) + "   (2 stars: under %s · 3: under %s)" % [MissionHud.format_time(STAR_2_TIME), MissionHud.format_time(STAR_3_TIME)]
+	return MissionHud.format_time(elapsed) + "   (2 stars: under %s · 3: under %s)" % [MissionHud.format_time(STAR_2_TIME), MissionHud.format_time(STAR_3_TIME)] + heat_text()
 
 
 func hud_health_bar() -> Dictionary:

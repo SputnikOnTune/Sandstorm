@@ -168,6 +168,8 @@ Everything maxed costs about 5,600 XMR (racks: 6 × 100), which is several laps 
 **Balance (autopilot, everything maxed):** all three missions become easy (Mission 1 won in 35–49 s, the tanker and storm always ★★★). That's intended as the end state of the first lap. Next: harder missions for a fully upgraded car, see the proposal in `docs/endgame.md`.
 
 **Enemy health bars (decided 2026-12-05):** bigger enemies (60+ health: escort and cargo trucks, siphon raiders, Ghost Drones) show a small health bar over them, green → yellow → red, flashing white on a hit. Bikes don't (they die fast, and the bars would clutter the screen).
+**Heat (decided 2026-12-05, built):** every finished lap of the loop (arriving back in Cinder Cross) raises Heat by 1, up to 3. Per level: enemies +20% health and +10% damage, a few more enemies per road, and rewards (scrap and XMR bonus) +25%. Details and the table: `docs/endgame.md`.
+
 ## Out of Scope (MVP)
 - Multiplayer (Later)
 - Leaving the vehicle / on-foot looting (Later)
@@ -179,4 +181,4 @@ Everything maxed costs about 5,600 XMR (racks: 6 × 100), which is several laps 
 ## Open Questions
 1. Mission 1 balance after a human playtest: turret damage, harpoon, 3-star time.
 2. Auto-gun strength: trucks now take 50% gun damage. Is that enough, or should the gun itself be weaker?
-3. A harder second lap of the loop ("upgrades unlock harder missions"): once the car is upgraded the missions get easy. **Proposal (2026-12-05), see `docs/endgame.md`:** (A) *Heat*: each lap makes the three roads harder and pay more; (B) the gate road **"Breaking Gearjaw"**: one very hard road through the Rustborn fortress, only beatable with an almost maxed car (armour, engine and gun/rockets are each tested in one part, with a boss train "Old Mother" at the end); (C) zone 2 behind it (Later). Not decided yet.
+3. A harder second lap of the loop ("upgrades unlock harder missions"): once the car is upgraded the missions get easy. **Proposal (2026-12-05), see `docs/endgame.md`:** (A) *Heat*: each lap makes the three roads harder and pay more (**decided and built 2026-12-05**); (B) the gate road **"Breaking Gearjaw"**: one very hard road through the Rustborn fortress, only beatable with an almost maxed car (armour, engine and gun/rockets are each tested in one part, with a boss train "Old Mother" at the end); (C) zone 2 behind it (Later). B and C are not decided yet.

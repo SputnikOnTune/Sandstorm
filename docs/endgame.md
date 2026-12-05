@@ -14,19 +14,21 @@ With everything maxed (≈ 5,450 XMR), all three roads become easy (autopilot: M
 
 ---
 
-## A · Heat (lap 2, 3, …)
-Every time you close the loop (arrive in Cinder Cross), **Heat +1** (max 3). The Rustborn have noticed you.
+## A · Heat (lap 2, 3, …) — **decided and built 2026-12-05**
+Every time you close the loop (arrive in Cinder Cross), **Heat +1** (max 3). The Rustborn have noticed you. Built gentler than first proposed, so it doesn't get too hard:
 
-| Heat | Enemy health | Enemy damage | Extra | Rewards |
-|---|---|---|---|---|
-| 0 (lap 1) | 100% | 100% | — | 100% |
-| 1 | +30% | +20% | +1 escort truck / +2 siphons / +1 drone wave | +30% |
-| 2 | +60% | +40% | storm wall +2 m/s, crosswinds stronger | +60% |
-| 3 | +100% | +60% | bikes in pairs, turret bursts longer | +100% |
+| Heat | Name | Enemy health | Enemy damage | Extra enemies | Rewards (scrap + XMR bonus) |
+|---|---|---|---|---|---|
+| 0 (lap 1) | Calm | 100% | 100% | — | 100% |
+| 1 | Noticed | +20% | +10% | M1: +1 bike · tanker: +1 siphon in the last wave · storm: +1 drone in wave 1 | +25% |
+| 2 | Wanted | +40% | +20% | +2 bikes · +1 siphon in the last 2 waves · +1 drone in waves 1–2 | +50% |
+| 3 | Marked | +60% | +30% | +3 bikes · +1 siphon in the last 3 waves · +1 drone in every wave | +75% |
 
-- Shown on the town screen: _"Heat 2: the Rustborn know your car."_
+- "Enemy damage" is everything enemies and their traps do to your car (turrets, harpoon, bikes, drone charges, spikes, wrecks). The storm and your own rams stay the same.
+- The water tanker's health and the siphon drain don't change. Star targets don't change either.
+- Shown on the town screen under *The road on* (red), in the arrival message when it goes up, and on the mission timer line (_"· Heat 2"_).
 - Trade prices stay as they are. Heat only changes the roads.
-- Cost: one multiplier table plus a few wave changes. No new art.
+- Autopilot: `HEAT=0..3` (with `UPGRADES=max` to test a maxed car).
 
 ## B · The gate road: "Breaking Gearjaw"
 **Where:** a fourth road from **Cinder Cross**, next to the normal one. The town screen shows it with a skull and the warning _"Gearjaw. Nobody comes back from Gearjaw."_ It's always open, but you really need the upgrades.
@@ -64,6 +66,6 @@ After Gearjaw: a new loop of three towns (e.g. a Neon Remnant data-vault town, a
 ---
 
 ## Decisions needed
-1. **Heat (A):** yes / no? And should it stop at Heat 3?
-2. **Gate road (B):** OK as the first "next level" road? Build it before Heat or after?
+1. ~~Heat (A)~~: decided 2026-12-05, built (stops at 3).
+2. **Gate road (B):** OK as the first "next level" road?
 3. **After Gearjaw:** a real zone 2 (big job), or first just "you broke through" plus a reward and a Heat bump?

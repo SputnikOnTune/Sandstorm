@@ -102,6 +102,9 @@ func _run_waves() -> void:
 				bike.release()
 		banner.emit("Raider bikes!", Art.RUSTBORN_RED.lightened(0.3))
 	var count: int = wave.get("siphons", 0)
+	# Heat: the last `heat` siphon waves bring one more siphon each.
+	if count > 0 and _next_wave > WAVES.size() - heat:
+		count += 1
 	if count > 0:
 		for i in count:
 			_spawn_siphon(i)

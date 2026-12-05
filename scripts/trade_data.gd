@@ -92,6 +92,18 @@ const UPGRADES := {
 	},
 }
 
+## Heat (docs/gdd.md, Heat): every finished lap of the loop (arriving back in
+## Cinder Cross) raises it by one, up to 3. Index = heat level. "health" and
+## "damage" multiply enemy health and the damage enemies do to the car;
+## "reward" multiplies scrap and the XMR bonus. Extra enemies are per mission.
+const MAX_HEAT := 3
+const HEAT := [
+	{"health": 1.0, "damage": 1.0, "reward": 1.0, "name": "Calm", "desc": "The roads are as usual."},
+	{"health": 1.2, "damage": 1.1, "reward": 1.25, "name": "Noticed", "desc": "The Rustborn know your car."},
+	{"health": 1.4, "damage": 1.2, "reward": 1.5, "name": "Wanted", "desc": "There's a price on your wheels."},
+	{"health": 1.6, "damage": 1.3, "reward": 1.75, "name": "Marked", "desc": "Every raider wants your hood ornament."},
+]
+
 ## Special weapons: one is equipped at a time (the special button fires it).
 ## The steam blast comes with the car; the rocket launcher is bought once.
 const SPECIALS := {
