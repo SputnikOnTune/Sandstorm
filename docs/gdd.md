@@ -102,10 +102,12 @@ Rejected: "fuel running out" missions. Do not propose them again.
 - **Rewards:** scrap per drone; XMR bonus 25 (★★) / 50 (★★★) (placeholder).
 - Build notes and balance: `docs/mission3.md`.
 
-### Mission 4 – "Breaking Gearjaw" (design draft 2026-12-05, not built)
+### Mission 4 – "Breaking Gearjaw" (first build 2026-12-05)
 - **Road:** a second road from Cinder Cross, through the Rustborn fortress and out east. Fixed difficulty (no Heat), meant for an almost maxed car.
 - **Parts:** The Killing Floor (wall mortars, bike swarms, a closing gate: **armour**) → The Furnace Gate (smoke wall, flame gates: **engine**) → Old Mother, the warlord's 3-car land-train, to the Sunrise Gate (**firepower**).
-- Full draft, numbers and open decisions: `docs/gearjaw.md`.
+- **Decided 2026-12-05:** no checkpoint (restart the whole road) · after the win: back to **Cinder Cross** (zone 2 later) · unlocked **after the first lap** (Heat 1+). Chosen in Cinder Cross on the **EAST ROAD** tab, with a readiness check.
+- Rewards: 600 XMR and Old Mother's skull on the bonnet for the first win, 150 XMR after that. Doesn't count as a lap (no Heat).
+- Design, build notes and balance: `docs/gearjaw.md`.
 
 ## Prototype
 - **Prototype 1 – driving & combat feel** (MVP spike): arcade car, touch controls, chase camera, auto-gun, boost, ramming, steam blast, dummy targets. See `docs/prototype.md`. Playtested 2026-12-03: driving feels good; the auto-gun may be too strong.

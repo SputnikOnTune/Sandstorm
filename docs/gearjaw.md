@@ -1,6 +1,8 @@
-# Mission 4 – "Breaking Gearjaw" (design draft)
+# Mission 4 – "Breaking Gearjaw"
 
-_Draft 2026-12-05. Tag: **MVP+** (the goal for a maxed car). Built on the proposal in `docs/endgame.md` (B). Open points are listed at the end; names marked (new) still need adding to `docs/lore.md`._
+_Designed and first build 2026-12-05. Tag: **MVP+** (the goal for a maxed car). Built on the proposal in `docs/endgame.md` (B). Names: see `docs/lore.md`._
+
+**Decided 2026-12-05:** no checkpoint (restart the whole road, like the other missions) · after the win you arrive back in **Cinder Cross** (zone 2 later) · unlocked **after the first lap** (Heat 1+).
 
 ## In one sentence
 One very hard road through the Rustborn fortress **Gearjaw** and out the far side: three parts that each test one upgrade, then a boss chase against the warlord's land-train **Old Mother**.
@@ -12,7 +14,7 @@ One very hard road through the Rustborn fortress **Gearjaw** and out the far sid
 | Unlocks | after the first full lap (Heat 1 or more). Before that the button is greyed out: _"Ma Tallow won't tell you the way yet."_ |
 | Heat | **does not** scale Gearjaw. Its difficulty is fixed, so "almost maxed" always means the same thing |
 | Length | ≈ 5 km, **about 2:30** for a good run (the normal roads take 1–1.5 min) |
-| Leads to | for now: back to Cinder Cross, with a trophy and a big reward. Later: the first town of zone 2 (see decisions) |
+| Leads to | back to Cinder Cross, with a trophy and a big reward (decided). Later: the first town of zone 2 |
 
 ## Story
 The Rustborn warlord **Hinge** (new) has put a price on your car. The only road east, the one nobody has driven in twenty years, runs straight through Gearjaw. Ma Tallow sells you the gate times.
@@ -88,7 +90,7 @@ Out of Gearjaw's back gate onto the **Iron Mile** (new): a straight, wide old ra
 |---|---|
 | **Win** | Old Mother wrecked, then through the Sunrise Gate |
 | **Lose** | Car wrecked · the outer gate closed on you (Part 1) · Old Mother reaches the Sunrise Gate |
-| **On loss** | Scrap is kept (as on every road). Restart: see decision 1 (checkpoint) |
+| **On loss** | Scrap is kept (as on every road). Restart the whole road (no checkpoint, decided) |
 | **Stars** | ★ through · ★★ also every wall mortar destroyed (optional targets, 80 health each) · ★★★ also under 2:30 |
 | **Rewards** | First win: **600 XMR** + **Old Mother's skull** on your bonnet (shows on the car everywhere). Later wins: 150 XMR. Scrap: bikes 5, mortars 10, train cars 30 each, Old Mother 80 |
 | **Cargo** | Allowed, and crates break with damage as usual. A big gamble on this road |
@@ -114,7 +116,15 @@ All in, about as much work as Mission 1 and Mission 3 together. Suggested order:
 
 **Balance target (autopilot):** maxed car wins about 2 in 3; everything at level 2 wins sometimes; base car never gets past Part 2.
 
-## Decisions needed
-1. **Checkpoint:** 2.5 min is long for a phone. Put one checkpoint at the Iron Mile (restart the boss with the armour you arrived with)? Or keep "restart the whole road" like the other missions?
-2. **After the win:** back to Cinder Cross with the trophy and 600 XMR for now (zone 2 later), or plan zone 2 right away?
-3. **Unlock:** after the first lap (Heat 1+), as proposed, or always open from the start?
+## Build notes (first build 2026-12-05)
+| Part | What's built |
+|---|---|
+| Town | Cinder Cross gets an **EAST ROAD** tab: the story, the readiness check (✓/✗ per upgrade, plus a note when you don't own rockets), the unlock note, and *DRIVE TO GEARJAW* |
+| Track (≈ 5 km) | Canyon (12 m cliffs) → the fortress (14 m rust walls; machinery along both sides makes the road 16 m wide; gantries overhead; furnace halls with glowing windows) → the Iron Mile (low embankment, rail sleepers, telegraph poles) → the Sunrise Gate (stone arch with a brass sun) |
+| Part 1 | 6 wall mortars on platforms over the canyon edge (80 health; fire every 2.6–3.6 s within 130 m; shell ring 5 m, 15 damage, 1.5 s fuse) · 3 bike waves of 3 · 2 wreck fields · the outer gate lowers during its last 15 s and shuts **60 s** after GO. Bikes still alive are locked out when the gate slams shut behind you |
+| Part 2 | Smoke wall 60 m behind you, 30 → 36 m/s over 15 s (catches up faster if you're far ahead), 10 damage/s inside; it stays in the fortress · 5 flame gates (2 s off, 1.5 s on, 0.8 s glow warning, 20 damage + shove) |
+| Part 3 | Flak car (500, 5-shot turret bursts, drops obstacles) + hook car (500, harpoon) + Old Mother (1,000). Gun does 25% to all three. 28 m/s with cars, 32 m/s alone. Brake check (1 s flashing lights, 25 damage if you're right behind and faster), steam vent every 12 s (6 white rings, 14 damage), then 3 s weak spot (double damage). HUD: OLD MOTHER bar |
+| Not built yet | Falling scrap in the fortress; Hinge's loudspeaker lines; boss horn and flame sounds (reuses steam and explosion sounds) |
+
+Autopilot: `godot --headless --path . --fixed-fps 60 -s tools/gearjaw_test.gd` with `UPGRADES=max|<n>`, `SPECIAL=rockets`, `SEED=<n>`.
+

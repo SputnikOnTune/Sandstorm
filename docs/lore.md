@@ -52,6 +52,22 @@ The wasteland's currency, styled after Monero: shiny coin-chips and ledger token
 - **Look:** rust walls, brass-capped towers, red gate (seen at the end of Mission 1).
 - **Role:** the destination of the stolen-pump convoy in Mission 1. Not a trading town (hostile).
 
+- **Inside Gearjaw (Mission 4):** the outer wall with its portcullis, the **Killing Floor** canyon below the wall mortars, the **Furnace Gate** (furnace halls that vent black smoke, flame gates across the road), and the back gate onto the Iron Mile.
+
+### Warlord Hinge (Rustborn)
+- **Pitch:** the warlord who rules Gearjaw. Rebuilt himself and his train from the same scrap.
+- **Speech (loudspeakers):** _"Nice wheels. They'll look better on my wall."_
+- **Role:** puts a price on the player's car in Mission 4.
+
+### Old Mother (Hinge's land-train)
+- **Pitch:** a steam locomotive on scavenged wheels, pulling a flak car and a hook car. A skull with magenta eyes on the front, cowcatcher spikes, a copper boiler that glows when she vents.
+- **Role:** the boss of Mission 4. Beat her and her skull goes on your bonnet.
+
+### The Iron Mile and the Sunrise Gate
+- **The Iron Mile:** an old rail embankment east of Gearjaw, the only road out of the zone.
+- **The Sunrise Gate:** a pre-Collapse stone arch with a brass sun at the end of the Iron Mile. What lies beyond it is zone 2 (not designed yet).
+- Ma Tallow: _"There's a world past that rust wall, love. Nobody's seen it, 'cause nobody's come back."_
+
 ### Trading towns
 After every mission the player arrives in a different town (decided 2026-12-03). Each town makes one product cheaply and is hungry for another, so carrying cargo between towns pays.
 
@@ -87,6 +103,7 @@ After every mission the player arrives in a different town (decided 2026-12-03).
 - **Mission 2, Sump City → Static Mile:** white **salt flats**, a **dune pass**, and an old **corporate causeway** lined with half-dead neon posts. You escort a Covenant water tanker.
   - Clerk Ordway: _"The tanker is guild property. So is the water. You are… temporarily useful."_
 
+- **Mission 4, Cinder Cross → Gearjaw → Cinder Cross (side road):** through the Killing Floor, the fortress and out along the Iron Mile to the Sunrise Gate. Unlocked after the first lap.
 - **Mission 3, Static Mile → Cinder Cross:** out through the **corporate ruins** (broken chrome towers), across the **open desert**, and down the **burnt-out highway** to Cinder Cross. A sandstorm chases you all the way. The Neon Remnant lock their doors when it comes.
   - Vex-9: _"Our doors are closed for weather. Your contract, regrettably, is not."_
 - **Ghost Drones in the storm:** they ride the storm front like gulls behind a ship, dropping charges on anything that moves through "company property". Nobody knows whose company.

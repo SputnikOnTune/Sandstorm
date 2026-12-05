@@ -11,7 +11,7 @@ Post-apocalyptic 3D arcade vehicle-combat game (Mad Max meets steampunk and cybe
 - Mission 2 (water tanker) build notes: [`docs/mission2.md`](docs/mission2.md)
 - Mission 3 (sandstorm) build notes: [`docs/mission3.md`](docs/mission3.md)
 - Heat (harder laps, built) and the next-road proposal "Breaking Gearjaw": [`docs/endgame.md`](docs/endgame.md)
-- Mission 4 "Breaking Gearjaw" (design draft): [`docs/gearjaw.md`](docs/gearjaw.md)
+- Mission 4 "Breaking Gearjaw" (side road from Cinder Cross, boss Old Mother): [`docs/gearjaw.md`](docs/gearjaw.md)
 - Sound and music (CC0, where each file comes from): [`audio/SOURCES.md`](audio/SOURCES.md), mix in `scripts/sfx.gd`
 - Android APK builds (GitHub Actions, prereleases, signing): [`docs/android-build.md`](docs/android-build.md)
 - **To do:** set up the Android signing key so updates install: [`docs/signing-key-setup.md`](docs/signing-key-setup.md)
@@ -30,4 +30,5 @@ godot --headless --path . -s tools/town_test.gd                     # town scree
 godot --headless --path . --fixed-fps 60 -s tools/mission_test.gd   # Mission 1 autopilot
 godot --headless --path . --fixed-fps 60 -s tools/tanker_test.gd    # Mission 2 autopilot
 godot --headless --path . --fixed-fps 60 -s tools/storm_test.gd     # Mission 3 autopilot
+godot --headless --path . --fixed-fps 60 -s tools/gearjaw_test.gd   # Mission 4 autopilot (UPGRADES=max SPECIAL=rockets)
 ```

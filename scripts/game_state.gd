@@ -25,6 +25,10 @@ var equipped_special: String = "steam"
 var best_stars: Dictionary = {}     # road town id -> best stars
 ## Heat: +1 for every finished lap of the loop (see TradeData.HEAT).
 var heat: int = 0
+## Trophies won (e.g. "old_mother" for beating Gearjaw); shown on the car.
+var trophies: Array[String] = []
+## The road chosen in town: "" = the loop road, or a TradeData.SIDE_ROADS id. Not saved.
+var selected_road: String = ""
 ## Summary of the last road, shown once on arrival (empty = nothing to show).
 var last_arrival: Dictionary = {}
 
@@ -45,6 +49,8 @@ func new_game(save := true) -> void:
 	equipped_special = "steam"
 	best_stars = {}
 	heat = 0
+	trophies = []
+	selected_road = ""
 	last_arrival = {}
 	if save:
 		save_game()
@@ -58,7 +64,7 @@ func has_save() -> bool:
 func save_game() -> void:
 	var data := {
 		"version": 1, "xmr": xmr, "scrap": scrap, "cargo": cargo, "cargo_slots": cargo_slots,
-		"town": town, "car_health": car_health, "upgrades": upgrades, "owned_specials": owned_specials, "equipped_special": equipped_special, "best_stars": best_stars, "heat": heat, "last_arrival": last_arrival,
+		"town": town, "car_health": car_health, "upgrades": upgrades, "owned_specials": owned_specials, "equipped_special": equipped_special, "best_stars": best_stars, "heat": heat, "trophies": trophies, "last_arrival": last_arrival,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f == null:
@@ -101,6 +107,10 @@ func load_game() -> bool:
 	car_health = clampf(float(data.get("car_health", max_health())), 1.0, max_health())
 	best_stars = data.get("best_stars", {})
 	heat = clampi(int(data.get("heat", 0)), 0, TradeData.MAX_HEAT)
+	trophies = []
+	for t in data.get("trophies", []):
+		trophies.append(String(t))
+	selected_road = ""
 	last_arrival = data.get("last_arrival", {})
 	changed.emit()
 	return true
@@ -249,13 +259,33 @@ func apply_upgrades(car: Car) -> void:
 	car.weapons.special_radius += TradeData.STEAM_RADIUS_PER_LEVEL * steam
 	car.weapons.rocket_splash_radius += TradeData.ROCKET_SPLASH_PER_LEVEL * steam
 	car.weapons.special_kind = equipped_special
-	car.visuals.set_upgrade_look(upgrades, equipped_special)
+	car.visuals.set_upgrade_look(upgrades, equipped_special, trophies)
 
 
 # --- Roads -------------------------------------------------------------------
 
+## The road being driven: the chosen side road, or the loop road from this town.
 func current_road() -> Dictionary:
+	if selected_road != "" and TradeData.SIDE_ROADS.has(selected_road):
+		return TradeData.SIDE_ROADS[selected_road]
 	return TradeData.ROADS[town]
+
+
+## Side roads that start in this town (ids).
+func side_roads_here() -> Array[String]:
+	var ids: Array[String] = []
+	for id in TradeData.SIDE_ROADS:
+		if TradeData.SIDE_ROADS[id]["from"] == town:
+			ids.append(id)
+	return ids
+
+
+func side_road_unlocked(id: String) -> bool:
+	return heat >= int(TradeData.SIDE_ROADS[id]["min_heat"])
+
+
+func has_trophy(id: String) -> bool:
+	return trophies.has(id)
 
 
 ## Break `count` random crates in `goods` (weighted by how many of each good
@@ -285,18 +315,26 @@ static func break_crates(goods: Dictionary, count: int) -> Array[String]:
 func complete_road(result: Dictionary) -> void:
 	var road := current_road()
 	var from := town
+	var road_key := selected_road if selected_road != "" else from   # best stars per road
 	scrap += int(result.get("scrap", 0))
 	xmr += int(result.get("xmr_bonus", 0))
 	car_health = clampf(float(result.get("car_health", car_health)), 1.0, max_health())
 	cargo = result.get("cargo", cargo)
 	var stars := int(result.get("stars", 0))
-	best_stars[from] = maxi(int(best_stars.get(from, 0)), stars)
+	best_stars[road_key] = maxi(int(best_stars.get(road_key, 0)), stars)
+	var trophy := String(result.get("trophy", ""))
+	var new_trophy := trophy != "" and not trophies.has(trophy)
+	if new_trophy:
+		trophies.append(trophy)
+	var on_loop := selected_road == ""
+	selected_road = ""
 	town = road["to"]
 	last_arrival = {
 		"road": road["name"], "from": from, "scrap": int(result.get("scrap", 0)),
 		"xmr_bonus": int(result.get("xmr_bonus", 0)), "stars": stars,
 		"time": float(result.get("time", 0.0)), "crates_lost": result.get("crates_lost", []),
-		"heat_up": _lap_finished(),
+		"heat_up": _lap_finished() if on_loop else false,
+		"trophy": trophy if new_trophy else "",
 	}
 	_changed()
 

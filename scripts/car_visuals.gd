@@ -167,7 +167,7 @@ func break_crate(velocity: Vector3) -> void:
 
 ## Rebuild the parts that show the upgrades. `levels`: upgrade id -> level;
 ## `special`: the equipped special weapon ("steam" boiler or "rockets" pod).
-func set_upgrade_look(levels: Dictionary, special: String = "steam") -> void:
+func set_upgrade_look(levels: Dictionary, special: String = "steam", trophies: Array[String] = []) -> void:
 	for c in _upgrade_parts.get_children() + _gun_parts.get_children():
 		c.queue_free()
 	var p := _upgrade_parts
@@ -240,6 +240,16 @@ func set_upgrade_look(levels: Dictionary, special: String = "steam") -> void:
 			band.rotation.z = PI / 2.0
 		if steam >= 3:
 			Art.cylinder(p, 0.1, 0.04, Vector3(0, 0.45 + r, 0.85), Art.neon(Art.NEON_MAGENTA, 2.5), 8)
+
+	# Trophy: Old Mother's skull on the bonnet (for beating Gearjaw).
+	if trophies.has("old_mother"):
+		var bone := Art.mat(Color("e6dcc0"), 0.8)
+		var skull := Art.lumpy_sphere(p, 0.24, 0.42, Vector3(0, 0.5, -1.72), bone)
+		Art.box(skull, Vector3(0.3, 0.12, 0.2), Vector3(0, -0.2, -0.05), bone)             # jaw
+		for x: float in [-0.09, 0.09]:
+			Art.box(skull, Vector3(0.08, 0.08, 0.05), Vector3(x, 0.02, -0.2), Art.neon(Art.NEON_MAGENTA, 2.0))   # glowing eyes
+			var horn := Art.cone(skull, 0.06, 0.3, Vector3(x * 2.2, 0.16, 0), Art.mat(Art.BRASS, 0.4, 0.8))
+			horn.rotation.z = -signf(x) * 0.7
 
 	# Cargo racks: a brass frame over the bed for extra crates.
 	if racks >= 1:
