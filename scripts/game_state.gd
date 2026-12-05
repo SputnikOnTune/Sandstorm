@@ -301,6 +301,14 @@ func complete_road(result: Dictionary) -> void:
 	_changed()
 
 
+## A lost road: keep the scrap collected on it (the town and cargo stay as they were).
+func keep_scrap(amount: int) -> void:
+	if amount <= 0:
+		return
+	scrap += amount
+	_changed()
+
+
 ## Prototype: travel along a road that has no mission yet.
 func skip_road() -> void:
 	var road := current_road()

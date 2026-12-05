@@ -136,7 +136,7 @@ Rule of thumb: 50% of the base price where it's made, 200% where it's wanted, 10
 
 A clearly marked **"skip road (prototype)"** so the whole loop can be tested. Cargo racks are built (workshop): 100 XMR per extra crate, up to 10 crates. The crates on the car are smaller so all 10 fit (4 in the bed corners, 2 in the middle, 4 on the rack shelf).
 
-**Other first values:** new game starts with 100 XMR and 4 crate slots; repairs cost 0.5 XMR per armour point; armour carries over between roads (repair in town); losing a mission restarts it with the cargo and armour you set off with.
+**Other first values:** new game starts with 100 XMR and 4 crate slots; repairs cost 0.5 XMR per armour point; armour carries over between roads (repair in town); losing a mission restarts it with the cargo and armour you set off with. **Lost roads keep their scrap (decided 2026-12-05, after a Heat playtest):** the scrap you collected before losing is yours, so after a few tries you can go back to town, sell it and buy the upgrade you were missing; nobody gets stuck.
 
 ## Economy (to be detailed)
 - Sources: scrap from destroyed vehicles, mission rewards, time bonuses, **trading profit** (see Towns & Trading).

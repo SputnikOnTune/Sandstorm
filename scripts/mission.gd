@@ -165,8 +165,13 @@ func heat_text() -> String:
 
 
 ## Stats line on the result screen.
+## "Scrap +12", or "Scrap +12 (kept)" on a lost road.
+func scrap_text() -> String:
+	return "Scrap +%d%s" % [scrap, " (kept)" if state == State.LOST and scrap > 0 else ""]
+
+
 func result_stats() -> String:
-	var line := "Time %s     Scrap +%d" % [MissionHud.format_time(elapsed), scrap]
+	var line := "Time %s     %s" % [MissionHud.format_time(elapsed), scrap_text()]
 	if state == State.WON:
 		line += "     XMR +%d" % xmr_bonus
 	return line
@@ -190,6 +195,10 @@ func _finish(won: bool, reason: String) -> void:
 			"scrap": scrap, "xmr_bonus": xmr_bonus, "stars": stars, "time": elapsed,
 			"car_health": car.health, "cargo": trade_cargo, "crates_lost": crates_lost,
 		})
+	else:
+		# Lost: the scrap you collected is kept, so you can sell it and buy the
+		# upgrade you were missing instead of getting stuck (decided 2026-12-05).
+		GameState.keep_scrap(scrap)
 	state_changed.emit(state)
 
 

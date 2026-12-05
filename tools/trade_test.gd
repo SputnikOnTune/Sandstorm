@@ -29,6 +29,9 @@ func _initialize() -> void:
 	var broken: Array[String] = _gs.break_crates(load_copy, 1)
 	_check(broken.size() == 1 and int(load_copy["jerky"]) == 3 and _gs.crates_of("jerky") == 4, "breaking a crate changes only the mission's copy")
 
+	_gs.keep_scrap(15)
+	_check(_gs.scrap == 15 and _gs.town == "cinder_cross" and _gs.crates_of("jerky") == 4, "a lost road keeps its scrap (town and cargo unchanged)")
+	_gs.scrap = 0
 	_gs.complete_road({"scrap": 80, "xmr_bonus": 50, "stars": 2, "time": 75.0, "car_health": 40.0, "cargo": load_copy, "crates_lost": broken})
 	_check(_gs.town == "sump_city", "winning Mission 1 arrives in Sump City")
 	_check(_gs.crates_of("jerky") == 3 and _gs.scrap == 80 and _gs.xmr == 110, "arrival keeps 3 crates, adds scrap and the XMR bonus")
