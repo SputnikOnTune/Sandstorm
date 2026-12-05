@@ -122,9 +122,22 @@ All in, about as much work as Mission 1 and Mission 3 together. Suggested order:
 | Town | Cinder Cross gets an **EAST ROAD** tab: the story, the readiness check (✓/✗ per upgrade, plus a note when you don't own rockets), the unlock note, and *DRIVE TO GEARJAW* |
 | Track (≈ 5 km) | Canyon (12 m cliffs) → the fortress (14 m rust walls; machinery along both sides makes the road 16 m wide; gantries overhead; furnace halls with glowing windows) → the Iron Mile (low embankment, rail sleepers, telegraph poles) → the Sunrise Gate (stone arch with a brass sun) |
 | Part 1 | 6 wall mortars on platforms over the canyon edge (80 health; fire every 2.6–3.6 s within 130 m; shell ring 5 m, 15 damage, 1.5 s fuse) · 3 bike waves of 3 · 2 wreck fields · the outer gate lowers during its last 15 s and shuts **60 s** after GO. Bikes still alive are locked out when the gate slams shut behind you |
-| Part 2 | Smoke wall 60 m behind you, 30 → 36 m/s over 15 s (catches up faster if you're far ahead), 10 damage/s inside; it stays in the fortress · 5 flame gates (2 s off, 1.5 s on, 0.8 s glow warning, 20 damage + shove) |
+| Part 2 | Smoke wall 60 m behind you, **31.5 → 37.5 m/s** over 15 s (catches up faster if you're far ahead), 10 damage/s inside. While you're inside, its front slows to 80%, so you can drive back out; it stays in the fortress · 5 flame gates (2 s off, 1.5 s on, 0.8 s glow warning, 20 damage + shove) |
 | Part 3 | Flak car (500, 5-shot turret bursts, drops obstacles) + hook car (500, harpoon) + Old Mother (1,000). Gun does 25% to all three. 28 m/s with cars, 32 m/s alone. Brake check (1 s flashing lights, 25 damage if you're right behind and faster), steam vent every 12 s (6 white rings, 14 damage), then 3 s weak spot (double damage). HUD: OLD MOTHER bar |
 | Not built yet | Falling scrap in the fortress; Hinge's loudspeaker lines; boss horn and flame sounds (reuses steam and explosion sounds) |
 
 Autopilot: `godot --headless --path . --fixed-fps 60 -s tools/gearjaw_test.gd` with `UPGRADES=max|<n>`, `SPECIAL=rockets`, `SEED=<n>`.
+
+**Balance (autopilot, 2 seeds each, after tuning the smoke):**
+
+| Car | Result | Where it ends |
+|---|---|---|
+| Maxed + rockets | **2/2 won** (15 and 47 armour left, ~2:20) | — |
+| Maxed + steam blast | 1/2 won | once Old Mother escaped with 3% left |
+| Everything level 2 + rockets | 0/2 | wrecked by the train (it was at 54–87%) |
+| Everything level 2 + steam | 0/2 | the smoke costs ~60 armour, then the train |
+| Everything level 1 | 0/2 | reaches the train with ~13 armour |
+| Base car | 0/2 | wrecked in the smoke (part 2) |
+
+Each part does its job: the canyon costs 0–45 armour, the smoke catches cars without engine upgrades, and the train needs gun + rockets. Smoke at 30 → 36 m/s caught nobody; at 33 → 39 it killed level-2 cars outright, because a caught car could never get out. Hence the slow-down inside.
 

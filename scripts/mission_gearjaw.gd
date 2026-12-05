@@ -16,13 +16,16 @@ const NARROW_HALF := 8.0              ## The fortress road is 16 m wide (machine
 const GATE_CLOSE_TIME := 60.0         ## Seconds after GO until the outer gate is shut.
 const GATE_LOWER_TIME := 15.0         ## …it visibly lowers during the last seconds.
 const SMOKE_START_GAP := 60.0
-const SMOKE_SPEED_START := 30.0
-const SMOKE_SPEED_END := 36.0
+const SMOKE_SPEED_START := 31.5
+const SMOKE_SPEED_END := 37.5
 const SMOKE_RAMP_TIME := 15.0
 const SMOKE_CATCHUP_GAP := 110.0
 const SMOKE_CATCHUP_PER_M := 0.08
 const SMOKE_CATCHUP_MAX := 10.0
 const SMOKE_DAMAGE_PER_SEC := 10.0
+## While you're inside, the smoke front slows to this share of its speed, so a
+## caught car can drive back out (it costs armour, but it isn't a death trap).
+const SMOKE_SLOW_INSIDE := 0.8
 const TRAIN_HEAD_START := 180.0       ## Old Mother waits this far past the back gate.
 const TRAIN_SPEED := 28.0
 const TRAIN_SPEED_ALONE := 32.0
@@ -174,6 +177,8 @@ func _update_smoke(delta: float, s: float) -> void:
 	_smoke_time += delta
 	var speed := lerpf(SMOKE_SPEED_START, SMOKE_SPEED_END, clampf(_smoke_time / SMOKE_RAMP_TIME, 0.0, 1.0))
 	speed += clampf((smoke_gap() - SMOKE_CATCHUP_GAP) * SMOKE_CATCHUP_PER_M, 0.0, SMOKE_CATCHUP_MAX)
+	if in_smoke:
+		speed *= SMOKE_SLOW_INSIDE
 	smoke_progress = minf(smoke_progress + speed * delta, back_gate_s)
 	_smoke_wall.visible = true
 	_smoke_wall.global_transform = track.transform_at(smoke_progress, 0.0, 0.0)

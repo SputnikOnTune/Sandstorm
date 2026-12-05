@@ -188,7 +188,7 @@ func _process(delta: float) -> bool:
 					_input.call("queue_special")
 					break
 
-	if _frame % 600 == 0:
+	if _frame % (120 if OS.get_environment("VERBOSE") != "" else 600) == 0:
 		print("[%6.1fs] part %d, progress %.0f m, speed %.0f m/s, car %.0f hp, gate %.0f s, smoke gap %.0f, train %.0f%% at %.0f m" % [
 			_mission.elapsed, _mission.part + 1, s, speed, car.health, _mission.gate_time_left(),
 			_mission.smoke_gap() if _mission.part > 0 else 0.0, _mission.train_health() * 100.0, om.progress])
