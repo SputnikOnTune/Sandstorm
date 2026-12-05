@@ -15,6 +15,8 @@ enum Attack { IDLE, WINDUP, FIRING }
 const HEIGHT := 1.6   # Origin above the road.
 
 @export_enum("escort", "cargo") var kind: String = "escort"
+## How far it weaves left and right (m). 0 for Old Mother's train cars, which run on a line.
+@export var sway: float = 3.5
 
 @export_group("Escort turret")
 @export var turret_range: float = 60.0
@@ -97,7 +99,7 @@ func _physics_process(delta: float) -> void:
 	if _alive:
 		if active:
 			progress += speed * delta
-		_lane = base_lane + sin(_time * 0.35 + _phase) * 3.5
+		_lane = base_lane + sin(_time * 0.35 + _phase) * sway
 	else:
 		# The wreck rolls to the roadside and stops.
 		speed = move_toward(speed, 0.0, 10.0 * delta)

@@ -67,6 +67,23 @@ const ROADS := {
 
 const START_TOWN := "cinder_cross"
 
+## Extra roads off the loop (docs/gearjaw.md). Keyed by road id. "from": the town
+## it starts in; "to": where you arrive (Gearjaw leads back to Cinder Cross until
+## zone 2 exists); "min_heat": unlocked once Heat is at least this (after the first lap).
+const SIDE_ROADS := {
+	"gearjaw": {
+		"from": "cinder_cross", "to": "cinder_cross", "min_heat": 1,
+		"name": "Mission 4: Breaking Gearjaw", "scene": "res://scenes/mission_gearjaw.tscn",
+	},
+}
+## What the Gearjaw readiness check looks for: [upgrade id, recommended level, what it's for].
+const GEARJAW_CHECKS := [
+	["armour", 3, "Armour (the Killing Floor)"],
+	["engine", 2, "Engine (the Furnace Gate)"],
+	["gun", 3, "Auto-gun (Old Mother)"],
+	["steam", 2, "Special weapon (Old Mother)"],
+]
+
 ## Vehicle upgrades, bought in the town workshop (docs/gdd.md, Progression).
 ## "prices": XMR for level 1, 2, 3…; "levels": what each level adds (shown in the shop).
 const UPGRADES := {

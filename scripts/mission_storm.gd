@@ -220,7 +220,7 @@ func star_rules() -> String:
 
 
 func result_stats() -> String:
-	var line := "Time %s     Scrap +%d" % [MissionHud.format_time(elapsed), scrap]
+	var line := "Time %s     %s" % [MissionHud.format_time(elapsed), scrap_text()]
 	if state == State.WON:
 		line += "     XMR +%d" % xmr_bonus
 	return line

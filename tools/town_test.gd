@@ -45,6 +45,24 @@ func _process(_d: float) -> bool:
 	_check(t._special_rows["rockets"]["button"].text == "EQUIPPED" and t._special_rows["steam"]["button"].text == "EQUIP", "buttons show EQUIPPED / EQUIP")
 	t._special_rows["steam"]["button"].emit_signal("pressed")
 	_check(_gs.equipped_special == "steam", "EQUIP steam swaps back")
+	# Gearjaw (the east road): only in Cinder Cross, locked until the first lap.
+	_check(t._east_tab != null, "Cinder Cross has the EAST ROAD tab")
+	t._east_tab.emit_signal("pressed")
+	_check(t._east_box.visible and not t._market_box.visible, "the EAST ROAD tab shows the Gearjaw page")
+	_check(t._east_button.disabled, "Gearjaw is locked before the first lap")
+	_check(t._east_checks[0].text.begins_with("✗") and t._east_checks[0].text.contains("level 1 of 3"), "readiness: armour 1 of 3 is crossed (got: %s)" % t._east_checks[0].text)
+	_gs.upgrades["armour"] = 3
+	_gs.changed.emit()
+	_check(t._east_checks[0].text.begins_with("✓"), "readiness: armour 3 is ticked")
+	_gs.heat = 1
+	_gs.changed.emit()
+	_check(not t._east_button.disabled, "Gearjaw opens at Heat 1")
+	_check(_gs.current_road()["to"] == "sump_city", "without choosing it, the road on is still Mission 1")
+	_gs.selected_road = "gearjaw"
+	_check(_gs.current_road()["scene"] == "res://scenes/mission_gearjaw.tscn", "choosing Gearjaw makes it the current road")
+	_gs.complete_road({"scrap": 10, "xmr_bonus": 600, "stars": 1, "trophy": "old_mother", "cargo": _gs.cargo})
+	_check(_gs.town == "cinder_cross" and _gs.heat == 1 and _gs.has_trophy("old_mother"), "winning Gearjaw: back in Cinder Cross, Heat unchanged, trophy won")
+	_check(_gs.selected_road == "" and _gs.last_arrival.get("trophy", "") == "old_mother", "the road choice resets; the arrival shows the trophy")
 	_end()
 	return false
 

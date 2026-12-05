@@ -102,6 +102,13 @@ Rejected: "fuel running out" missions. Do not propose them again.
 - **Rewards:** scrap per drone; XMR bonus 25 (★★) / 50 (★★★) (placeholder).
 - Build notes and balance: `docs/mission3.md`.
 
+### Mission 4 – "Breaking Gearjaw" (first build 2026-12-05)
+- **Road:** a second road from Cinder Cross, through the Rustborn fortress and out east. Fixed difficulty (no Heat), meant for an almost maxed car.
+- **Parts:** The Killing Floor (wall mortars, bike swarms, a closing gate: **armour**) → The Furnace Gate (smoke wall, flame gates: **engine**) → Old Mother, the warlord's 3-car land-train, to the Sunrise Gate (**firepower**).
+- **Decided 2026-12-05:** no checkpoint (restart the whole road) · after the win: back to **Cinder Cross** (zone 2 later) · unlocked **after the first lap** (Heat 1+). Chosen in Cinder Cross on the **EAST ROAD** tab, with a readiness check.
+- Rewards: 600 XMR and Old Mother's skull on the bonnet for the first win, 150 XMR after that. Doesn't count as a lap (no Heat).
+- Design, build notes and balance: `docs/gearjaw.md`.
+
 ## Prototype
 - **Prototype 1 – driving & combat feel** (MVP spike): arcade car, touch controls, chase camera, auto-gun, boost, ramming, steam blast, dummy targets. See `docs/prototype.md`. Playtested 2026-12-03: driving feels good; the auto-gun may be too strong.
 - **Mission 1** first playable build: see `docs/mission1.md`.
@@ -136,7 +143,7 @@ Rule of thumb: 50% of the base price where it's made, 200% where it's wanted, 10
 
 A clearly marked **"skip road (prototype)"** so the whole loop can be tested. Cargo racks are built (workshop): 100 XMR per extra crate, up to 10 crates. The crates on the car are smaller so all 10 fit (4 in the bed corners, 2 in the middle, 4 on the rack shelf).
 
-**Other first values:** new game starts with 100 XMR and 4 crate slots; repairs cost 0.5 XMR per armour point; armour carries over between roads (repair in town); losing a mission restarts it with the cargo and armour you set off with.
+**Other first values:** new game starts with 100 XMR and 4 crate slots; repairs cost 0.5 XMR per armour point; armour carries over between roads (repair in town); losing a mission restarts it with the cargo and armour you set off with. **Lost roads keep their scrap (decided 2026-12-05, after a Heat playtest):** the scrap you collected before losing is yours, so after a few tries you can go back to town, sell it and buy the upgrade you were missing; nobody gets stuck.
 
 ## Economy (to be detailed)
 - Sources: scrap from destroyed vehicles, mission rewards, time bonuses, **trading profit** (see Towns & Trading).

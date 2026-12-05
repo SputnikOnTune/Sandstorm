@@ -9,6 +9,11 @@ const DAMAGE := 12.0
 
 var car: Car
 var fuse: float = 1.3
+## Defaults are the Ghost Drone charge; Gearjaw's mortars and Old Mother's steam use bigger ones.
+var radius: float = RADIUS
+var damage: float = DAMAGE
+var source: String = "drone"
+var ring_color := Color(1.0, 0.15, 0.1)
 
 var _time: float = 0.0
 var _ring: MeshInstance3D
@@ -28,11 +33,11 @@ func arm(target: Vector3, from: Vector3) -> void:
 
 func _ready() -> void:
 	add_to_group("charges")
-	_ring_mat = Art.neon(Color(1.0, 0.15, 0.1), 2.0)
+	_ring_mat = Art.neon(ring_color, 2.0)
 	_ring_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	_ring_mat.albedo_color.a = 0.55
 	_ring_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_ring = Art.cylinder(self, RADIUS, 0.05, Vector3.ZERO, _ring_mat, 24)
+	_ring = Art.cylinder(self, radius, 0.05, Vector3.ZERO, _ring_mat, 24)
 	_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_bomb = Art.lumpy_sphere(self, 0.4, 0.8, Vector3(0, 6, 0), Art.neon(Color(1.0, 0.3, 0.1), 3.0))
 	_bomb.top_level = true
@@ -66,8 +71,8 @@ func _explode() -> void:
 	if car != null and not car.is_wrecked:
 		var d := car.model.global_position - global_position
 		d.y = 0.0
-		if d.length() < RADIUS:
-			car.take_damage(DAMAGE, "drone")
+		if d.length() < radius:
+			car.take_damage(damage, source)
 			car.shove(d.normalized() * 4.0 + Vector3.UP * 2.0)
 	var mat := StandardMaterial3D.new()
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -76,6 +81,6 @@ func _explode() -> void:
 	var flash := Art.lumpy_sphere(self, 1.0, 2.0, Vector3(0, 1, 0), mat)
 	flash.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var tween := create_tween()
-	tween.tween_property(flash, "scale", Vector3.ONE * RADIUS, 0.3)
+	tween.tween_property(flash, "scale", Vector3.ONE * radius, 0.3)
 	tween.parallel().tween_property(mat, "albedo_color:a", 0.0, 0.3)
 	tween.tween_callback(queue_free)

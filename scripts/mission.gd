@@ -21,6 +21,8 @@ var elapsed: float = 0.0
 var scrap: int = 0
 var stars: int = 0
 var xmr_bonus: int = 0
+## Trophy won on this road ("" for none; "old_mother" for Gearjaw).
+var trophy: String = ""
 var result_reason: String = ""
 
 var track: Track
@@ -45,14 +47,16 @@ var _rng := RandomNumberGenerator.new()
 ## Heat level for this road (GameState.heat when it started) and its reward multiplier.
 var heat: int = 0
 var heat_reward: float = 1.0
+## False for roads with a fixed difficulty (Gearjaw): Heat is ignored there. Set in _init().
+var uses_heat: bool = true
 ## Music track (audio/music/<name>.ogg) for this road.
 var music: String = "convoy"
 
 
 func _ready() -> void:
 	_rng.seed = 5
-	heat = GameState.heat
-	heat_reward = GameState.heat_info()["reward"]
+	heat = GameState.heat if uses_heat else 0
+	heat_reward = TradeData.HEAT[heat]["reward"]
 	environment = World.add_environment(self)
 	_build_level()
 	_spawn_player()
@@ -165,8 +169,13 @@ func heat_text() -> String:
 
 
 ## Stats line on the result screen.
+## "Scrap +12", or "Scrap +12 (kept)" on a lost road.
+func scrap_text() -> String:
+	return "Scrap +%d%s" % [scrap, " (kept)" if state == State.LOST and scrap > 0 else ""]
+
+
 func result_stats() -> String:
-	var line := "Time %s     Scrap +%d" % [MissionHud.format_time(elapsed), scrap]
+	var line := "Time %s     %s" % [MissionHud.format_time(elapsed), scrap_text()]
 	if state == State.WON:
 		line += "     XMR +%d" % xmr_bonus
 	return line
@@ -189,7 +198,12 @@ func _finish(won: bool, reason: String) -> void:
 		GameState.complete_road({
 			"scrap": scrap, "xmr_bonus": xmr_bonus, "stars": stars, "time": elapsed,
 			"car_health": car.health, "cargo": trade_cargo, "crates_lost": crates_lost,
+			"trophy": trophy,
 		})
+	else:
+		# Lost: the scrap you collected is kept, so you can sell it and buy the
+		# upgrade you were missing instead of getting stuck (decided 2026-12-05).
+		GameState.keep_scrap(scrap)
 	state_changed.emit(state)
 
 
@@ -236,7 +250,7 @@ func _on_enemy_destroyed(enemy: Enemy) -> void:
 ## Add an enemy to the level and count its scrap when it's wrecked.
 ## Heat makes enemies tougher (set before _ready, which fills up their health).
 func _add_enemy(enemy: Enemy) -> void:
-	enemy.max_health *= GameState.heat_info()["health"]
+	enemy.max_health *= TradeData.HEAT[heat]["health"]
 	add_child(enemy)
 	enemy.destroyed.connect(_on_enemy_destroyed)
 
@@ -267,7 +281,7 @@ func _spawn_player() -> void:
 	from_town = TradeData.town_name(GameState.town)
 	to_town = TradeData.town_name(GameState.current_road()["to"])
 	GameState.apply_upgrades(car)
-	car.enemy_damage_factor = GameState.heat_info()["damage"]
+	car.enemy_damage_factor = TradeData.HEAT[heat]["damage"]
 	car.health = minf(GameState.car_health, car.max_health)
 	_start_health = car.health
 	trade_cargo = GameState.cargo.duplicate()

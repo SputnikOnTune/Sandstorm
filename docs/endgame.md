@@ -41,6 +41,8 @@ Every time you close the loop (arrive in Cinder Cross), **Heat +1** (max 3). The
 Without any upgrades Heat does bite: Mission 1 and the storm were lost on 1 of 2 runs at Heat 1 and on 2 of 2 at Heat 2. The tanker stays fine. So Heat asks you to spend your XMR on the car, which is the point. Mission 1 is the tightest road.
 
 ## B · The gate road: "Breaking Gearjaw"
+**Full design draft (2026-12-05): `docs/gearjaw.md`.** The summary below was the first proposal.
+
 **Where:** a fourth road from **Cinder Cross**, next to the normal one. The town screen shows it with a skull and the warning _"Gearjaw. Nobody comes back from Gearjaw."_ It's always open, but you really need the upgrades.
 
 **Story:** the Rustborn warlord has had enough of you. The road to the east, the only way out of this zone, runs **through** the fortress of Gearjaw. Ma Tallow: _"There's a world past that rust wall, love. Nobody's seen it in twenty years."_

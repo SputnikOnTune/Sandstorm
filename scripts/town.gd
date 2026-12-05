@@ -23,11 +23,19 @@ var _market_box: VBoxContainer
 var _workshop_box: VBoxContainer
 var _market_tab: Button
 var _workshop_tab: Button
+## The side road (Gearjaw) tab, only in towns that have one.
+var _east_tab: Button
+var _east_box: VBoxContainer
+var _east_checks: Array[Label] = []
+var _east_verdict: Label
+var _east_button: Button
+var _east_note: Label
 var _popup: PanelContainer
 
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	GameState.selected_road = ""   # back in town: the loop road unless a side road is chosen
 	_town = TradeData.TOWNS[GameState.town]
 	Sfx.play_music("town")
 	_build()
@@ -110,9 +118,13 @@ func _market_panel() -> Control:
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 10)
 	box.add_child(head)
-	_market_tab = _button("MARKET", func() -> void: _show_tab(true))
-	_workshop_tab = _button("WORKSHOP", func() -> void: _show_tab(false))
-	for tab in [_market_tab, _workshop_tab]:
+	_market_tab = _button("MARKET", func() -> void: _show_tab(0))
+	_workshop_tab = _button("WORKSHOP", func() -> void: _show_tab(1))
+	var tabs: Array[Button] = [_market_tab, _workshop_tab]
+	if not GameState.side_roads_here().is_empty():
+		_east_tab = _button("EAST ROAD", func() -> void: _show_tab(2))
+		tabs.append(_east_tab)
+	for tab in tabs:
 		tab.toggle_mode = true
 		tab.custom_minimum_size = Vector2(150, 56)
 		head.add_child(tab)
@@ -168,7 +180,10 @@ func _market_panel() -> Control:
 	scrap_row.add_child(_scrap_button)
 	_workshop_box = _build_workshop()
 	box.add_child(_workshop_box)
-	_show_tab(true)
+	if _east_tab != null:
+		_east_box = _build_east_road(GameState.side_roads_here()[0])
+		box.add_child(_east_box)
+	_show_tab(0)
 	return box.get_parent()
 
 
@@ -225,11 +240,71 @@ func _build_workshop() -> VBoxContainer:
 	return w
 
 
-func _show_tab(market: bool) -> void:
-	_market_box.visible = market
-	_workshop_box.visible = not market
-	_market_tab.button_pressed = market
-	_workshop_tab.button_pressed = not market
+## 0 market, 1 workshop, 2 the side road (east road).
+func _show_tab(tab: int) -> void:
+	_market_box.visible = tab == 0
+	_workshop_box.visible = tab == 1
+	_market_tab.button_pressed = tab == 0
+	_workshop_tab.button_pressed = tab == 1
+	if _east_tab != null:
+		_east_box.visible = tab == 2
+		_east_tab.button_pressed = tab == 2
+
+
+## Gearjaw: the story, the readiness check (what the road will test) and the button.
+func _build_east_road(road_id: String) -> VBoxContainer:
+	var road: Dictionary = TradeData.SIDE_ROADS[road_id]
+	var w := VBoxContainer.new()
+	w.add_theme_constant_override("separation", 10)
+	w.add_child(_label(String(road["name"]).to_upper(), 24, Art.RUSTBORN_RED.lightened(0.35)))
+	var story := _label("The only road east runs straight through Gearjaw, the Rustborn fortress. Warlord Hinge has put a price on your car, and his land-train Old Mother guards the Sunrise Gate. Nobody has come back that way in twenty years.", 16, TEXT.darkened(0.1))
+	story.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	w.add_child(story)
+	w.add_child(_label("WHAT THE ROAD WILL TEST", 18, Art.BRASS.lightened(0.2)))
+	for check in TradeData.GEARJAW_CHECKS:
+		var l := _label("", 18, TEXT)
+		w.add_child(l)
+		_east_checks.append(l)
+	_east_verdict = _label("", 18, TEXT)
+	_east_verdict.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	w.add_child(_east_verdict)
+	_east_note = _label("", 16, Art.NEON_MAGENTA.lightened(0.3))
+	_east_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	w.add_child(_east_note)
+	_east_button = _button("DRIVE TO GEARJAW", func() -> void:
+		GameState.selected_road = road_id
+		get_tree().change_scene_to_file(road["scene"]))
+	_east_button.custom_minimum_size = Vector2(0, 72)
+	_east_button.add_theme_font_size_override("font_size", 26)
+	w.add_child(_east_button)
+	return w
+
+
+func _refresh_east_road() -> void:
+	if _east_box == null:
+		return
+	var road_id: String = GameState.side_roads_here()[0]
+	var ready := 0
+	for i in TradeData.GEARJAW_CHECKS.size():
+		var check: Array = TradeData.GEARJAW_CHECKS[i]
+		var have := GameState.upgrade_level(String(check[0]))
+		var ok := have >= int(check[1])
+		if ok:
+			ready += 1
+		var l := _east_checks[i]
+		l.text = "%s  %s: level %d of %d recommended" % ["✓" if ok else "✗", check[2], have, int(check[1])]
+		l.add_theme_color_override("font_color", Art.NEON_CYAN.lightened(0.3) if ok else Art.RUSTBORN_RED.lightened(0.4))
+	var all_ready := ready == TradeData.GEARJAW_CHECKS.size()
+	var rockets := "" if GameState.owns_special("rockets") else "  Rockets are strongly recommended against Old Mother."
+	_east_verdict.text = ("\"Hinge is waiting.\"" if all_ready else "\"You'll need a better car. Or a lot of luck.\"") + rockets
+	var unlocked := GameState.side_road_unlocked(road_id)
+	_east_button.disabled = not unlocked
+	if not unlocked:
+		_east_note.text = "Ma Tallow won't tell you the way yet. Drive the whole loop once first."
+	elif GameState.has_trophy("old_mother"):
+		_east_note.text = "You broke Gearjaw once. Hinge has rebuilt Old Mother. (Win again: 150 XMR)"
+	else:
+		_east_note.text = "First win: 600 XMR and Old Mother's skull for your bonnet. Scrap is kept if you lose."
 
 
 func _road_panel() -> Control:
@@ -321,6 +396,7 @@ func _refresh() -> void:
 		b.text = "MAX" if price < 0 else "BUY  %d XMR" % price
 		b.disabled = not GameState.can_buy_upgrade(id)
 	_scrap_button.disabled = GameState.scrap <= 0
+	_refresh_east_road()
 	# Max first: a ProgressBar clamps the value to the current max (a new armour plate showed as damage).
 	_armour_bar.max_value = GameState.max_health()
 	_armour_bar.value = GameState.car_health
@@ -350,6 +426,8 @@ func _show_arrival() -> void:
 			for good in lost:
 				names.append(TradeData.GOODS[good]["name"])
 			lines.append("Crates broken on the road: %d (%s)" % [lost.size(), ", ".join(names)])
+	if String(a.get("trophy", "")) == "old_mother":
+		lines.append("You broke Gearjaw! Old Mother's skull is bolted to your bonnet.")
 	if a.get("heat_up", false):
 		var h := GameState.heat_info()
 		lines.append("You closed the loop. HEAT %d (%s): %s Enemies are tougher from now on, rewards +%d%%." % [GameState.heat, h["name"], h["desc"], int(round((float(h["reward"]) - 1.0) * 100.0))])

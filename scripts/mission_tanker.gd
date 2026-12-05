@@ -190,7 +190,7 @@ func star_rules() -> String:
 
 
 func result_stats() -> String:
-	var line := "Tanker %d%%     Time %s     Scrap +%d" % [int(round(tanker.health_fraction() * 100.0)), MissionHud.format_time(elapsed), scrap]
+	var line := "Tanker %d%%     Time %s     %s" % [int(round(tanker.health_fraction() * 100.0)), MissionHud.format_time(elapsed), scrap_text()]
 	if state == State.WON:
 		line += "     Fee +%d XMR" % xmr_bonus
 	return line

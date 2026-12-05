@@ -130,8 +130,9 @@ func _draw_distance_bar(font: Font) -> void:
 		var by := y + 70.0
 		draw_rect(Rect2(x0 - 10, by - 4, bar_w + 20, 34), PANEL)
 		draw_string(font, Vector2(x0, by + 20), String(bar["label"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, TEXT)
-		var bx := x0 + 110.0
-		var bw := bar_w - 110.0
+		var label_w := maxf(110.0, font.get_string_size(String(bar["label"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x + 12.0)
+		var bx := x0 + label_w
+		var bw := bar_w - label_w
 		draw_rect(Rect2(bx, by + 4, bw, 18), Color(0, 0, 0, 0.5))
 		draw_rect(Rect2(bx, by + 4, bw * clampf(float(bar["value"]), 0.0, 1.0), 18), bar["color"])
 		draw_rect(Rect2(bx, by + 4, bw, 18), Art.BRASS, false, 2.0)
