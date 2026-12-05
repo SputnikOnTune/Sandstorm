@@ -28,7 +28,17 @@ Every time you close the loop (arrive in Cinder Cross), **Heat +1** (max 3). The
 - The water tanker's health and the siphon drain don't change. Star targets don't change either.
 - Shown on the town screen under *The road on* (red), in the arrival message when it goes up, and on the mission timer line (_"· Heat 2"_).
 - Trade prices stay as they are. Heat only changes the roads.
-- Autopilot: `HEAT=0..3` (with `UPGRADES=max` to test a maxed car).
+- Autopilot: `HEAT=0..3`, with `UPGRADES=max` or `UPGRADES=1`/`2`/`3` (every upgrade at that level).
+
+**Balance (autopilot, 3 seeds each, upgrades keeping pace with Heat):**
+
+| | Heat 1 + upgrades lvl 1 | Heat 2 + lvl 2 | Heat 3 + lvl 3 |
+|---|---|---|---|
+| Mission 1 (convoy) | 3/3 won, ★–★★, 21–27 armour left | 3/3, ★–★★★, 18–52 left | 3/3, ★–★★★, 13–57 left |
+| Tanker | 3/3, ★★–★★★ | 3/3, ★★–★★★ | 3/3, ★★–★★★ |
+| Storm | 3/3, ★★★ | 3/3, ★★★ | 3/3, ★★★ |
+
+Without any upgrades Heat does bite: Mission 1 and the storm were lost on 1 of 2 runs at Heat 1 and on 2 of 2 at Heat 2. The tanker stays fine. So Heat asks you to spend your XMR on the car, which is the point. Mission 1 is the tightest road.
 
 ## B · The gate road: "Breaking Gearjaw"
 **Where:** a fourth road from **Cinder Cross**, next to the normal one. The town screen shows it with a skull and the warning _"Gearjaw. Nobody comes back from Gearjaw."_ It's always open, but you really need the upgrades.

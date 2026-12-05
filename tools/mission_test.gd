@@ -6,6 +6,7 @@ extends SceneTree
 ## can be checked quickly. Exit code 0 = the mission ran to an end without
 ## script errors (winning is not required). Optional environment variables:
 ##   HEAT=<0-3>      Heat level (harder laps: tougher enemies, more of them)
+##   UPGRADES=max|<n> every upgrade at its top level, or at level n
 ##   SEED=<n>        random seed (default 1)
 ##   BOT_SKILL=<0-1> 1 = perfect lines, lower = sloppier steering (default 1);
 ##                   below 0.5 the bot also stops dodging attacks
@@ -49,9 +50,10 @@ func _initialize() -> void:
 		_gs.equipped_special = "rockets"
 	if OS.get_environment("HEAT") != "":   # Heat level 0-3 (harder laps)
 		_gs.heat = int(OS.get_environment("HEAT"))
-	if OS.get_environment("UPGRADES") == "max":   # every upgrade at its top level
+	var up_text := OS.get_environment("UPGRADES")   # "max" = every upgrade at its top level, "1" = all at level 1, …
+	if up_text != "":
 		for id in TradeData.UPGRADES:
-			_gs.upgrades[id] = _gs.upgrade_max_level(id)
+			_gs.upgrades[id] = _gs.upgrade_max_level(id) if up_text == "max" else mini(int(up_text), _gs.upgrade_max_level(id))
 		_gs.cargo_slots = _gs.CARGO_SLOTS + _gs.upgrade_level("racks")
 		_gs.cargo = {"jerky": _gs.cargo_slots}   # a full load: 10 crates
 		_gs.car_health = _gs.max_health()
@@ -170,9 +172,12 @@ func _process(delta: float) -> bool:
 	var too_close: bool = gap < 14.0 and car.get_speed() > 20.0
 	var harpooned: bool = cargo.harpoon_attached
 	var ram: bool = gap < 30.0 and car.boost_meter > 80.0 and absf(angle) < 0.2
-	_input.set("touch_gas", not sharp and not too_close)
-	_input.set("touch_brake", sharp)
-	_input.set("touch_boost", harpooned or ram or (gap > 80.0 and car.boost_meter > 50.0 and absf(angle) < 0.15))
+	# Overtook the cargo truck (e.g. boosting free of the harpoon): brake and let it pass,
+	# since the gun only fires ahead.
+	var overtook: bool = chase == null and cargo.is_alive() and not harpooned
+	_input.set("touch_gas", not sharp and not too_close and not overtook)
+	_input.set("touch_brake", sharp or (overtook and car.get_speed() > 12.0))
+	_input.set("touch_boost", not overtook and (harpooned or ram or (gap > 80.0 and car.boost_meter > 50.0 and absf(angle) < 0.15)))
 	if car.weapons.special_remaining <= 0.0:
 		var near := 0
 		for b in _mission.bikes:
