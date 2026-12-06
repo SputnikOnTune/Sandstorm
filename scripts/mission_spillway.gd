@@ -19,8 +19,15 @@ const FLOOD_CATCHUP_GAP := 100.0
 const FLOOD_CATCHUP_PER_M := 0.08
 const FLOOD_CATCHUP_MAX := 10.0
 const FLOOD_DAMAGE_PER_SEC := 14.0
-## While you're in the water its front slows to this share, so you can drive back out.
-const FLOOD_SLOW_INSIDE := 0.8
+## Once the water has caught you it loses its push (changed 2026-12-06, playtest:
+## without nitro nobody got out again). Inside, the front moves at this share of
+## your own speed, so driving on always gets you out, nitro or not...
+const FLOOD_SLOW_INSIDE := 0.75
+const FLOOD_CRAWL := 8.0             ## ...but it never quite stops.
+## After it lets go, the wave has spent itself: it starts again at this speed and
+## builds back to full over FLOOD_RECOVER_TIME (no catching up meanwhile).
+const FLOOD_SPENT_SPEED := 30.0
+const FLOOD_RECOVER_TIME := 8.0
 const ARRIVE_MARGIN := 25.0
 const STAR_2_TIME := 63.0
 const STAR_3_TIME := 57.0
@@ -52,6 +59,7 @@ var _base_fog_density: float = 0.006
 var _base_fog_color: Color
 var _next_wave: int = 0
 var _roar: AudioStreamPlayer
+var _recover: float = 0.0          # > 0: the wave is building back up after catching you
 
 
 func _init() -> void:
@@ -93,16 +101,27 @@ func _update_running(delta: float) -> void:
 		_finish(true, "You beat the flood to Holdfast Dam. The reservoir is filling.")
 
 
-## The flood wave speeds up over time, catches up when you're far ahead, and
-## slows while you're in it (so a caught car can still get out).
+## The flood wave speeds up over time and catches up when you're far ahead. Once
+## it has caught you it slows to below your speed, and after you're out it needs
+## a few seconds to build up again: fast for a driver who keeps the nitro going,
+## forgiving for one who got caught.
 func _update_flood(delta: float, s: float) -> void:
-	flood_speed = lerpf(FLOOD_SPEED_START, FLOOD_SPEED_END, clampf(elapsed / FLOOD_RAMP_TIME, 0.0, 1.0))
-	flood_speed += clampf((flood_gap() - FLOOD_CATCHUP_GAP) * FLOOD_CATCHUP_PER_M, 0.0, FLOOD_CATCHUP_MAX)
+	var full := lerpf(FLOOD_SPEED_START, FLOOD_SPEED_END, clampf(elapsed / FLOOD_RAMP_TIME, 0.0, 1.0))
 	if in_flood:
-		flood_speed *= FLOOD_SLOW_INSIDE
+		flood_speed = minf(full, maxf(car.get_speed() * FLOOD_SLOW_INSIDE, FLOOD_CRAWL))
+	elif _recover > 0.0:
+		_recover = maxf(_recover - delta, 0.0)
+		flood_speed = lerpf(FLOOD_SPENT_SPEED, full, 1.0 - _recover / FLOOD_RECOVER_TIME)
+	else:
+		flood_speed = full + clampf((flood_gap() - FLOOD_CATCHUP_GAP) * FLOOD_CATCHUP_PER_M, 0.0, FLOOD_CATCHUP_MAX)
 	flood_progress += flood_speed * delta
 	_flood_wall.global_transform = _flood_transform()
+	var was_in := in_flood
 	in_flood = s < flood_progress
+	if was_in and not in_flood:
+		_recover = FLOOD_RECOVER_TIME
+		banner.emit("Out of the water!", Art.NEON_CYAN)
+	_sweep_bikes()
 	var closeness := clampf(1.0 - flood_gap() / 120.0, 0.0, 1.0)
 	environment.fog_density = 0.05 if in_flood else lerpf(_base_fog_density, 0.015, closeness * closeness)
 	environment.fog_light_color = _base_fog_color.lerp(WATER, closeness)
@@ -114,6 +133,13 @@ func _update_flood(delta: float, s: float) -> void:
 	if in_flood:
 		car.take_damage(FLOOD_DAMAGE_PER_SEC * delta, "flood")
 		car.external_accel += track.right_at(s) * randf_range(-4.0, 4.0)
+
+
+## Bikes the water catches are swept away (they can't chase you through it).
+func _sweep_bikes() -> void:
+	for b in bikes:
+		if b.is_alive() and b.progress < flood_progress - 4.0:
+			b.take_hit(1000.0, b.global_position)
 
 
 ## Mud drags the car back (half as much while the nitro burns).

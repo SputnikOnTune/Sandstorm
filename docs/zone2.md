@@ -123,19 +123,23 @@ The map screen, one road and one town, playable from Cinder Cross.
 | Roads | Stored as map roads between pins (`TradeData.MAP_ROADS`), drivable both ways unless one-way. The Spillway is **one-way** (Sunrise Gate → Holdfast), so there's no way back to zone 1 |
 | **Holdfast Dam** | Brass Covenant town: **Warden Pell**, sluice warden. Makes **steam valves** (base 50), wants **scrap plate** (base 60); **coolant** (base 70) is listed too. The market shows the zone's goods plus whatever you brought. In zone 2 the road panel is **OPEN THE MAP** and there's no Heat (it starts with the new car) |
 | Favour and tribute | The first arrival is Holdfast's favour (your weir refilled its reservoir): a line from Warden Pell, and from then on a valve crate as tribute on every visit |
-| **The Spillway** (≈ 2.5 km, ~57 s) | At GO you blow the old weir; a **flood wave** chases you down the dry riverbed: gorge → drowned town (wrecks) → mudflats (**mud patches**: strong drag, half while the nitro burns) → up to the dam. Mudlark bikes in 4 waves (45 health). The water: **37 → 46.5 m/s** over 25 s, catches up when you're far ahead, 14 damage/s inside, slows to 80% while you're in it |
+| **The Spillway** (≈ 2.5 km, ~57 s) | At GO you blow the old weir; a **flood wave** chases you down the dry riverbed: gorge → drowned town (wrecks) → mudflats (**mud patches**: strong drag, half while the nitro burns) → up to the dam. Mudlark bikes in 4 waves (45 health). The water: **37 → 46.5 m/s** over 25 s, catches up when you're far ahead, 14 damage/s inside. **Once it has caught you** it moves at 75% of your speed (at least 8 m/s), so driving on gets you out, nitro or not; after it lets go it starts again at 30 m/s and needs 8 s to get back to full speed (no catching up meanwhile). Bikes it catches are swept away |
 | Rewards | 120 XMR + 40 (★★) / 80 (★★★); first win +200 (the favour). Stars: ★ reach the dam · ★★ under 1:03 · ★★★ under 0:57 |
 | Prototype | In a zone 2 town with no built road on, the map offers **BACK TO CINDER CROSS (prototype)**, so nobody gets stuck while zone 2 is unfinished |
 
-**Balance (autopilot `tools/spillway_test.gd`, maxed zone 1 car):**
+**Balance (autopilot `tools/spillway_test.gd`; `NO_NITRO=1` never uses the nitro):**
 
 | Car | Result |
 |---|---|
-| Maxed + steam blast | 3/3 won, 49–92 armour left of 160, the flood on your tail (closest gap −9 to 1 m) |
-| Maxed + rockets | 3/3 won, 77–111 armour left |
-| Everything level 2 | 0/2: caught by the water around the middle and drowned |
+| Maxed + steam blast | 2/2 won, 2–3 stars, 144–145 armour left of 160 |
+| Maxed + rockets | won, 3 stars (56.8 s), 136 left |
+| Maxed, **no nitro** | 2/2 won, 1 star (69.9 s): caught, drove back out, 9 flood damage |
+| Everything level 2 | 2/2 won, 2 stars |
+| Everything level 1 | won, 1 star |
 
-The maxed car cruises at about 43 m/s, so the water has to go faster than that by the end: the first values (31 → 38 m/s) were far too slow. The bot drives cleanly; a person loses more armour to mud and wrecks, so this is "hard but fair".
+2026-12-06, playtest: once the water had you, nobody got out again without nitro, and the bikes made it worse. Now it stays just as fast for a driver who keeps ahead of it (the stars still ask for that: 2★ under 63 s, 3★ under 57 s), but getting caught costs time and some armour instead of the run. Earlier, before this change: maxed 3/3 won with 49–92 armour left, level 2 0/2. The maxed car cruises at about 43 m/s, so the water has to go faster than that by the end: the first values (31 → 38 m/s) were far too slow.
+
+A nitro upgrade to buy could come later (the engine upgrade already refills the nitro faster), most likely in the new car's upgrade set.
 
 Not built yet: Rustcradle, Lumen Vault and their roads, the new car and the recycling deal, zone 2 Heat, its own flood sound (reuses the wind loop) and music.
 
