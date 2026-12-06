@@ -10,8 +10,8 @@ var _gs: Node
 func _initialize() -> void:
 	_gs = root.get_node("GameState")
 	var backup := ""
-	if FileAccess.file_exists(_gs.SAVE_PATH):
-		backup = FileAccess.get_file_as_string(_gs.SAVE_PATH)
+	if FileAccess.file_exists(_gs.save_path()):
+		backup = FileAccess.get_file_as_string(_gs.save_path())
 
 	_gs.new_game()
 	_check(_gs.town == "cinder_cross" and _gs.xmr == 100 and _gs.cargo_count() == 0, "new game starts in Cinder Cross with 100 XMR and no cargo")
@@ -184,11 +184,11 @@ func _initialize() -> void:
 
 	# Restore the player's real save.
 	if backup != "":
-		var f := FileAccess.open(_gs.SAVE_PATH, FileAccess.WRITE)
+		var f := FileAccess.open(_gs.save_path(), FileAccess.WRITE)
 		f.store_string(backup)
 		f.close()
 	else:
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(_gs.SAVE_PATH))
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(_gs.save_path()))
 
 	for f in _failures:
 		printerr("FAIL: ", f)

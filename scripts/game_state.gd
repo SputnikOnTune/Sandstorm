@@ -1,10 +1,15 @@
 extends Node
 ## Autoload "GameState": the player's progress between scenes (XMR, scrap,
-## cargo, current town, car armour), saved on the device.
+## cargo, current town, car armour), saved on the device in one of SLOTS save
+## slots. The slot last played is remembered in SETTINGS_PATH.
 
 signal changed
 
-const SAVE_PATH := "user://savegame.json"
+## Number of save slots offered in the menu.
+const SLOTS := 3
+## The single save file of older builds; moved into slot 1 on first start.
+const LEGACY_SAVE_PATH := "user://savegame.json"
+const SETTINGS_PATH := "user://settings.json"
 const START_XMR := 100
 const CARGO_SLOTS := 4
 const BASE_HEALTH := 100.0
@@ -39,10 +44,95 @@ var selected_road: String = ""
 var map_origin: String = ""
 ## Summary of the last road, shown once on arrival (empty = nothing to show).
 var last_arrival: Dictionary = {}
+## The save slot being played (1..SLOTS).
+var slot: int = 1
 
 
 func _ready() -> void:
+	_migrate_legacy_save()
+	slot = _read_last_slot()
 	load_game()
+
+
+# --- Save slots -----------------------------------------------------------------
+
+func slot_path(n: int) -> String:
+	return "user://save_%d.json" % n
+
+
+## The file of the slot being played.
+func save_path() -> String:
+	return slot_path(slot)
+
+
+func slot_exists(n: int) -> bool:
+	return FileAccess.file_exists(slot_path(n))
+
+
+## Makes slot n the one being played (and remembered for CONTINUE). Does not
+## load it: call load_game() or new_game() after.
+func select_slot(n: int) -> void:
+	slot = clampi(n, 1, SLOTS)
+	var f := FileAccess.open(SETTINGS_PATH, FileAccess.WRITE)
+	if f:
+		f.store_string(JSON.stringify({"last_slot": slot}))
+
+
+## Plays slot n: loads it, or starts a new game there if it is empty.
+func play_slot(n: int) -> void:
+	select_slot(n)
+	if not load_game():
+		new_game()
+
+
+## Short summary of a slot for the menu; empty if the slot is free or unreadable.
+func slot_info(n: int) -> Dictionary:
+	if not slot_exists(n):
+		return {}
+	var data = JSON.parse_string(FileAccess.get_file_as_string(slot_path(n)))
+	if not (data is Dictionary):
+		return {"damaged": true}
+	var t: String = data.get("town", TradeData.START_TOWN)
+	var stars := 0
+	var bs = data.get("best_stars", {})
+	if bs is Dictionary:
+		for k in bs:
+			stars += int(bs[k])
+	return {
+		"town": t if TradeData.TOWNS.has(t) else TradeData.START_TOWN,
+		"xmr": int(data.get("xmr", START_XMR)),
+		"heat": int(data.get("heat", 0)),
+		"stars": stars,
+		"trophies": (data.get("trophies", []) as Array).size(),
+		"saved_at": int(data.get("saved_at", 0)),
+	}
+
+
+## Deletes slot n's save. Deleting the slot being played also resets the
+## progress in memory (unsaved), so nothing of it is written back.
+func delete_slot(n: int) -> void:
+	if slot_exists(n):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(slot_path(n)))
+	if n == slot:
+		new_game(false)
+
+
+func _read_last_slot() -> int:
+	if not FileAccess.file_exists(SETTINGS_PATH):
+		return 1
+	var data = JSON.parse_string(FileAccess.get_file_as_string(SETTINGS_PATH))
+	if data is Dictionary:
+		return clampi(int(data.get("last_slot", 1)), 1, SLOTS)
+	return 1
+
+
+func _migrate_legacy_save() -> void:
+	if not FileAccess.file_exists(LEGACY_SAVE_PATH):
+		return
+	if not slot_exists(1):
+		DirAccess.rename_absolute(ProjectSettings.globalize_path(LEGACY_SAVE_PATH), ProjectSettings.globalize_path(slot_path(1)))
+	else:
+		push_warning("Old save file left in place: slot 1 is already used.")
 
 
 func new_game(save := true) -> void:
@@ -69,15 +159,16 @@ func new_game(save := true) -> void:
 
 
 func has_save() -> bool:
-	return FileAccess.file_exists(SAVE_PATH)
+	return slot_exists(slot)
 
 
 func save_game() -> void:
 	var data := {
 		"version": 1, "xmr": xmr, "scrap": scrap, "cargo": cargo, "cargo_slots": cargo_slots,
 		"town": town, "car_health": car_health, "upgrades": upgrades, "owned_specials": owned_specials, "equipped_special": equipped_special, "best_stars": best_stars, "heat": heat, "trophies": trophies, "tribute_ready": tribute_ready, "favours": favours, "last_arrival": last_arrival,
+		"saved_at": int(Time.get_unix_time_from_system()),
 	}
-	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	var f := FileAccess.open(save_path(), FileAccess.WRITE)
 	if f == null:
 		push_warning("Could not save the game: %s" % FileAccess.get_open_error())
 		return
@@ -87,7 +178,7 @@ func save_game() -> void:
 func load_game() -> bool:
 	if not has_save():
 		return false
-	var f := FileAccess.open(SAVE_PATH, FileAccess.READ)
+	var f := FileAccess.open(save_path(), FileAccess.READ)
 	if f == null:
 		return false
 	var data = JSON.parse_string(f.get_as_text())

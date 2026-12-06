@@ -41,8 +41,8 @@ func _initialize() -> void:
 	_skill = float(skill_text) if skill_text != "" else 1.0
 	# Start as a new game in Cinder Cross with 4 crates of jerky; restore the real save afterwards.
 	_gs = root.get_node("GameState")
-	if FileAccess.file_exists(_gs.SAVE_PATH):
-		_save_backup = FileAccess.get_file_as_string(_gs.SAVE_PATH)
+	if FileAccess.file_exists(_gs.save_path()):
+		_save_backup = FileAccess.get_file_as_string(_gs.save_path())
 
 
 ## Set up on the first frame: GameState loads the save in its _ready, after _initialize.
@@ -217,9 +217,9 @@ func _screenshot(name: String) -> void:
 
 func _end(code: int) -> void:
 	if _save_backup != "":
-		var f := FileAccess.open(_gs.SAVE_PATH, FileAccess.WRITE)
+		var f := FileAccess.open(_gs.save_path(), FileAccess.WRITE)
 		f.store_string(_save_backup)
 		f.close()
-	elif FileAccess.file_exists(_gs.SAVE_PATH):
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(_gs.SAVE_PATH))
+	elif FileAccess.file_exists(_gs.save_path()):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(_gs.save_path()))
 	quit(code)
