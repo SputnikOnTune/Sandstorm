@@ -1,6 +1,8 @@
 class_name HealthBar
 extends MeshInstance3D
 ## A small health bar that floats over a big enemy and always faces the camera.
+## It only shows while the enemy is within reach of the player's auto-gun
+## (decided 2026-12-06: bars far down the road were clutter).
 ## One quad with a shader: dark back, coloured fill (green → yellow → red), thin
 ## border. It's drawn over the fog so it stays readable in the sandstorm.
 
@@ -46,6 +48,9 @@ static var _shader: Shader
 var _mat: ShaderMaterial
 var _shown_fill: float = 1.0
 var _flash: float = 0.0
+## Set when the enemy is wrecked: never shown again.
+var gone: bool = false
+var _car: Car = null
 
 
 ## `width` in metres; the bar is 1/8 as tall.
@@ -64,6 +69,16 @@ func setup(width: float) -> void:
 	sorting_offset = 10.0   # draw after the dust and smoke around it
 
 
+## Within the player's auto-gun range (no player car, e.g. in the test arena: always).
+func _in_reach() -> bool:
+	if _car == null or not is_instance_valid(_car):
+		_car = get_tree().get_first_node_in_group("player_car") as Car
+		if _car == null:
+			return true
+	var reach: float = _car.weapons.gun_range if _car.weapons != null else 60.0
+	return (get_parent() as Node3D).global_position.distance_to(_car.model.global_position) <= reach
+
+
 func set_fill(share: float) -> void:
 	share = clampf(share, 0.0, 1.0)
 	if share < _shown_fill:
@@ -73,6 +88,7 @@ func set_fill(share: float) -> void:
 
 
 func _process(delta: float) -> void:
+	visible = not gone and _in_reach()
 	if _flash > 0.0:
 		_flash = maxf(0.0, _flash - delta * 6.0)
 		_mat.set_shader_parameter("flash", _flash)
