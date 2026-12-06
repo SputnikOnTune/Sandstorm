@@ -1,6 +1,6 @@
 # Wasteland – Game Design Document
 
-_Last updated: 2026-12-05_
+_Last updated: 2026-12-06_
 
 ## Vision
 A 3D post-apocalyptic **arcade vehicle-combat** game. The setting is Mad Max mixed with steampunk (brass, steam, hand-built machines) and cyberpunk (neon, implants, drones, corporate ruins). Players pay with **XMR**, a fictional in-game currency styled after Monero (no real cryptocurrency).
@@ -35,6 +35,11 @@ Engine: **Godot 4** (decided 2026-12-03, see `docs/engine-comparison.md`). Mobil
 | Mission 1: vehicle health | The player's vehicle has health; if it is wrecked, the mission is lost |
 | Mission 1: length | Short for mobile, about 1–1.5 min |
 | Mission 1: stars | ★ win · ★★ all escorts destroyed · ★★★ finish under the target time |
+| Story ending | **None yet** (2026-12-06): the story keeps going, no final choice |
+| Factions | The player makes every faction a bit better off, **equally** (2026-12-06) |
+| Tribute | After Gearjaw every town pays its saviour **one free crate of its product per visit** (2026-12-06, built for zone 1) |
+| Zone 2 | **Open map**, travel to any town; every road stays **hard** (2026-12-06, Later) |
+| Zone 2 car | A new car that **starts at the maxed zone 1 stats**, upgradable again, **cargo from 4 crates** (2026-12-06, Later) |
 
 ## Core Loop (MVP)
 Drive out → fight raiders and collect scrap → return to town → sell for XMR → upgrade the vehicle → unlock more dangerous areas.
@@ -51,6 +56,7 @@ _With towns (MVP, decided 2026-12-03):_ buy the local product → drive the miss
 - MVP: **one desert zone** with a hub town plus several mission tracks.
   - **Replaced (2026-12-03):** instead of one hub town, the MVP has 3 towns on a fixed loop; every mission is the road to the next town.
 - Towns and lore: see `docs/lore.md`.
+- **Zone 2** (Later, decided 2026-12-06): past the Sunrise Gate, an **open map** instead of the fixed loop; three towns (one per faction), hard roads both ways, a new car. Draft: `docs/zone2.md`.
 - Starting factions: Rustborn (scrap-gang nomads), Brass Covenant (steam-engineering guild, controls water), Neon Remnant (ex-corporate survivors), Ghost Drones (autonomous machines).
 
 ## Missions
@@ -175,6 +181,7 @@ Everything maxed costs about 5,600 XMR (racks: 6 × 100), which is several laps 
 **Balance (autopilot, everything maxed):** all three missions become easy (Mission 1 won in 35–49 s, the tanker and storm always ★★★). That's intended as the end state of the first lap. Next: harder missions for a fully upgraded car, see the proposal in `docs/endgame.md`.
 
 **Enemy health bars (decided 2026-12-05):** bigger enemies (60+ health: escort and cargo trucks, siphon raiders, Ghost Drones) show a small health bar over them, green → yellow → red, flashing white on a hit. Bikes don't (they die fast, and the bars would clutter the screen).
+**Tribute (decided and built 2026-12-06):** once you've broken Gearjaw you're the Gearbreaker, and every arrival in a town leaves **one free crate of its product** at the market (button *TAKE IT*, waits until you have room, one per visit). Details: `docs/zone2.md`.
 **Heat (decided 2026-12-05, built):** every finished lap of the loop (arriving back in Cinder Cross) raises Heat by 1, up to 3. Per level: enemies +20% health and +10% damage, a few more enemies per road, and rewards (scrap and XMR bonus) +25%. Details and the table: `docs/endgame.md`.
 
 ## Out of Scope (MVP)
@@ -188,4 +195,5 @@ Everything maxed costs about 5,600 XMR (racks: 6 × 100), which is several laps 
 ## Open Questions
 1. Mission 1 balance after a human playtest: turret damage, harpoon, 3-star time.
 2. Auto-gun strength: trucks now take 50% gun damage. Is that enough, or should the gun itself be weaker?
-3. A harder second lap of the loop ("upgrades unlock harder missions"): once the car is upgraded the missions get easy. **Proposal (2026-12-05), see `docs/endgame.md`:** (A) *Heat*: each lap makes the three roads harder and pay more (**decided and built 2026-12-05**); (B) the gate road **"Breaking Gearjaw"**: one very hard road through the Rustborn fortress, only beatable with an almost maxed car (armour, engine and gun/rockets are each tested in one part, with a boss train "Old Mother" at the end); (C) zone 2 behind it (Later). B and C are not decided yet.
+3. A harder second lap of the loop ("upgrades unlock harder missions"): once the car is upgraded the missions get easy. **Proposal (2026-12-05), see `docs/endgame.md`:** (A) *Heat*: each lap makes the three roads harder and pay more (**decided and built 2026-12-05**); (B) the gate road **"Breaking Gearjaw"**: one very hard road through the Rustborn fortress, only beatable with an almost maxed car (armour, engine and gun/rockets are each tested in one part, with a boss train "Old Mother" at the end); (C) zone 2 behind it (Later). B is built (`docs/gearjaw.md`). C: open map, new car, no ending yet (decided 2026-12-06), see `docs/zone2.md`.
+4. Zone 2: the old car when you buy the new one (trade-in or garage)? Back to zone 1 or one-way? Heat in zone 2? See `docs/zone2.md`.

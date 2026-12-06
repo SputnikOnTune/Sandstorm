@@ -27,6 +27,8 @@ var best_stars: Dictionary = {}     # road town id -> best stars
 var heat: int = 0
 ## Trophies won (e.g. "old_mother" for beating Gearjaw); shown on the car.
 var trophies: Array[String] = []
+## A free crate of the town's product waits at the market (the saviour's tribute).
+var tribute_ready: bool = false
 ## The road chosen in town: "" = the loop road, or a TradeData.SIDE_ROADS id. Not saved.
 var selected_road: String = ""
 ## Summary of the last road, shown once on arrival (empty = nothing to show).
@@ -50,6 +52,7 @@ func new_game(save := true) -> void:
 	best_stars = {}
 	heat = 0
 	trophies = []
+	tribute_ready = false
 	selected_road = ""
 	last_arrival = {}
 	if save:
@@ -64,7 +67,7 @@ func has_save() -> bool:
 func save_game() -> void:
 	var data := {
 		"version": 1, "xmr": xmr, "scrap": scrap, "cargo": cargo, "cargo_slots": cargo_slots,
-		"town": town, "car_health": car_health, "upgrades": upgrades, "owned_specials": owned_specials, "equipped_special": equipped_special, "best_stars": best_stars, "heat": heat, "trophies": trophies, "last_arrival": last_arrival,
+		"town": town, "car_health": car_health, "upgrades": upgrades, "owned_specials": owned_specials, "equipped_special": equipped_special, "best_stars": best_stars, "heat": heat, "trophies": trophies, "tribute_ready": tribute_ready, "last_arrival": last_arrival,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f == null:
@@ -110,6 +113,7 @@ func load_game() -> bool:
 	trophies = []
 	for t in data.get("trophies", []):
 		trophies.append(String(t))
+	tribute_ready = bool(data.get("tribute_ready", false))
 	selected_road = ""
 	last_arrival = data.get("last_arrival", {})
 	changed.emit()
@@ -288,6 +292,39 @@ func has_trophy(id: String) -> bool:
 	return trophies.has(id)
 
 
+# --- Tribute -----------------------------------------------------------------
+
+## The towns call you their saviour once you've broken Gearjaw.
+func is_saviour() -> bool:
+	return has_trophy(TradeData.SAVIOUR_TROPHY)
+
+
+## The good the current town pays its tribute in (what it makes).
+func tribute_good() -> String:
+	return TradeData.TOWNS[town]["makes"]
+
+
+func can_take_tribute() -> bool:
+	return tribute_ready and cargo_count() < cargo_slots
+
+
+## Load the free crate onto the car. One per visit.
+func take_tribute() -> bool:
+	if not can_take_tribute():
+		return false
+	var good := tribute_good()
+	cargo[good] = crates_of(good) + 1
+	tribute_ready = false
+	_changed()
+	return true
+
+
+## On arrival in a town: a new tribute waits (an untaken one from the last town is gone).
+func _arrive_tribute() -> bool:
+	tribute_ready = is_saviour()
+	return tribute_ready
+
+
 ## Break `count` random crates in `goods` (weighted by how many of each good
 ## there are). Returns the good ids that broke.
 static func break_crates(goods: Dictionary, count: int) -> Array[String]:
@@ -335,6 +372,7 @@ func complete_road(result: Dictionary) -> void:
 		"time": float(result.get("time", 0.0)), "crates_lost": result.get("crates_lost", []),
 		"heat_up": _lap_finished() if on_loop else false,
 		"trophy": trophy if new_trophy else "",
+		"tribute": _arrive_tribute(),
 	}
 	_changed()
 
@@ -353,6 +391,7 @@ func skip_road() -> void:
 	last_arrival = {"road": road["name"], "from": town, "skipped": true}
 	town = road["to"]
 	last_arrival["heat_up"] = _lap_finished()
+	last_arrival["tribute"] = _arrive_tribute()
 	_changed()
 
 

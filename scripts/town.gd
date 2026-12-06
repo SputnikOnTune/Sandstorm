@@ -12,6 +12,9 @@ var _xmr_label: Label
 var _cargo_label: Label
 var _scrap_label: Label
 var _scrap_button: Button
+var _tribute_row: HBoxContainer
+var _tribute_label: Label
+var _tribute_button: Button
 var _armour_bar: ProgressBar
 var _armour_label: Label
 var _repair_button: Button
@@ -168,6 +171,18 @@ func _market_panel() -> Control:
 		grid.add_child(buy)
 		grid.add_child(sell)
 		_rows[good_id] = {"have": have, "buy": buy, "sell": sell}
+
+	# The saviour's tribute: one free crate of the town's product per visit.
+	_tribute_row = HBoxContainer.new()
+	_tribute_row.add_theme_constant_override("separation", 14)
+	_market_box.add_child(_tribute_row)
+	_tribute_label = _label("", 18, _town["accent"].lightened(0.3))
+	_tribute_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_tribute_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_tribute_row.add_child(_tribute_label)
+	_tribute_button = _button("TAKE IT", func() -> void: GameState.take_tribute(); Sfx.play("coins"))
+	_tribute_button.custom_minimum_size = Vector2(190, BUTTON_H)
+	_tribute_row.add_child(_tribute_button)
 
 	var scrap_row := HBoxContainer.new()
 	scrap_row.add_theme_constant_override("separation", 14)
@@ -396,6 +411,12 @@ func _refresh() -> void:
 		b.text = "MAX" if price < 0 else "BUY  %d XMR" % price
 		b.disabled = not GameState.can_buy_upgrade(id)
 	_scrap_button.disabled = GameState.scrap <= 0
+	_tribute_row.visible = GameState.tribute_ready
+	if GameState.tribute_ready:
+		var good: String = TradeData.GOODS[GameState.tribute_good()]["name"]
+		var full := not GameState.can_take_tribute()
+		_tribute_label.text = "Tribute for the Gearbreaker: 1 free crate of %s.%s" % [good, "  Make room on the car first." if full else ""]
+		_tribute_button.disabled = full
 	_refresh_east_road()
 	# Max first: a ProgressBar clamps the value to the current max (a new armour plate showed as damage).
 	_armour_bar.max_value = GameState.max_health()
@@ -428,6 +449,8 @@ func _show_arrival() -> void:
 			lines.append("Crates broken on the road: %d (%s)" % [lost.size(), ", ".join(names)])
 	if String(a.get("trophy", "")) == "old_mother":
 		lines.append("You broke Gearjaw! Old Mother's skull is bolted to your bonnet.")
+	if a.get("tribute", false):
+		lines.append("%s: \"%s\" A free crate of %s waits at the market." % [_town["trader"], _town["tribute"], TradeData.GOODS[GameState.tribute_good()]["name"]])
 	if a.get("heat_up", false):
 		var h := GameState.heat_info()
 		lines.append("You closed the loop. HEAT %d (%s): %s Enemies are tougher from now on, rewards +%d%%." % [GameState.heat, h["name"], h["desc"], int(round((float(h["reward"]) - 1.0) * 100.0))])

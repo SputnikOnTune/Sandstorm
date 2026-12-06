@@ -24,6 +24,10 @@ const SCRAP_PRICE := 1
 ## XMR per point of armour repaired.
 const REPAIR_PRICE := 0.5
 
+## Holding this trophy (Old Mother's skull) makes you the towns' saviour: each
+## arrival in a town leaves one free crate of its product for you (the tribute).
+const SAVIOUR_TROPHY := "old_mother"
+
 const TOWNS := {
 	"cinder_cross": {
 		"name": "Cinder Cross", "faction": "Neutral crossroads market",
@@ -33,6 +37,7 @@ const TOWNS := {
 			"Chips, love. Bring me chips and I'll light this whole crossing up.",
 			"Jerky's fresh. Well. Fresh-ish.",
 		],
+		"tribute": "No road fees since Hinge fell, love. One crate's on the house for the Gearbreaker.",
 		"color": Color("6b4a2f"), "accent": Color("b5a642"),
 	},
 	"sump_city": {
@@ -43,6 +48,7 @@ const TOWNS := {
 			"Water at guild rate. Food at a premium. The pump crews must eat.",
 			"By valve and gauge, state your business.",
 		],
+		"tribute": "The pumps run without raids now. The guild logs one barrel as \"debt of honour\".",
 		"color": Color("4a4426"), "accent": Color("b87333"),
 	},
 	"static_mile": {
@@ -53,6 +59,7 @@ const TOWNS := {
 			"Liquid assets, finally. I can offer a very competitive chip rate.",
 			"Welcome to Static Mile. Please enjoy our complimentary neon.",
 		],
+		"tribute": "Our water arrives on time now. Please accept this complimentary loyalty allocation.",
 		"color": Color("2a2233"), "accent": Color("ff2e88"),
 	},
 }

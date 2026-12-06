@@ -65,6 +65,33 @@ func _initialize() -> void:
 	_check(_gs.heat == 3 and not _gs.last_arrival.get("heat_up", false), "Heat stops at 3")
 	_gs.town = "static_mile"
 
+	# Tribute: after breaking Gearjaw, each arrival leaves one free crate of the town's product.
+	_check(not _gs.tribute_ready and not _gs.last_arrival.get("tribute", false), "no tribute before Gearjaw")
+	var saved_cargo: Dictionary = _gs.cargo.duplicate()
+	_gs.trophies.append(TradeData.SAVIOUR_TROPHY)
+	_gs.skip_road()
+	_check(_gs.tribute_ready and _gs.last_arrival.get("tribute", false) and _gs.tribute_good() == "jerky", "saviour arrives in Cinder Cross: a jerky crate waits")
+	var jerky_before: int = _gs.crates_of("jerky")
+	var xmr_tribute: int = _gs.xmr
+	_check(_gs.take_tribute() and _gs.crates_of("jerky") == jerky_before + 1 and _gs.xmr == xmr_tribute, "take the tribute: one free crate")
+	_check(not _gs.take_tribute(), "only one tribute crate per visit")
+	_gs.town = "static_mile"
+	_gs.skip_road()
+	_gs.cargo = {"water": _gs.cargo_slots}
+	_check(_gs.tribute_ready and not _gs.can_take_tribute(), "a full car can't take the tribute yet")
+	_gs.cargo = {}
+	_check(_gs.take_tribute(), "after making room, the tribute is still there")
+	_gs.save_game()
+	_gs.tribute_ready = true
+	_gs.save_game()
+	_gs.tribute_ready = false
+	_gs.load_game()
+	_check(_gs.tribute_ready, "an untaken tribute survives save / load")
+	_gs.trophies.clear()
+	_gs.tribute_ready = false
+	_gs.cargo = saved_cargo
+	_gs.town = "static_mile"
+
 	# Upgrades.
 	_gs.xmr = 2000
 	_check(_gs.upgrade_price("armour") == 150, "armour level 1 costs 150")
