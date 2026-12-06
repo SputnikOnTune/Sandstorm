@@ -127,6 +127,11 @@ Rejected: "fuel running out" missions. Do not propose them again.
 - **Holdfast Dam** (Brass Covenant, Warden Pell): valves cheap, scrap plate wanted. First arrival = its favour, then tribute on every visit.
 - Build notes and balance: `docs/zone2.md`.
 
+### Zone 2 – "The Slag Run" (built 2026-12-06)
+- **Road:** Holdfast Dam → Rustcradle (one direction so far). A clan duel against **the Smelter**, Rustcradle's champion war rig, through the old foundry's slag field: slag pools, slag geysers, slag poured from gantries, clan buggies. Tests the **armour**.
+- **Win:** reach Rustcradle before the Smelter (or wreck it, then drive in). **Lose:** wrecked, or the Smelter gets there first.
+- **Rustcradle** (free Rustborn clans, Gristle): scrap plate cheap, coolant wanted. Favour on the first arrival, then tribute.
+
 ## Prototype
 - **Prototype 1 – driving & combat feel** (MVP spike): arcade car, touch controls, chase camera, auto-gun, boost, ramming, steam blast, dummy targets. See `docs/prototype.md`. Playtested 2026-12-03: driving feels good; the auto-gun may be too strong.
 - **Mission 1** first playable build: see `docs/mission1.md`.

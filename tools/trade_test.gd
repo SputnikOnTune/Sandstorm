@@ -116,10 +116,20 @@ func _initialize() -> void:
 	_gs.favours.clear()
 	_gs.load_game()
 	_check(_gs.favours.has("holdfast_dam") and _gs.town == "holdfast_dam", "favours and the zone 2 town survive save / load")
+	# The Slag Run, Holdfast Dam -> Rustcradle (built one way so far).
+	_check(TradeData.map_road_built("slag_run", "holdfast_dam") and not TradeData.map_road_built("slag_run", "rustcradle"), "the Slag Run is built from Holdfast, not back yet")
+	_check(TradeData.map_roads_from("rustcradle").has("slag_run"), "the way back is still drawn on the map")
+	_check(TradeData.price("rustcradle", "plate") == 30 and TradeData.price("rustcradle", "coolant") == 140, "plate cheap in Rustcradle (30), coolant wanted (140)")
+	_gs.select_map_road("slag_run", "holdfast_dam")
+	var slag: Dictionary = _gs.current_road()
+	_check(slag["to"] == "rustcradle" and slag["scene"] == "res://scenes/mission_slag_run.tscn", "the Slag Run leads to Rustcradle")
+	_gs.complete_road({"scrap": 10, "xmr_bonus": 0, "stars": 1, "time": 70.0, "car_health": 100.0, "cargo": {}})
+	_check(_gs.town == "rustcradle" and _gs.favours.has("rustcradle") and _gs.tribute_good() == "plate", "arrive in Rustcradle: favour done, a plate crate as tribute")
 	_gs.prototype_back_to_zone1()
 	_check(_gs.town == "cinder_cross" and not _gs.tribute_ready, "prototype: back to Cinder Cross from zone 2")
 	_gs.favours.clear()
 	_gs.best_stars.erase("spillway")
+	_gs.best_stars.erase("slag_run")
 	_gs.trophies.clear()
 	_gs.tribute_ready = false
 	_gs.cargo = saved_cargo

@@ -117,7 +117,7 @@ After every mission the player arrives in a different town (decided 2026-12-03).
 - **Ghost Drones in the storm:** they ride the storm front like gulls behind a ship, dropping charges on anything that moves through "company property". Nobody knows whose company.
 
 ## Zone 2 (past the Sunrise Gate)
-_Built so far: Holdfast Dam and the Spillway (2026-12-06). Rustcradle, Lumen Vault and their roads are drafts in `docs/zone2.md`._
+_Built so far: Holdfast Dam, the Spillway, the Slag Run and Rustcradle (2026-12-06). Lumen Vault and its roads are drafts in `docs/zone2.md`._
 
 ### Holdfast Dam
 - **Pitch:** the Brass Covenant's mother house: a cracked pre-Collapse dam holding back the last river, its reservoir half empty.
@@ -132,6 +132,20 @@ _Built so far: Holdfast Dam and the Spillway (2026-12-06). Rustcradle, Lumen Vau
 - **The old weir:** a broken pre-Collapse weir upstream, jammed shut for twenty years, so the river never reached Holdfast.
 - **The Spillway:** the dry riverbed from the Sunrise Gate down to the dam: a gorge, a **drowned town** silted up to its windows, the **mudflats**, then the concrete approach. When the weir blows, the river comes back all at once.
 - **Mudlarks:** scavengers who strip the drowned town on bikes. Zone 2 Rustborn, owing nothing to Hinge.
+
+### Rustcradle
+- **Pitch:** a scrapyard camp of free Rustborn clans who never bowed to Hinge. Everything in it was a car once, or will be.
+- **Look:** walls of beaten scrap, gate towers of stacked wrecks, a crane with a car on its hook, orange clan banners.
+- **Motivation:** stay free, and stay the best mechanics east of the Sunrise Gate.
+- **Makes:** scrap plate. **Wants:** coolant (for the welding rigs).
+- **Trader:** **Gristle**, clan mechanic, who never throws a bolt away.
+  _"Never throw a bolt away. Everything's a car, if you wait long enough."_
+- **Clan rule:** nobody drives into Rustcradle who hasn't beaten the clans' champion on the Slag Run. **Favour:** you beat the Smelter. _"The clans don't bow to anyone, but they'll make room for you."_ From then on Rustcradle pays tribute.
+
+### The Slag Run and the Smelter
+- **The Slag Run:** the road from Holdfast to Rustcradle through a pre-Collapse foundry's slag field: causeways between pools that still glow, vents that spit molten slag, and the old foundry, where the clans keep the pouring gantries going for the duel.
+- **The Smelter:** the clans' champion war rig: a heavy rig with a crucible of molten slag on its back and plough blades on both sides. It drives through the slag as if it were sand, swings its weight into rivals, and tips slag in front of anyone behind it.
+- **Clan buggies:** orange open buggies with roll cages; their job in the duel is to put you in the slag.
 
 ## Rustborn siphon raiders
 - **Pitch:** Rustborn buggies with a pump drum and a hose spike, built to drink a tanker dry on the move.
@@ -149,6 +163,6 @@ One line of function plus one line of flavour each.
 | **Glowchips** | Static Mile | Cinder Cross | Reflashed circuit boards. _Still faintly warm, still faintly humming a corporate jingle._ |
 | **Scrap** | Wrecked vehicles (missions) | Everywhere | Twisted metal, pipes and parts. _Somebody's car, once._ |
 | **Steam valves** | Holdfast Dam | (zone 2, not yet) | Guild-cast brass valves. _Each one stamped with Holdfast's dam sigil._ |
-| **Scrap plate** | (Rustcradle, not built) | Holdfast Dam | Hammered armour plate. _Beaten flat from wrecks; you can still see the old paint._ |
-| **Coolant** | (Lumen Vault, not built) | (zone 2, not yet) | Sealed coolant canisters. _Glows blue. Don't drink it, whatever anyone tells you._ |
+| **Scrap plate** | Rustcradle | Holdfast Dam | Hammered armour plate. _Beaten flat from wrecks; you can still see the old paint._ |
+| **Coolant** | (Lumen Vault, not built) | Rustcradle | Sealed coolant canisters. _Glows blue. Don't drink it, whatever anyone tells you._ |
 | **Rocket launcher** (car equipment, 500 XMR) | Any workshop | — | Fires a homing rocket at your target, full damage even on armoured trucks. _Rustborn-made, Covenant-fused. Mostly reliable._ |

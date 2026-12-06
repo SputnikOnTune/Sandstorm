@@ -26,7 +26,7 @@ signal wrecked
 @export var max_health: float = 100.0
 ## Multiplies damage from enemies and their traps (Heat). Not the storm or your own rams.
 var enemy_damage_factor: float = 1.0
-const NOT_ENEMY_DAMAGE := ["storm", "smoke", "flood", "ramming", "other"]
+const NOT_ENEMY_DAMAGE := ["storm", "smoke", "flood", "slag", "geyser", "ramming", "other"]
 @export var ram_min_speed: float = 8.0   ## m/s needed for a ram to count.
 @export var ram_damage_per_speed: float = 2.0
 @export var ram_self_damage_per_speed: float = 0.15

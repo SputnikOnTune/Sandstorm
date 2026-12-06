@@ -160,7 +160,9 @@ func _select(id: String) -> void:
 	_desc.text = r["desc"]
 	var best := int(GameState.best_stars.get(id, 0))
 	_stars.text = ("Best: " + "★".repeat(best) + "☆".repeat(3 - best)) if best > 0 else ""
-	if not built:
+	if not built and r.get("built_one_way", false) and TradeData.map_road_built(id, r["from"]):
+		_warn.text = "Only built from %s so far. The way back comes later." % TradeData.town_name(r["from"])
+	elif not built:
 		_warn.text = "This road isn't built yet."
 	elif _here == TradeData.ENTRY_NODE:
 		_warn.text = "No road leads back to Cinder Cross yet. Once you're through, you stay out here."
@@ -223,7 +225,7 @@ class MapView extends Control:
 				draw_line(a, b, col, 6.0)
 			else:
 				draw_dashed_line(a, b, col, 4.0, 16.0)
-			if r.get("one_way", false):
+			if r.get("one_way", false) or (built and r.get("built_one_way", false)):
 				var dir := (b - a).normalized()
 				var tip := a + (b - a) * 0.75
 				draw_colored_polygon(PackedVector2Array([tip + dir * 14.0, tip - dir * 8.0 + dir.orthogonal() * 10.0, tip - dir * 8.0 - dir.orthogonal() * 10.0]), col)
