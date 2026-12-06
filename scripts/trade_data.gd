@@ -100,12 +100,13 @@ const ROADS := {
 
 const START_TOWN := "cinder_cross"
 
-## Extra roads off the loop (docs/gearjaw.md). Keyed by road id. "from": the town
-## it starts in; "to": where you arrive (Gearjaw leads back to Cinder Cross until
-## zone 2 exists); "min_heat": unlocked once Heat is at least this (after the first lap).
+## Extra roads off the loop (docs/gearjaw.md). Keyed by road id. "from": the towns
+## it starts in; "to": where you arrive ("" = back in the town you set off from);
+## "min_heat": unlocked once Heat is at least this (after the first lap).
+## Gearjaw can be driven from every zone 1 town (decided 2026-12-06).
 const SIDE_ROADS := {
 	"gearjaw": {
-		"from": "cinder_cross", "to": "cinder_cross", "min_heat": 1,
+		"from": ["cinder_cross", "sump_city", "static_mile"], "to": "", "min_heat": 1,
 		"name": "Mission 4: Breaking Gearjaw", "scene": "res://scenes/mission_gearjaw.tscn",
 	},
 }

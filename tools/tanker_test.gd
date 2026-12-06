@@ -22,6 +22,10 @@ func _initialize() -> void:
 	_gs = root.get_node("GameState")
 	if FileAccess.file_exists(_gs.SAVE_PATH):
 		_save_backup = FileAccess.get_file_as_string(_gs.SAVE_PATH)
+
+
+## Set up on the first frame: GameState loads the save in its _ready, after _initialize.
+func _setup() -> void:
 	_gs.new_game(false)
 	_gs.town = "sump_city"
 	_gs.cargo = {"water": 4}
@@ -69,6 +73,9 @@ func _on_state(state: int) -> void:
 
 func _process(delta: float) -> bool:
 	_frame += 1
+	if _mission == null:
+		_setup()
+		return false
 	if _mission.state != 1:
 		return false
 	if _mission.elapsed > MAX_SECONDS:

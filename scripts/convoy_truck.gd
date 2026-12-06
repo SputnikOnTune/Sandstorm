@@ -105,7 +105,7 @@ func _physics_process(delta: float) -> void:
 		speed = move_toward(speed, 0.0, 10.0 * delta)
 		progress += speed * delta
 		var side := signf(base_lane) if base_lane != 0.0 else 1.0
-		_lane = move_toward(_lane, side * (Track.WIDTH * 0.5 - 2.5), 4.0 * delta)
+		_lane = move_toward(_lane, side * (track.width_at(progress) * 0.5 - 2.5), 4.0 * delta)
 	global_transform = track.transform_at(progress, _lane, HEIGHT)
 	velocity = (global_position - old) / delta if delta > 0.0 else Vector3.ZERO
 

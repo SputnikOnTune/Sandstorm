@@ -10,13 +10,15 @@ const WIDTH := 24.0
 const WALL_STEP := 12.0
 const WALL_THICKNESS := 1.6
 const ROAD_STEP := 4.0
+## A section with its own "width" flares out to it (or narrows) over this many metres.
+const WIDTH_TAPER := 50.0
 ## Collision walls are at least this tall, even where the visible wall is low,
 ## so the car can't be knocked over a barrier.
 const MIN_COLLISION_HEIGHT := 8.0
 
 var curve: Curve3D
 var length: float = 0.0
-## {name, start, end, wall_height, wall_color, road_color, stripes}
+## {name, start, end, wall_height, wall_color, road_color, stripes, width}
 var sections: Array[Dictionary] = []
 ## {center: Vector3, radius: float}
 var shortcut_zones: Array[Dictionary] = []
@@ -26,7 +28,7 @@ var _rng := RandomNumberGenerator.new()
 
 ## points: centre line (y = 0). section_defs: dictionaries with "name",
 ## "until" (index of the point where the section ends), "wall_height",
-## "wall_color", "road_color" and optional "stripes".
+## "wall_color", "road_color" and optional "stripes" and "width" (default WIDTH).
 func setup(points: PackedVector3Array, section_defs: Array[Dictionary], zones: Array[Dictionary]) -> void:
 	_rng.seed = 11
 	curve = Curve3D.new()
@@ -84,6 +86,21 @@ func lane_of(pos: Vector3, progress: float) -> float:
 	return (pos - point_at(progress)).dot(right_at(progress))
 
 
+## Road width at this point: the section's "width" (default WIDTH), blended
+## from the previous section's over the first WIDTH_TAPER metres.
+func width_at(progress: float) -> float:
+	for i in sections.size():
+		var section: Dictionary = sections[i]
+		if progress < float(section["end"]) or i == sections.size() - 1:
+			var w := float(section.get("width", WIDTH))
+			if i == 0:
+				return w
+			var w0 := float(sections[i - 1].get("width", WIDTH))
+			var t := clampf((progress - float(section["start"])) / WIDTH_TAPER, 0.0, 1.0)
+			return lerpf(w0, w, t)
+	return WIDTH
+
+
 func section_at(progress: float) -> Dictionary:
 	for section in sections:
 		if progress < float(section["end"]):
@@ -93,7 +110,7 @@ func section_at(progress: float) -> Dictionary:
 
 ## A point beside the track, outside the walls (side: -1 left, 1 right).
 func beside(progress: float, side: float, extra: float) -> Vector3:
-	return point_at(progress) + right_at(progress) * side * (WIDTH * 0.5 + WALL_THICKNESS + extra)
+	return point_at(progress) + right_at(progress) * side * (width_at(progress) * 0.5 + WALL_THICKNESS + extra)
 
 
 func in_shortcut(pos: Vector3) -> bool:
@@ -114,10 +131,12 @@ func _build_road() -> void:
 		var end: float = section["end"]
 		while s < end:
 			var sn := minf(s + ROAD_STEP, end)
-			var l0 := point_at(s) - right_at(s) * WIDTH * 0.5 + Vector3.UP * 0.03
-			var r0 := point_at(s) + right_at(s) * WIDTH * 0.5 + Vector3.UP * 0.03
-			var l1 := point_at(sn) - right_at(sn) * WIDTH * 0.5 + Vector3.UP * 0.03
-			var r1 := point_at(sn) + right_at(sn) * WIDTH * 0.5 + Vector3.UP * 0.03
+			var h0 := width_at(s) * 0.5
+			var h1 := width_at(sn) * 0.5
+			var l0 := point_at(s) - right_at(s) * h0 + Vector3.UP * 0.03
+			var r0 := point_at(s) + right_at(s) * h0 + Vector3.UP * 0.03
+			var l1 := point_at(sn) - right_at(sn) * h1 + Vector3.UP * 0.03
+			var r1 := point_at(sn) + right_at(sn) * h1 + Vector3.UP * 0.03
 			for v in [l0, r0, l1, r0, r1, l1]:
 				st.add_vertex(v)
 			s = sn
@@ -158,9 +177,8 @@ func _build_walls() -> void:
 			var sn := minf(s + WALL_STEP, end)
 			if sn - s > 1.0:
 				for side: float in [-1.0, 1.0]:
-					var offset := side * (WIDTH * 0.5 + WALL_THICKNESS * 0.5)
-					var a := point_at(s) + right_at(s) * offset
-					var b := point_at(sn) + right_at(sn) * offset
+					var a := point_at(s) + right_at(s) * side * (width_at(s) * 0.5 + WALL_THICKNESS * 0.5)
+					var b := point_at(sn) + right_at(sn) * side * (width_at(sn) * 0.5 + WALL_THICKNESS * 0.5)
 					var mid := (a + b) * 0.5
 					if in_shortcut(mid):
 						continue

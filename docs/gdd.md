@@ -118,6 +118,7 @@ Rejected: "fuel running out" missions. Do not propose them again.
 - **Parts:** The Killing Floor (wall mortars, bike swarms, a closing gate: **armour**) → The Furnace Gate (smoke wall, flame gates: **engine**) → Old Mother, the warlord's 3-car land-train, to the Sunrise Gate (**firepower**).
 - **Decided 2026-12-05:** no checkpoint (restart the whole road) · after the win: back to **Cinder Cross** (zone 2 later) · unlocked **after the first lap** (Heat 1+). Chosen in Cinder Cross on the **EAST ROAD** tab, with a readiness check.
 - Rewards: 600 XMR and Old Mother's skull on the bonnet for the first win, 150 XMR after that. Doesn't count as a lap (no Heat).
+- **Changed 2026-12-06 (playtest: Old Mother always got away):** drivable from **every zone 1 town** (back to the town you started in) · the Iron Mile is **twice as wide** and **about 20% longer** · 3 stars under 2:45.
 - Design, build notes and balance: `docs/gearjaw.md`.
 
 ### Zone 2 – "The Spillway" (first slice built 2026-12-06)

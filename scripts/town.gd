@@ -342,7 +342,7 @@ func _refresh_east_road() -> void:
 	var unlocked := GameState.side_road_unlocked(road_id)
 	_east_button.disabled = not unlocked
 	if not unlocked:
-		_east_note.text = "Ma Tallow won't tell you the way yet. Drive the whole loop once first."
+		_east_note.text = "Nobody will tell you the way yet. Drive the whole loop once first."
 	elif GameState.has_trophy("old_mother"):
 		_east_note.text = "You broke Gearjaw once. Hinge has rebuilt Old Mother. (Win again: 150 XMR)"
 	else:

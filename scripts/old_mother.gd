@@ -154,7 +154,7 @@ func _physics_process(delta: float) -> void:
 	var old := global_position
 	if not _alive:
 		_current_speed = move_toward(_current_speed, 0.0, 6.0 * delta)
-		_lane = move_toward(_lane, Track.WIDTH * 0.5 - 2.5, 3.0 * delta)
+		_lane = move_toward(_lane, track.width_at(progress) * 0.5 - 2.5, 3.0 * delta)
 	elif active:
 		var target_speed := BRAKE_SPEED if attack == Attack.BRAKING else speed
 		var rate := 30.0 if attack == Attack.BRAKING else 6.0

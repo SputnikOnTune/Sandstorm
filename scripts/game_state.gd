@@ -283,7 +283,10 @@ func apply_upgrades(car: Car) -> void:
 ## The road being driven: the chosen side road, or the loop road from this town.
 func current_road() -> Dictionary:
 	if selected_road != "" and TradeData.SIDE_ROADS.has(selected_road):
-		return TradeData.SIDE_ROADS[selected_road]
+		var side: Dictionary = TradeData.SIDE_ROADS[selected_road].duplicate()
+		if side["to"] == "":
+			side["to"] = town   # back where you set off from
+		return side
 	if selected_road != "" and TradeData.MAP_ROADS.has(selected_road):
 		var from := map_start()
 		var r: Dictionary = TradeData.MAP_ROADS[selected_road]
@@ -329,7 +332,7 @@ func prototype_back_to_zone1() -> void:
 func side_roads_here() -> Array[String]:
 	var ids: Array[String] = []
 	for id in TradeData.SIDE_ROADS:
-		if TradeData.SIDE_ROADS[id]["from"] == town:
+		if (TradeData.SIDE_ROADS[id]["from"] as Array).has(town):
 			ids.append(id)
 	return ids
 

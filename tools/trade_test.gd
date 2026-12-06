@@ -87,6 +87,16 @@ func _initialize() -> void:
 	_gs.tribute_ready = false
 	_gs.load_game()
 	_check(_gs.tribute_ready, "an untaken tribute survives save / load")
+	# Gearjaw can be driven from every zone 1 town and leads back there (decided 2026-12-06).
+	var town_before: String = _gs.town
+	for tid in ["cinder_cross", "sump_city", "static_mile"]:
+		_gs.town = tid
+		_check(_gs.side_roads_here() == ["gearjaw"], "Gearjaw starts in %s too" % tid)
+		_gs.selected_road = "gearjaw"
+		_check(_gs.current_road()["to"] == tid, "Gearjaw from %s leads back to %s" % [tid, tid])
+		_gs.selected_road = ""
+	_gs.town = town_before
+
 	# Zone 2: through the Sunrise Gate, the Spillway to Holdfast Dam (docs/zone2.md).
 	_check(TradeData.zone_of("holdfast_dam") == 2 and TradeData.zone_of("cinder_cross") == 1, "Holdfast Dam is in zone 2")
 	_check(TradeData.price("holdfast_dam", "valves") == 25 and TradeData.price("holdfast_dam", "plate") == 120, "valves cheap in Holdfast (25), plate wanted (120)")
