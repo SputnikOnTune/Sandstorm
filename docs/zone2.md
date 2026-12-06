@@ -11,10 +11,11 @@ _Started 2026-12-06, refined 2026-12-06 (plan only, nothing built). Tag: **Later
 | Zone 2 map | **Open**: a map screen, travel to any town along its roads |
 | Zone 2 roads | Still **hard**, every one of them (no easy "home" road) |
 | New car | Bought in zone 2. It **starts at the stats of the maxed zone 1 car** and can be **upgraded again**. **Cargo starts at 4 crates** again |
-| Old car | **Kept**: you can switch back to it (refined 2026-12-06) |
+| Old car | ~~Kept, switch back~~ → **recycled into the new car** (decided 2026-12-06, later the same day: the first car would soon be obsolete anyway). Trading it in makes the new car cheaper |
+| When | **One round with the old car** (all three zone 2 towns), **then** the option to upgrade into the new car |
 | Back to zone 1 | Not open for now. **Later**, with a reason: missions that fetch materials from zone 1 |
 | Zone 2 difficulty | The roads are **not hard with the new car**, and they **get harder over time** (a zone 2 Heat) |
-| Known problem | You can only afford the new car and its upgrades **after a few loops**, so zone 2 must be survivable and pay well **before** the new car. See "The money gap" |
+| Known problem | You can only afford the new car and its upgrades **after a few loops**. Answer: the recycling deal and the one round before it, see "The money gap" |
 
 ## Tribute (built 2026-12-06, zone 1)
 - Breaking Gearjaw (Old Mother's skull on the bonnet) makes you **the Gearbreaker**. With Hinge's train gone, each zone 1 town is a little better off, and pays for it:
@@ -64,51 +65,43 @@ Each town gets a **favour** the first time you arrive (the road you came by *is*
 | **Chrome Scar** | Lumen ↔ Rustcradle | A Remnant armoured convoy you have to rob (or escort, depending on the direction) | Gun |
 | **The Slag Run** | Rustcradle ↔ Holdfast | Rustborn clan duel: a race through a slag field against a rival war rig | Armour |
 
-### The new car
-| | Zone 1 car (maxed) | **New car** at start |
-|---|---|---|
-| Armour | 160 | 160 |
-| Top speed | 36 m/s | 36 m/s |
-| Gun | +60% | +60% |
-| Special weapon | level 3 | level 3 |
-| Cargo | 10 crates | **4 crates** (racks again) |
+### The new car: recycled from the old one (decided direction)
+At Rustcradle the clans recycle your worn-out zone 1 car and the salvaged boiler of Old Mother into a new war rig, the **Boilerback** (name proposed). Your old car's parts go into it, so it **starts at the old car's maxed stats**. The cargo racks don't fit the new frame, so it starts with **4 crates** again.
 
-- Proposal: the **Boilerback**, built in Rustcradle around Old Mother's salvaged boiler. Price ≈ 3,000 XMR.
-- Its own upgrades: 3 more levels each (same per-level steps, prices ≈ 400 / 800 / 1,500), racks up to 10 crates again.
-- **Keeping the old car (decided):** both cars stay yours, each with its own upgrades. Swap in the garage (proposal: in any zone 2 town). Cargo stays in town when you swap (it doesn't fit on the other car if it has fewer slots: you're asked to sell or leave crates first).
-- The two cars have different jobs, which gives the old car a reason to exist:
-
-| | Old car (maxed) | New car (start) | New car (maxed) |
+| | Zone 1 car (maxed) | **Boilerback** at start | Boilerback maxed |
 |---|---|---|---|
-| Fighting | Enough for zone 2 at Heat 0, just | Comfortable | Strong |
-| Cargo | **10 crates** | 4 crates | 10 crates |
-| Best for | **Hauling cargo** while saving up | Fighting when the Heat goes up | Everything |
+| Armour | 160 | 160 | 220 |
+| Top speed | 36 m/s | 36 m/s | 42 m/s |
+| Gun | +60% | +60% | +120% |
+| Special weapon | level 3 | level 3 | level 6 |
+| Cargo | 10 crates | **4 crates** | 10 crates |
 
-## The money gap (the problem, and the proposed fix)
-You arrive in zone 2 with a maxed car and little XMR (everything maxed costs ≈ 5,600). The new car costs ≈ 3,000, its upgrades ≈ 11,000 more. If the zone 2 roads were tuned for the new car, nobody could survive them long enough to afford it.
+- **The deal (proposal):** your old car + **1,200 XMR** + **6 crates of zone 2 goods** (4 scrap plate, 2 coolant). The full price would be about 3,000; the old car is worth about 1,800 as parts. The crates make you trade on your first round, which fits the recycling story.
+- **When:** the option appears in Rustcradle **after one round with the old car** (all three zone 2 towns visited). Story: the clans want to see what your car can do before they cut it up.
+- It's **one-way**: the old car is gone (decided: it would soon be obsolete). The skull of Old Mother moves to the new bonnet.
+- Its own upgrades: 3 more levels each (same per-level steps, prices ≈ 400 / 800 / 1,500), racks back up to 10 crates.
+- Lore proposal: the Rustcradle mechanic **Gristle**, who never throws a bolt away. _"Your old girl's got good bones. I'll put 'em in something meaner."_
 
-**Proposal: three pieces that work together.**
+## The money gap (answered by the recycling deal)
+You arrive in zone 2 with a maxed car and little XMR (everything maxed costs ≈ 5,600). Bought outright, the new car would cost ≈ 3,000, its upgrades ≈ 11,000 more.
 
 1. **Zone 2 starts at "Heat 0", tuned for the maxed old car.** Hard but fair, like Gearjaw (the maxed car wins about 2 in 3). With the new car the same roads are easy. That fits the decision "not hard with the new car".
-2. **Zone 2 Heat only starts counting once you own the new car.** Before that, the roads don't get harder, however long you save. After that, Heat +1 each time you've visited **all three towns** (the open map has no fixed loop, so a "circuit" replaces the lap), up to 3. You can't get stuck: the difficulty never outruns your car.
-3. **Zone 2 pays more**, so a circuit is worth about **twice a zone 1 lap**:
+2. **One round with the old car pays for the new one.** With 10 crates and zone 2 prices, a round brings about 1,500 XMR, more than the 1,200 XMR the deal needs, and the 6 crates come from the same trading.
+3. **Zone 2 Heat only starts counting once you have the new car.** After that, Heat +1 each time you've visited **all three towns** (a "circuit" replaces the lap on the open map), up to 3. You can't get stuck: the difficulty never outruns your car.
 
-| | Zone 1 lap (now) | Zone 2 circuit (target) |
+| | Zone 1 lap (now) | Zone 2 round, old car (10 crates) | Zone 2 round, new car (4 crates at first) |
+|---|---|---|---|
+| Road rewards + scrap | ≈ 300 | ≈ 600 | ≈ 600 (more with Heat) |
+| Trade profit | ≈ 300–500 | ≈ 700–900 | ≈ 300–350, rising with racks |
+| Tribute (after each town's favour) | ≈ 50 | ≈ 150 | ≈ 150 |
+| **Total** | **≈ 650–850** | **≈ 1,450–1,650** | **≈ 1,050–1,100 at first** |
+
+| Goal | Cost | When |
 |---|---|---|
-| Road rewards + scrap | ≈ 300 | ≈ 600 |
-| Trade profit, full cargo | ≈ 300–500 (10 crates) | ≈ 700–900 (10 crates, goods worth 2–3× zone 1) |
-| Tribute (after each town's favour) | ≈ 50 | ≈ 150 |
-| **Total** | **≈ 650–850** | **≈ 1,450–1,650** |
-
-| Goal | Cost | Circuits (≈ 1,500 each) |
-|---|---|---|
-| The new car | ≈ 3,000 | **2** |
-| A first level of every new-car upgrade | ≈ 1,600 + racks | 1–2 more |
-| New car fully upgraded | ≈ 11,000 | 7–8 more (while the Heat climbs, as in zone 1) |
-
-The hauling job of the old car (10 crates against the new car's 4) is what makes the first two circuits pay: you buy the new car with the old car's trade runs.
-
-**Alternative if 2 circuits still feel too long:** build the Boilerback from parts. Rustcradle asks for XMR **plus** crates of zone 2 goods (e.g. 1,500 XMR + 6 scrap plate + 4 coolant), so the cargo you haul counts towards the car. Cheaper in XMR, more trading.
+| The Boilerback | old car + 1,200 XMR + 6 crates | after round 1 |
+| Racks back to 10 crates | 6 × 100 | round 2 (cheap on purpose, so trading pays again quickly) |
+| A first level of every upgrade | ≈ 1,600 | rounds 2–3 |
+| Fully upgraded | ≈ 11,000 | ≈ 8–9 rounds, while the Heat climbs, as in zone 1 |
 
 ### Effort
 | Piece | Effort |
@@ -116,11 +109,11 @@ The hauling job of the old car (10 crates against the new car's 4) is what makes
 | Map screen + open travel (replaces the fixed loop in zone 2) | Medium |
 | 4 roads, both directions | **Large** (one road ≈ one zone 1 mission) |
 | 3 towns, 3 goods, favours | Small–medium (town screen is reused) |
-| New car (model, second upgrade set, garage swap) | Medium |
+| New car (model, second upgrade set, the recycling deal at Rustcradle) | Medium |
 
 Suggested order: map screen with 1 town and 1 road (the Spillway) → the new car → the other towns and roads.
 
 ## Decisions needed
-1. **The money gap:** is the plan above right (Heat 0 tuned for the old car, zone 2 Heat only after buying the new car, zone 2 pays about twice as much), or would you rather build the new car from parts?
-2. **Zone 2 Heat trigger:** +1 each time you've visited all three towns. OK?
-3. **Car swap:** in any zone 2 town's garage, or only in Rustcradle (where the new car is built)?
+1. **The deal:** old car + 1,200 XMR + 6 crates (4 scrap plate, 2 coolant) after round 1. OK, or a different mix?
+2. **Zone 2 Heat trigger:** +1 each time you've visited all three towns, starting once you have the new car. OK?
+3. **Racks on the new car:** 100 XMR each again (cheap, so 10 crates come back fast), or pricier in zone 2?
