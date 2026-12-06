@@ -10,6 +10,7 @@ extends SceneTree
 ##   UPGRADES=max|<n>     every upgrade at its top level, or at level n (default max:
 ##                        zone 2 is tuned for the maxed zone 1 car)
 ##   SPECIAL=rockets      rocket launcher instead of the steam blast
+##   NO_NITRO=1           never use the nitro (can a caught car still get out?)
 ##   SCREENSHOTS=<dir>    save a screenshot every SHOT_EVERY frames (default 600)
 
 const MAX_SECONDS := 240.0
@@ -124,6 +125,8 @@ func _process(_delta: float) -> bool:
 	var sharp: bool = absf(angle) > 0.5 and speed > 18.0
 	_input.set("touch_gas", not sharp)
 	_input.set("touch_brake", sharp)
+	if OS.get_environment("NO_NITRO") != "":
+		boost = false
 	_input.set("touch_boost", boost and absf(angle) < 0.15 and car.boost_meter > 5.0)
 
 	if car.weapons.special_remaining <= 0.0:
