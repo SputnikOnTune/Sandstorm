@@ -102,7 +102,7 @@ func _initialize() -> void:
 	_check(TradeData.price("holdfast_dam", "valves") == 25 and TradeData.price("holdfast_dam", "plate") == 120, "valves cheap in Holdfast (25), plate wanted (120)")
 	_check(TradeData.map_roads_from("sunrise_gate") == ["spillway"], "from the Sunrise Gate: only the Spillway")
 	_check(not TradeData.map_roads_from("holdfast_dam").has("spillway"), "the Spillway is one-way (no road back to zone 1 yet)")
-	_check(TradeData.map_road_built("spillway", "sunrise_gate") and not TradeData.map_road_built("glass_road", "holdfast_dam"), "the Spillway is built, the Glass Road isn't")
+	_check(TradeData.map_road_built("spillway", "sunrise_gate") and not TradeData.map_road_built("chrome_scar", "lumen_vault"), "the Spillway is built, Chrome Scar isn't")
 	_gs.town = "cinder_cross"
 	_gs.cargo = {"glowchips": 2}
 	_gs.select_map_road("spillway", TradeData.ENTRY_NODE)
@@ -125,11 +125,20 @@ func _initialize() -> void:
 	_check(slag["to"] == "rustcradle" and slag["scene"] == "res://scenes/mission_slag_run.tscn", "the Slag Run leads to Rustcradle")
 	_gs.complete_road({"scrap": 10, "xmr_bonus": 0, "stars": 1, "time": 70.0, "car_health": 100.0, "cargo": {}})
 	_check(_gs.town == "rustcradle" and _gs.favours.has("rustcradle") and _gs.tribute_good() == "plate", "arrive in Rustcradle: favour done, a plate crate as tribute")
+	# The Glass Road, Holdfast Dam -> Lumen Vault (built one way so far).
+	_check(TradeData.map_road_built("glass_road", "holdfast_dam") and not TradeData.map_road_built("glass_road", "lumen_vault"), "the Glass Road is built from Holdfast, not back yet")
+	_check(TradeData.price("lumen_vault", "coolant") == 35 and TradeData.price("lumen_vault", "valves") == 100, "coolant cheap in Lumen Vault (35), valves wanted (100)")
+	_gs.town = "holdfast_dam"
+	_gs.select_map_road("glass_road", "holdfast_dam")
+	_check(_gs.current_road()["to"] == "lumen_vault" and _gs.current_road()["scene"] == "res://scenes/mission_glass_road.tscn", "the Glass Road leads to Lumen Vault")
+	_gs.complete_road({"scrap": 10, "xmr_bonus": 0, "stars": 1, "time": 70.0, "car_health": 100.0, "cargo": {}})
+	_check(_gs.town == "lumen_vault" and _gs.favours.has("lumen_vault") and _gs.tribute_good() == "coolant", "arrive in Lumen Vault: favour done, a coolant crate as tribute")
 	_gs.prototype_back_to_zone1()
 	_check(_gs.town == "cinder_cross" and not _gs.tribute_ready, "prototype: back to Cinder Cross from zone 2")
 	_gs.favours.clear()
 	_gs.best_stars.erase("spillway")
 	_gs.best_stars.erase("slag_run")
+	_gs.best_stars.erase("glass_road")
 	_gs.trophies.clear()
 	_gs.tribute_ready = false
 	_gs.cargo = saved_cargo

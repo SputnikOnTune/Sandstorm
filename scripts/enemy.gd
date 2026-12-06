@@ -14,6 +14,8 @@ signal destroyed(enemy: Enemy)
 @export var ram_threshold: float = -1.0
 ## Multiplier for ram damage (light bikes take more).
 @export var ram_damage_factor: float = 1.0
+## Rockets lock onto this before the gun's target (structures such as relay pylons).
+@export var rocket_priority: bool = false
 ## Enemies with at least this much health get a health bar over them (bikes don't).
 const HEALTH_BAR_MIN_HEALTH := 60.0
 
