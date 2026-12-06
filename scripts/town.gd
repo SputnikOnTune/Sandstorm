@@ -3,6 +3,7 @@ extends Control
 ## Built in code; every button is at least 64 px tall for thumbs.
 
 const MENU_SCENE := "res://scenes/menu.tscn"
+const MAP_SCENE := "res://scenes/map.tscn"
 const TEXT := Color(1.0, 0.96, 0.88)
 const PANEL := Color(0.12, 0.10, 0.09, 0.85)
 const BUTTON_H := 64
@@ -39,6 +40,7 @@ var _popup: PanelContainer
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	GameState.selected_road = ""   # back in town: the loop road unless a side road is chosen
+	GameState.map_origin = ""
 	_town = TradeData.TOWNS[GameState.town]
 	Sfx.play_music("town")
 	_build()
@@ -147,6 +149,9 @@ func _market_panel() -> Control:
 	grid.add_theme_constant_override("v_separation", 10)
 	_market_box.add_child(grid)
 	for good_id in TradeData.GOODS:
+		# This zone's goods, plus anything you brought from the other zone.
+		if TradeData.good_zone(good_id) != GameState.zone() and GameState.crates_of(good_id) <= 0:
+			continue
 		var good: Dictionary = TradeData.GOODS[good_id]
 		var name_box := VBoxContainer.new()
 		name_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -275,14 +280,19 @@ func _build_east_road(road_id: String) -> VBoxContainer:
 	var story := _label("The only road east runs straight through Gearjaw, the Rustborn fortress. Warlord Hinge has put a price on your car, and his land-train Old Mother guards the Sunrise Gate. Nobody has come back that way in twenty years.", 16, TEXT.darkened(0.1))
 	story.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	w.add_child(story)
-	w.add_child(_label("WHAT THE ROAD WILL TEST", 18, Art.BRASS.lightened(0.2)))
+	# The readiness check; once Gearjaw is broken it makes room for the Sunrise Gate.
+	var checks := VBoxContainer.new()
+	checks.add_theme_constant_override("separation", 10)
+	checks.visible = not GameState.zone2_open()
+	w.add_child(checks)
+	checks.add_child(_label("WHAT THE ROAD WILL TEST", 18, Art.BRASS.lightened(0.2)))
 	for check in TradeData.GEARJAW_CHECKS:
 		var l := _label("", 18, TEXT)
-		w.add_child(l)
+		checks.add_child(l)
 		_east_checks.append(l)
 	_east_verdict = _label("", 18, TEXT)
 	_east_verdict.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	w.add_child(_east_verdict)
+	checks.add_child(_east_verdict)
 	_east_note = _label("", 16, Art.NEON_MAGENTA.lightened(0.3))
 	_east_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	w.add_child(_east_note)
@@ -291,7 +301,24 @@ func _build_east_road(road_id: String) -> VBoxContainer:
 		get_tree().change_scene_to_file(road["scene"]))
 	_east_button.custom_minimum_size = Vector2(0, 72)
 	_east_button.add_theme_font_size_override("font_size", 26)
-	w.add_child(_east_button)
+	var buttons := HBoxContainer.new()
+	buttons.add_theme_constant_override("separation", 12)
+	w.add_child(buttons)
+	_east_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	buttons.add_child(_east_button)
+	# Once Gearjaw is broken: on through the Sunrise Gate into zone 2 (one-way for now).
+	if GameState.zone2_open():
+		_east_button.text = "GEARJAW AGAIN"
+		var through := _button("THROUGH THE\nSUNRISE GATE", func() -> void:
+			GameState.map_origin = TradeData.ENTRY_NODE
+			get_tree().change_scene_to_file(MAP_SCENE))
+		through.custom_minimum_size = Vector2(0, 72)
+		through.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		through.add_theme_font_size_override("font_size", 22)
+		buttons.add_child(through)
+		var warn := _label("Past the Sunrise Gate lies an open map of new towns. No road leads back yet. Zone 1 goods only fetch normal prices out there.", 15, Art.NEON_MAGENTA.lightened(0.3))
+		warn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		w.add_child(warn)
 	return w
 
 
@@ -347,6 +374,17 @@ func _road_panel() -> Control:
 	gap.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	box.add_child(gap)
 
+	if GameState.zone() == 2:
+		# Zone 2: an open map instead of the fixed loop.
+		box.add_child(_label("THE ROAD ON", 22, TEXT))
+		var hint := _label("Pick a road on the map. Every road out here is hard.", 16, TEXT.darkened(0.1))
+		hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		box.add_child(hint)
+		var open_map := _button("OPEN THE MAP", func() -> void: get_tree().change_scene_to_file(MAP_SCENE))
+		open_map.custom_minimum_size = Vector2(0, 84)
+		open_map.add_theme_font_size_override("font_size", 28)
+		box.add_child(open_map)
+		return box.get_parent()
 	var road := GameState.current_road()
 	box.add_child(_label("THE ROAD ON", 22, TEXT))
 	var where := _label("%s\nto %s" % [road["name"], TradeData.town_name(road["to"])], 18, TEXT.darkened(0.1))
@@ -447,9 +485,13 @@ func _show_arrival() -> void:
 			for good in lost:
 				names.append(TradeData.GOODS[good]["name"])
 			lines.append("Crates broken on the road: %d (%s)" % [lost.size(), ", ".join(names)])
+	if a.get("favour", false):
+		lines.append("%s: \"%s\"" % [_town["trader"], _town["favour"]])
 	if String(a.get("trophy", "")) == "old_mother":
 		lines.append("You broke Gearjaw! Old Mother's skull is bolted to your bonnet.")
-	if a.get("tribute", false):
+	if a.get("tribute", false) and a.get("favour", false):
+		lines.append("From now on %s pays you tribute: a free crate of %s waits at the market." % [_town["name"], TradeData.GOODS[GameState.tribute_good()]["name"]])
+	elif a.get("tribute", false):
 		lines.append("%s: \"%s\" A free crate of %s waits at the market." % [_town["trader"], _town["tribute"], TradeData.GOODS[GameState.tribute_good()]["name"]])
 	if a.get("heat_up", false):
 		var h := GameState.heat_info()

@@ -17,6 +17,19 @@ const GOODS := {
 		"name": "Glowchips", "base": 50,
 		"desc": "Reflashed circuit boards.", "flavour": "Still faintly warm, still faintly humming a corporate jingle.",
 	},
+	# Zone 2 (docs/zone2.md): worth about twice as much as the zone 1 goods.
+	"valves": {
+		"name": "Steam valves", "base": 50, "zone": 2,
+		"desc": "Guild-cast brass valves.", "flavour": "Each one stamped with Holdfast's dam sigil.",
+	},
+	"plate": {
+		"name": "Scrap plate", "base": 60, "zone": 2,
+		"desc": "Hammered armour plate.", "flavour": "Beaten flat from wrecks; you can still see the old paint.",
+	},
+	"coolant": {
+		"name": "Coolant", "base": 70, "zone": 2,
+		"desc": "Sealed coolant canisters.", "flavour": "Glows blue. Don't drink it, whatever anyone tells you.",
+	},
 }
 
 ## XMR per point of scrap from wrecked vehicles (same in every town).
@@ -62,6 +75,19 @@ const TOWNS := {
 		"tribute": "Our water arrives on time now. Please accept this complimentary loyalty allocation.",
 		"color": Color("2a2233"), "accent": Color("ff2e88"),
 	},
+	# --- Zone 2 (docs/zone2.md): reached through the Sunrise Gate, travelled by the map.
+	"holdfast_dam": {
+		"name": "Holdfast Dam", "faction": "Brass Covenant mother house", "zone": 2,
+		"makes": "valves", "wants": "plate",
+		"trader": "Warden Pell", "trader_title": "Sluice warden",
+		"lines": [
+			"Holdfast stands because the water stays behind it. Mostly.",
+			"Valves at guild rate. Plate we pay for gladly: the dam is cracking.",
+		],
+		"favour": "You blew the old weir and the reservoir is filling again. The Covenant will not forget it.",
+		"tribute": "The reservoir is full because of you. By valve and gauge, the guild pays its debts.",
+		"color": Color("3b4246"), "accent": Color("c9a24a"),
+	},
 }
 
 ## The fixed loop: each town's road leads to the next town. A road with no
@@ -83,6 +109,37 @@ const SIDE_ROADS := {
 		"name": "Mission 4: Breaking Gearjaw", "scene": "res://scenes/mission_gearjaw.tscn",
 	},
 }
+## Zone 2 map (docs/zone2.md). Pins: "pos" is 0..1 on the map screen. A pin is a
+## town you can arrive in if it's in TOWNS; the others are drawn but not built yet.
+const ENTRY_NODE := "sunrise_gate"
+const MAP_NODES := {
+	"sunrise_gate": {"name": "Sunrise Gate", "pos": Vector2(0.12, 0.22)},
+	"holdfast_dam": {"name": "Holdfast Dam", "pos": Vector2(0.58, 0.2)},
+	"rustcradle": {"name": "Rustcradle", "pos": Vector2(0.3, 0.8)},
+	"lumen_vault": {"name": "Lumen Vault", "pos": Vector2(0.86, 0.78)},
+}
+## Roads between the pins. Drivable both ways unless "one_way" (from -> to only).
+## A road with no scene isn't built yet.
+const MAP_ROADS := {
+	"spillway": {
+		"from": "sunrise_gate", "to": "holdfast_dam", "one_way": true,
+		"name": "The Spillway", "scene": "res://scenes/mission_spillway.tscn", "tests": "Engine",
+		"desc": "Blow the old weir that starves Holdfast's reservoir, then race the flood down the dry riverbed to the dam.",
+	},
+	"glass_road": {
+		"from": "holdfast_dam", "to": "lumen_vault", "name": "The Glass Road", "scene": "", "tests": "Special weapon",
+		"desc": "A fused-sand plain marked \"company property\". Ghost Drone swarms.",
+	},
+	"chrome_scar": {
+		"from": "lumen_vault", "to": "rustcradle", "name": "Chrome Scar", "scene": "", "tests": "Auto-gun",
+		"desc": "A Remnant armoured convoy on the old corporate road.",
+	},
+	"slag_run": {
+		"from": "rustcradle", "to": "holdfast_dam", "name": "The Slag Run", "scene": "", "tests": "Armour",
+		"desc": "A clan duel through a slag field against a rival war rig.",
+	},
+}
+
 ## What the Gearjaw readiness check looks for: [upgrade id, recommended level, what it's for].
 const GEARJAW_CHECKS := [
 	["armour", 3, "Armour (the Killing Floor)"],
@@ -174,4 +231,36 @@ static func price_tag(town_id: String, good_id: String) -> String:
 
 
 static func town_name(town_id: String) -> String:
-	return TOWNS[town_id]["name"]
+	if TOWNS.has(town_id):
+		return TOWNS[town_id]["name"]
+	return MAP_NODES[town_id]["name"]
+
+
+## 1 for the starting zone, 2 past the Sunrise Gate.
+static func zone_of(town_id: String) -> int:
+	return int(TOWNS[town_id].get("zone", 1)) if TOWNS.has(town_id) else 2
+
+
+static func good_zone(good_id: String) -> int:
+	return int(GOODS[good_id].get("zone", 1))
+
+
+## Map roads that can be driven from a pin (ids), built or not.
+static func map_roads_from(node: String) -> Array[String]:
+	var ids: Array[String] = []
+	for id in MAP_ROADS:
+		var r: Dictionary = MAP_ROADS[id]
+		if r["from"] == node or (r["to"] == node and not r.get("one_way", false)):
+			ids.append(id)
+	return ids
+
+
+## The far end of a map road, driven from `node`.
+static func map_road_end(id: String, node: String) -> String:
+	var r: Dictionary = MAP_ROADS[id]
+	return r["to"] if r["from"] == node else r["from"]
+
+
+## Built: it has a mission, and it leads to a town that exists.
+static func map_road_built(id: String, node: String) -> bool:
+	return MAP_ROADS[id]["scene"] != "" and TOWNS.has(map_road_end(id, node))

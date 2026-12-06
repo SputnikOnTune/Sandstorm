@@ -87,6 +87,29 @@ func _initialize() -> void:
 	_gs.tribute_ready = false
 	_gs.load_game()
 	_check(_gs.tribute_ready, "an untaken tribute survives save / load")
+	# Zone 2: through the Sunrise Gate, the Spillway to Holdfast Dam (docs/zone2.md).
+	_check(TradeData.zone_of("holdfast_dam") == 2 and TradeData.zone_of("cinder_cross") == 1, "Holdfast Dam is in zone 2")
+	_check(TradeData.price("holdfast_dam", "valves") == 25 and TradeData.price("holdfast_dam", "plate") == 120, "valves cheap in Holdfast (25), plate wanted (120)")
+	_check(TradeData.map_roads_from("sunrise_gate") == ["spillway"], "from the Sunrise Gate: only the Spillway")
+	_check(not TradeData.map_roads_from("holdfast_dam").has("spillway"), "the Spillway is one-way (no road back to zone 1 yet)")
+	_check(TradeData.map_road_built("spillway", "sunrise_gate") and not TradeData.map_road_built("glass_road", "holdfast_dam"), "the Spillway is built, the Glass Road isn't")
+	_gs.town = "cinder_cross"
+	_gs.cargo = {"glowchips": 2}
+	_gs.select_map_road("spillway", TradeData.ENTRY_NODE)
+	var spill: Dictionary = _gs.current_road()
+	_check(spill["to"] == "holdfast_dam" and spill["scene"] == "res://scenes/mission_spillway.tscn" and spill["from_name"] == "Sunrise Gate", "the Spillway leads from the Sunrise Gate to Holdfast Dam")
+	_gs.complete_road({"scrap": 10, "xmr_bonus": 0, "stars": 2, "time": 60.0, "car_health": 100.0, "cargo": {"glowchips": 2}})
+	_check(_gs.town == "holdfast_dam" and _gs.zone() == 2 and _gs.favours.has("holdfast_dam"), "arrive in Holdfast Dam: zone 2, favour done")
+	_check(_gs.last_arrival.get("favour", false) and _gs.last_arrival.get("tribute", false) and _gs.tribute_good() == "valves", "first arrival: favour line, and a valve crate waits as tribute")
+	_check(int(_gs.best_stars.get("spillway", 0)) == 2 and _gs.map_origin == "" and _gs.selected_road == "", "best stars kept per map road; the road choice is cleared")
+	_gs.save_game()
+	_gs.favours.clear()
+	_gs.load_game()
+	_check(_gs.favours.has("holdfast_dam") and _gs.town == "holdfast_dam", "favours and the zone 2 town survive save / load")
+	_gs.prototype_back_to_zone1()
+	_check(_gs.town == "cinder_cross" and not _gs.tribute_ready, "prototype: back to Cinder Cross from zone 2")
+	_gs.favours.clear()
+	_gs.best_stars.erase("spillway")
 	_gs.trophies.clear()
 	_gs.tribute_ready = false
 	_gs.cargo = saved_cargo

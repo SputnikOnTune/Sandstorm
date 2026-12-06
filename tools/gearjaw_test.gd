@@ -27,11 +27,15 @@ var _last_part := 0
 
 
 func _initialize() -> void:
-	var seed_text := OS.get_environment("SEED")
-	seed(int(seed_text) if seed_text != "" else 1)
 	_gs = root.get_node("GameState")
 	if FileAccess.file_exists(_gs.SAVE_PATH):
 		_save_backup = FileAccess.get_file_as_string(_gs.SAVE_PATH)
+
+
+## Set up on the first frame: GameState loads the save in its _ready, after _initialize.
+func _setup() -> void:
+	var seed_text := OS.get_environment("SEED")
+	seed(int(seed_text) if seed_text != "" else 1)
 	_gs.new_game(false)
 	_gs.town = "cinder_cross"
 	_gs.heat = 1                       # Gearjaw opens after the first lap
@@ -78,6 +82,9 @@ func _on_state(state: int) -> void:
 
 func _process(delta: float) -> bool:
 	_frame += 1
+	if _mission == null:
+		_setup()
+		return false
 	if _shot_dir != "" and _frame % _shot_every == 0:
 		_screenshot("t%05.1f" % _mission.elapsed)
 	if _mission.state != 1:
