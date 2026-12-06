@@ -88,6 +88,19 @@ const TOWNS := {
 		"tribute": "The reservoir is full because of you. By valve and gauge, the guild pays its debts.",
 		"color": Color("3b4246"), "accent": Color("c9a24a"),
 	},
+	"rustcradle": {
+		"name": "Rustcradle", "faction": "Free Rustborn clans", "zone": 2,
+		"makes": "plate", "wants": "coolant",
+		"trader": "Gristle", "trader_title": "Clan mechanic",
+		"lines": [
+			"Never throw a bolt away. Everything's a car, if you wait long enough.",
+			"Plate's cheap here: we've got a whole field of wrecks to beat flat.",
+			"Your old girl's got good bones. See all three towns out here, then come back. I'll show you something meaner.",
+		],
+		"favour": "You beat the Smelter on the Slag Run. The clans don't bow to anyone, but they'll make room for you.",
+		"tribute": "Clan rule: whoever beats the champion eats with the clans. And takes a plate home.",
+		"color": Color("4a3226"), "accent": Color("d8862a"),
+	},
 }
 
 ## The fixed loop: each town's road leads to the next town. A road with no
@@ -120,7 +133,8 @@ const MAP_NODES := {
 	"lumen_vault": {"name": "Lumen Vault", "pos": Vector2(0.86, 0.78)},
 }
 ## Roads between the pins. Drivable both ways unless "one_way" (from -> to only).
-## A road with no scene isn't built yet.
+## A road with no scene isn't built yet; "built_one_way": only from -> to is built
+## so far (the way back is drawn, but not drivable yet).
 const MAP_ROADS := {
 	"spillway": {
 		"from": "sunrise_gate", "to": "holdfast_dam", "one_way": true,
@@ -136,8 +150,9 @@ const MAP_ROADS := {
 		"desc": "A Remnant armoured convoy on the old corporate road.",
 	},
 	"slag_run": {
-		"from": "rustcradle", "to": "holdfast_dam", "name": "The Slag Run", "scene": "", "tests": "Armour",
-		"desc": "A clan duel through a slag field against a rival war rig.",
+		"from": "holdfast_dam", "to": "rustcradle", "built_one_way": true,
+		"name": "The Slag Run", "scene": "res://scenes/mission_slag_run.tscn", "tests": "Armour",
+		"desc": "A clan duel: beat the Smelter, Rustcradle's champion war rig, through the old foundry's slag field. Pools, geysers and poured slag burn; the rig rams.",
 	},
 }
 
@@ -262,6 +277,9 @@ static func map_road_end(id: String, node: String) -> String:
 	return r["to"] if r["from"] == node else r["from"]
 
 
-## Built: it has a mission, and it leads to a town that exists.
+## Built: it has a mission in this direction, and it leads to a town that exists.
 static func map_road_built(id: String, node: String) -> bool:
-	return MAP_ROADS[id]["scene"] != "" and TOWNS.has(map_road_end(id, node))
+	var r: Dictionary = MAP_ROADS[id]
+	if r.get("built_one_way", false) and r["from"] != node:
+		return false
+	return r["scene"] != "" and TOWNS.has(map_road_end(id, node))

@@ -80,7 +80,7 @@ func _attack(delta: float) -> void:
 	var player_s := track.closest_offset(player_pos)
 	var player_lane := track.lane_of(player_pos, player_s)
 	var player_speed := car.get_speed()
-	var edge := Track.WIDTH * 0.5 - 1.5
+	var edge := track.width_at(progress) * 0.5 - 1.5
 
 	match state:
 		State.APPROACH:

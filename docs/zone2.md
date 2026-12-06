@@ -141,7 +141,35 @@ The map screen, one road and one town, playable from Cinder Cross.
 
 A nitro upgrade to buy could come later (the engine upgrade already refills the nitro faster), most likely in the new car's upgrade set.
 
-Not built yet: Rustcradle, Lumen Vault and their roads, the new car and the recycling deal, zone 2 Heat, its own flood sound (reuses the wind loop) and music.
+## Second slice built (2026-12-06): the Slag Run and Rustcradle
+Holdfast Dam → Rustcradle, one direction for now (`"built_one_way"`: the way back is drawn on the map, marked "only built from Holdfast Dam so far").
+
+| Piece | What's built |
+|---|---|
+| **The Slag Run** (≈ 2.6 km, ~63 s) | A clan duel: the Rustcradle clans let nobody in who hasn't beaten their champion, **the Smelter**, to the camp. Start line with clan banners → **slag field** (causeways between glowing slag pools) → **the vents** (slag geysers) → **the old foundry** (gantries pour slag onto the road) → the run in to Rustcradle's gate. Tests the **armour**. Black slag ground, smoky sky |
+| **The Smelter** (`WarRig`) | A heavy war rig with a glowing crucible; starts 35 m ahead of you in the middle of the road. 1,400 health, the auto-gun does 20% (wrecking it is a bonus, not the plan). It drives through the slag unharmed. **Swing:** beside you, its side lamps flash for 0.7 s, then it swings into you (16 damage, a hard shove sideways). **Block:** with you right behind it, it drifts into your lane for up to 3 s, then holds its line for 3.5 s (your chance). **Slag:** with you behind it, it tips slag out every 4.5–6.5 s (a small pool that cools after 9 s) |
+| Its speed | Ahead of you **32 m/s** (slower than the maxed car even without nitro, so you can always get past). Behind you it hunts at **40 m/s** (catches a car without nitro, not one on nitro); more than 45 m behind, up to 46. Beside you it matches your speed; after a swing it drops back (27 m/s for 0.8 s) |
+| **Slag pools** (`SlagPool`) | 22 damage/s and a little drag while you're in one. Staggered left and right, now and then on both sides with a gap in the middle |
+| **Slag geysers** (`SlagGeyser`) | Rows of two; each erupts every 4.5 s, the two take turns. Warning: 1.2 s of bright glow and bubbling (and *GEYSER ABOUT TO BLOW!*), then 1 s of eruption: 22 damage once and a throw up and sideways |
+| **Pouring gantries** | Each gantry tips two ladles once, timed for where you'll be: one on your line, one beside it. Orange rings, 1.6 s fuse, 15 damage |
+| **Clan buggies** (`ClanBuggy`) | Orange buggies that ride like the raider bikes (flank and swipe, the swipe shoves you towards the slag), 60 health, 3 waves (2, 3, 2) |
+| Win / lose | Win: reach Rustcradle before the Smelter (wrecking it settles the duel, but you still drive in). Lose: wrecked, or the Smelter gets there first |
+| Rewards | 130 XMR + 40 (★★) / 80 (★★★); wrecking the Smelter +150; first win +200 (the favour). Stars: ★ win · ★★ under 1:06 · ★★★ under 1:01 |
+| **Rustcradle** | Free Rustborn clans' scrapyard camp. Trader **Gristle**, clan mechanic. Makes **scrap plate** (30 here), wants **coolant** (140). Favour: you beat the Smelter. Then a plate crate as tribute on every visit. One of Gristle's lines hints at the new car (_"See all three towns out here, then come back. I'll show you something meaner."_); the deal itself isn't built yet |
+| Prototype | Rustcradle has no built road on yet, so its map shows **BACK TO CINDER CROSS (prototype)**. Holdfast doesn't any more (the Slag Run leads on) |
+
+**Balance (autopilot `tools/slag_run_test.gd`, same options as the Spillway's):**
+
+| Car | Result |
+|---|---|
+| Maxed + steam blast | 4/4 won, 2 stars (~63 s), 44–80 armour left of 160 |
+| Maxed + rockets | 2/2 won, 2 stars, 61–104 left |
+| Maxed, **no nitro** | lost: the Smelter gets there ~40 m first (81 s) |
+| Everything level 2 | lost: wrecked after ~37 s |
+
+The duel was first too easy (the rig at 37 m/s was left behind and never came close), then the blocking was too strong (stuck behind it the whole road, it got shot to pieces from behind). Now it hunts you down whenever you slow, and passing it needs a gap in its blocking. Damage comes mostly from the poured slag and the swings. The bot dodges poorly; a person dodges more rings, but loses more to the rig, so this should be "hard but fair" for the maxed car. Without nitro the rig can't be beaten, unlike the Spillway's flood (it's a race, and the nitro is part of the car).
+
+Not built yet: Lumen Vault, the Glass Road, Chrome Scar, the Slag Run back to Holdfast, the new car and the recycling deal, zone 2 Heat, own sounds (the slag reuses the steam and charge sounds) and music.
 
 ## Decided (2026-12-06, round 3)
 1. **The deal:** old car + 1,200 XMR + 6 crates (4 scrap plate, 2 coolant) after round 1. ✓
