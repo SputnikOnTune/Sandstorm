@@ -69,6 +69,7 @@ var _was_boosting: bool = false
 
 
 func _ready() -> void:
+	add_to_group("player_car")
 	health = max_health
 	boost_meter = boost_max
 	_spawn = global_position

@@ -53,7 +53,7 @@ func take_hit(amount: float, _at: Vector3) -> void:
 		health = 0.0
 		_alive = false
 		if _health_bar:
-			_health_bar.visible = false
+			_health_bar.gone = true
 		Sfx.play("explosion", global_position)
 		Sfx.stop_loops(self)
 		destroyed.emit(self)

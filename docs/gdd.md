@@ -201,7 +201,7 @@ Everything maxed costs about 5,600 XMR (racks: 6 × 100), which is several laps 
 
 **Balance (autopilot, everything maxed):** all three missions become easy (Mission 1 won in 35–49 s, the tanker and storm always ★★★). That's intended as the end state of the first lap. Next: harder missions for a fully upgraded car, see the proposal in `docs/endgame.md`.
 
-**Enemy health bars (decided 2026-12-05):** bigger enemies (60+ health: escort and cargo trucks, siphon raiders, Ghost Drones) show a small health bar over them, green → yellow → red, flashing white on a hit. Bikes don't (they die fast, and the bars would clutter the screen).
+**Enemy health bars (decided 2026-12-05):** bigger enemies (60+ health: escort and cargo trucks, siphon raiders, Ghost Drones) show a small health bar over them, green → yellow → red, flashing white on a hit. **Changed 2026-12-06:** a bar only shows while the enemy is within reach of the auto-gun (60 m); bars far down the road were clutter. Boss bars on the HUD are unchanged. Bikes don't (they die fast, and the bars would clutter the screen).
 **Tribute (decided and built 2026-12-06):** once you've broken Gearjaw you're the Gearbreaker, and every arrival in a town leaves **one free crate of its product** at the market (button *TAKE IT*, waits until you have room, one per visit). Details: `docs/zone2.md`.
 **Heat (decided 2026-12-05, built):** every finished lap of the loop (arriving back in Cinder Cross) raises Heat by 1, up to 3. Per level: enemies +20% health and +10% damage, a few more enemies per road, and rewards (scrap and XMR bonus) +25%. Details and the table: `docs/endgame.md`.
 
