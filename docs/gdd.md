@@ -120,6 +120,12 @@ Rejected: "fuel running out" missions. Do not propose them again.
 - Rewards: 600 XMR and Old Mother's skull on the bonnet for the first win, 150 XMR after that. Doesn't count as a lap (no Heat).
 - Design, build notes and balance: `docs/gearjaw.md`.
 
+### Zone 2 – "The Spillway" (first slice built 2026-12-06)
+- **Road:** Sunrise Gate → Holdfast Dam, one-way, chosen on the new **map screen** (Cinder Cross, EAST ROAD tab, *Through the Sunrise Gate*, once Gearjaw is broken). Fixed difficulty, tuned for the maxed zone 1 car.
+- **What happens:** you blow the old weir and race the flood wave down the dry riverbed (gorge, drowned town, mudflats with mud patches, the dam). Tests the **engine**.
+- **Holdfast Dam** (Brass Covenant, Warden Pell): valves cheap, scrap plate wanted. First arrival = its favour, then tribute on every visit.
+- Build notes and balance: `docs/zone2.md`.
+
 ## Prototype
 - **Prototype 1 – driving & combat feel** (MVP spike): arcade car, touch controls, chase camera, auto-gun, boost, ramming, steam blast, dummy targets. See `docs/prototype.md`. Playtested 2026-12-03: driving feels good; the auto-gun may be too strong.
 - **Mission 1** first playable build: see `docs/mission1.md`.

@@ -116,6 +116,23 @@ After every mission the player arrives in a different town (decided 2026-12-03).
   - Vex-9: _"Our doors are closed for weather. Your contract, regrettably, is not."_
 - **Ghost Drones in the storm:** they ride the storm front like gulls behind a ship, dropping charges on anything that moves through "company property". Nobody knows whose company.
 
+## Zone 2 (past the Sunrise Gate)
+_Built so far: Holdfast Dam and the Spillway (2026-12-06). Rustcradle, Lumen Vault and their roads are drafts in `docs/zone2.md`._
+
+### Holdfast Dam
+- **Pitch:** the Brass Covenant's mother house: a cracked pre-Collapse dam holding back the last river, its reservoir half empty.
+- **Look:** a grey concrete wall across the valley, a lit sluice gate, gauge towers with brass dials, pipes down the face.
+- **Motivation:** keep the water behind the wall, and get more of it.
+- **Makes:** steam valves. **Wants:** scrap plate (the dam is cracking).
+- **Trader:** **Warden Pell**, sluice warden.
+  _"Holdfast stands because the water stays behind it. Mostly."_
+- **Favour:** you blew the old weir upstream, and the reservoir filled again. _"The Covenant will not forget it."_ From then on Holdfast pays tribute.
+
+### The Spillway and the old weir
+- **The old weir:** a broken pre-Collapse weir upstream, jammed shut for twenty years, so the river never reached Holdfast.
+- **The Spillway:** the dry riverbed from the Sunrise Gate down to the dam: a gorge, a **drowned town** silted up to its windows, the **mudflats**, then the concrete approach. When the weir blows, the river comes back all at once.
+- **Mudlarks:** scavengers who strip the drowned town on bikes. Zone 2 Rustborn, owing nothing to Hinge.
+
 ## Rustborn siphon raiders
 - **Pitch:** Rustborn buggies with a pump drum and a hose spike, built to drink a tanker dry on the move.
 - **Look:** red paint, a rusty drum on the back, a copper pump pipe, a spiked nose.
@@ -131,4 +148,7 @@ One line of function plus one line of flavour each.
 | **Water** | Sump City | Static Mile | Guild-sealed water barrel. _Stamped with a brass valve: tamper and the Covenant will know._ |
 | **Glowchips** | Static Mile | Cinder Cross | Reflashed circuit boards. _Still faintly warm, still faintly humming a corporate jingle._ |
 | **Scrap** | Wrecked vehicles (missions) | Everywhere | Twisted metal, pipes and parts. _Somebody's car, once._ |
+| **Steam valves** | Holdfast Dam | (zone 2, not yet) | Guild-cast brass valves. _Each one stamped with Holdfast's dam sigil._ |
+| **Scrap plate** | (Rustcradle, not built) | Holdfast Dam | Hammered armour plate. _Beaten flat from wrecks; you can still see the old paint._ |
+| **Coolant** | (Lumen Vault, not built) | (zone 2, not yet) | Sealed coolant canisters. _Glows blue. Don't drink it, whatever anyone tells you._ |
 | **Rocket launcher** (car equipment, 500 XMR) | Any workshop | — | Fires a homing rocket at your target, full damage even on armoured trucks. _Rustborn-made, Covenant-fused. Mostly reliable._ |

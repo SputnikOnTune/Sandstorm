@@ -278,8 +278,9 @@ func _spawn_player() -> void:
 	car.start_yaw = Vector3.FORWARD.signed_angle_to(track.forward_at(PLAYER_START), Vector3.UP)
 	add_child(car)
 	# Bring the car's armour and cargo from the town the player set off from.
-	from_town = TradeData.town_name(GameState.town)
-	to_town = TradeData.town_name(GameState.current_road()["to"])
+	var road := GameState.current_road()
+	from_town = String(road.get("from_name", TradeData.town_name(GameState.town)))
+	to_town = TradeData.town_name(road["to"])
 	GameState.apply_upgrades(car)
 	car.enemy_damage_factor = TradeData.HEAT[heat]["damage"]
 	car.health = minf(GameState.car_health, car.max_health)

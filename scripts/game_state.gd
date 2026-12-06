@@ -29,8 +29,14 @@ var heat: int = 0
 var trophies: Array[String] = []
 ## A free crate of the town's product waits at the market (the saviour's tribute).
 var tribute_ready: bool = false
-## The road chosen in town: "" = the loop road, or a TradeData.SIDE_ROADS id. Not saved.
+## Zone 2 towns whose favour you've done (their first arrival); they pay tribute after that.
+var favours: Array[String] = []
+## The road chosen in town: "" = the loop road, a TradeData.SIDE_ROADS id, or a
+## TradeData.MAP_ROADS id (zone 2). Not saved.
 var selected_road: String = ""
+## Where a map road is driven from: "" = the current town, or a map pin such as
+## the Sunrise Gate (entering zone 2 from Cinder Cross). Not saved.
+var map_origin: String = ""
 ## Summary of the last road, shown once on arrival (empty = nothing to show).
 var last_arrival: Dictionary = {}
 
@@ -53,7 +59,9 @@ func new_game(save := true) -> void:
 	heat = 0
 	trophies = []
 	tribute_ready = false
+	favours = []
 	selected_road = ""
+	map_origin = ""
 	last_arrival = {}
 	if save:
 		save_game()
@@ -67,7 +75,7 @@ func has_save() -> bool:
 func save_game() -> void:
 	var data := {
 		"version": 1, "xmr": xmr, "scrap": scrap, "cargo": cargo, "cargo_slots": cargo_slots,
-		"town": town, "car_health": car_health, "upgrades": upgrades, "owned_specials": owned_specials, "equipped_special": equipped_special, "best_stars": best_stars, "heat": heat, "trophies": trophies, "tribute_ready": tribute_ready, "last_arrival": last_arrival,
+		"town": town, "car_health": car_health, "upgrades": upgrades, "owned_specials": owned_specials, "equipped_special": equipped_special, "best_stars": best_stars, "heat": heat, "trophies": trophies, "tribute_ready": tribute_ready, "favours": favours, "last_arrival": last_arrival,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f == null:
@@ -114,7 +122,11 @@ func load_game() -> bool:
 	for t in data.get("trophies", []):
 		trophies.append(String(t))
 	tribute_ready = bool(data.get("tribute_ready", false))
+	favours = []
+	for t in data.get("favours", []):
+		favours.append(String(t))
 	selected_road = ""
+	map_origin = ""
 	last_arrival = data.get("last_arrival", {})
 	changed.emit()
 	return true
@@ -272,7 +284,45 @@ func apply_upgrades(car: Car) -> void:
 func current_road() -> Dictionary:
 	if selected_road != "" and TradeData.SIDE_ROADS.has(selected_road):
 		return TradeData.SIDE_ROADS[selected_road]
+	if selected_road != "" and TradeData.MAP_ROADS.has(selected_road):
+		var from := map_start()
+		var r: Dictionary = TradeData.MAP_ROADS[selected_road]
+		return {"from": from, "to": TradeData.map_road_end(selected_road, from), "name": r["name"], "scene": r["scene"],
+			"from_name": TradeData.town_name(from)}
 	return TradeData.ROADS[town]
+
+
+## The zone the player is in (1 or 2).
+func zone() -> int:
+	return TradeData.zone_of(town)
+
+
+## The map pin a zone 2 road starts from: the Sunrise Gate when entering from
+## zone 1, otherwise the town you're in.
+func map_start() -> String:
+	return map_origin if map_origin != "" else town
+
+
+## Zone 2 is open once Gearjaw is broken.
+func zone2_open() -> bool:
+	return has_trophy(TradeData.SAVIOUR_TROPHY)
+
+
+## Choose a map road to drive next (from the map screen).
+func select_map_road(id: String, from: String) -> void:
+	selected_road = id
+	map_origin = "" if from == town else from
+
+
+## Prototype: zone 2 isn't finished, so a player in Holdfast can go back to
+## Cinder Cross without a road (the real way back is Later: fetch missions).
+func prototype_back_to_zone1() -> void:
+	town = TradeData.START_TOWN
+	tribute_ready = false
+	selected_road = ""
+	map_origin = ""
+	last_arrival = {}
+	_changed()
 
 
 ## Side roads that start in this town (ids).
@@ -320,9 +370,18 @@ func take_tribute() -> bool:
 
 
 ## On arrival in a town: a new tribute waits (an untaken one from the last town is gone).
+## Zone 1 towns pay the Gearbreaker; zone 2 towns pay once you've done their favour.
 func _arrive_tribute() -> bool:
-	tribute_ready = is_saviour()
+	tribute_ready = favours.has(town) if zone() == 2 else is_saviour()
 	return tribute_ready
+
+
+## First arrival in a zone 2 town: the road there was its favour. True if it's new.
+func _arrive_favour() -> bool:
+	if zone() != 2 or favours.has(town):
+		return false
+	favours.append(town)
+	return true
 
 
 ## Break `count` random crates in `goods` (weighted by how many of each good
@@ -365,13 +424,16 @@ func complete_road(result: Dictionary) -> void:
 		trophies.append(trophy)
 	var on_loop := selected_road == ""
 	selected_road = ""
+	map_origin = ""
 	town = road["to"]
+	var favour := _arrive_favour()
 	last_arrival = {
 		"road": road["name"], "from": from, "scrap": int(result.get("scrap", 0)),
 		"xmr_bonus": int(result.get("xmr_bonus", 0)), "stars": stars,
 		"time": float(result.get("time", 0.0)), "crates_lost": result.get("crates_lost", []),
 		"heat_up": _lap_finished() if on_loop else false,
 		"trophy": trophy if new_trophy else "",
+		"favour": favour,
 		"tribute": _arrive_tribute(),
 	}
 	_changed()
