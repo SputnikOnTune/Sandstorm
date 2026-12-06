@@ -40,7 +40,9 @@ Engine: **Godot 4** (decided 2026-12-03, see `docs/engine-comparison.md`). Mobil
 | Tribute | After Gearjaw every town pays its saviour **one free crate of its product per visit** (2026-12-06, built for zone 1) |
 | Zone 2 | **Open map**, travel to any town; every road stays **hard** (2026-12-06, Later) |
 | Zone 2 car | A new car that **starts at the maxed zone 1 stats**, upgradable again, **cargo from 4 crates** (2026-12-06, Later) |
-| Zone 2: old car | **Recycled into the new car** after one round in zone 2 (trade-in, cheaper new car). Replaces "kept" (2026-12-06) |
+| Zone 2: old car | **Recycled into the new car** after one round in zone 2: old car + 1,200 XMR + 6 crates of zone 2 goods. Replaces "kept" (2026-12-06) |
+| Zone 2: Heat | +1 per round of all three towns, from the new car on, up to 3 (2026-12-06) |
+| Zone 2: racks | 100 XMR each on the new car, as in zone 1 (2026-12-06) |
 | Zone 2: back to zone 1 | Not for now; Later, through fetch missions for materials (2026-12-06) |
 | Zone 2: difficulty | Not hard with the new car; rises over time (zone 2 Heat). The new car is affordable after one round thanks to the recycling deal, see `docs/zone2.md` "The money gap" (2026-12-06) |
 
@@ -199,4 +201,4 @@ Everything maxed costs about 5,600 XMR (racks: 6 × 100), which is several laps 
 1. Mission 1 balance after a human playtest: turret damage, harpoon, 3-star time.
 2. Auto-gun strength: trucks now take 50% gun damage. Is that enough, or should the gun itself be weaker?
 3. A harder second lap of the loop ("upgrades unlock harder missions"): once the car is upgraded the missions get easy. **Proposal (2026-12-05), see `docs/endgame.md`:** (A) *Heat*: each lap makes the three roads harder and pay more (**decided and built 2026-12-05**); (B) the gate road **"Breaking Gearjaw"**: one very hard road through the Rustborn fortress, only beatable with an almost maxed car (armour, engine and gun/rockets are each tested in one part, with a boss train "Old Mother" at the end); (C) zone 2 behind it (Later). B is built (`docs/gearjaw.md`). C: open map, new car, no ending yet (decided 2026-12-06), see `docs/zone2.md`.
-4. Zone 2: the recycling deal (old car + 1,200 XMR + 6 crates)? Heat trigger (all three towns visited, from the new car on)? Rack prices on the new car? See `docs/zone2.md`.
+

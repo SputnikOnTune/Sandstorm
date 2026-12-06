@@ -76,7 +76,7 @@ At Rustcradle the clans recycle your worn-out zone 1 car and the salvaged boiler
 | Special weapon | level 3 | level 3 | level 6 |
 | Cargo | 10 crates | **4 crates** | 10 crates |
 
-- **The deal (proposal):** your old car + **1,200 XMR** + **6 crates of zone 2 goods** (4 scrap plate, 2 coolant). The full price would be about 3,000; the old car is worth about 1,800 as parts. The crates make you trade on your first round, which fits the recycling story.
+- **The deal (decided):** your old car + **1,200 XMR** + **6 crates of zone 2 goods** (4 scrap plate, 2 coolant). The full price would be about 3,000; the old car is worth about 1,800 as parts. The crates make you trade on your first round, which fits the recycling story.
 - **When:** the option appears in Rustcradle **after one round with the old car** (all three zone 2 towns visited). Story: the clans want to see what your car can do before they cut it up.
 - It's **one-way**: the old car is gone (decided: it would soon be obsolete). The skull of Old Mother moves to the new bonnet.
 - Its own upgrades: 3 more levels each (same per-level steps, prices ≈ 400 / 800 / 1,500), racks back up to 10 crates.
@@ -113,7 +113,7 @@ You arrive in zone 2 with a maxed car and little XMR (everything maxed costs ≈
 
 Suggested order: map screen with 1 town and 1 road (the Spillway) → the new car → the other towns and roads.
 
-## Decisions needed
-1. **The deal:** old car + 1,200 XMR + 6 crates (4 scrap plate, 2 coolant) after round 1. OK, or a different mix?
-2. **Zone 2 Heat trigger:** +1 each time you've visited all three towns, starting once you have the new car. OK?
-3. **Racks on the new car:** 100 XMR each again (cheap, so 10 crates come back fast), or pricier in zone 2?
+## Decided (2026-12-06, round 3)
+1. **The deal:** old car + 1,200 XMR + 6 crates (4 scrap plate, 2 coolant) after round 1. ✓
+2. **Zone 2 Heat:** +1 each time you've visited all three towns, starting once you have the new car, up to 3. ✓ ("we need Heat so the game stays challenging")
+3. **Racks on the new car:** 100 XMR each, as in zone 1, to start with. ✓
