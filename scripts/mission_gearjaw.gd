@@ -26,12 +26,14 @@ const SMOKE_DAMAGE_PER_SEC := 10.0
 ## While you're inside, the smoke front slows to this share of its speed, so a
 ## caught car can drive back out (it costs armour, but it isn't a death trap).
 const SMOKE_SLOW_INSIDE := 0.8
+## The Iron Mile is twice as wide as a normal road (decided 2026-12-06).
+const IRON_MILE_WIDTH := Track.WIDTH * 2.0
 const TRAIN_HEAD_START := 180.0       ## Old Mother waits this far past the back gate.
 const TRAIN_SPEED := 28.0
 const TRAIN_SPEED_ALONE := 32.0
 const ARRIVE_MARGIN := 30.0
 const TRAIN_ARRIVE_MARGIN := 45.0
-const TARGET_TIME := 150.0
+const TARGET_TIME := 165.0   ## 2:45 (the Iron Mile is 20% longer since 2026-12-06)
 const FIRST_WIN_XMR := 600
 const REPEAT_WIN_XMR := 150
 const HEALTH := {"bike": 35.0, "mortar": 80.0, "flak": 500.0, "hook": 500.0, "old_mother": 1000.0}
@@ -79,7 +81,7 @@ func _init() -> void:
 
 func _build_level() -> void:
 	_build_track()
-	World.add_ground(self, Vector3(150, 0, -2450), 5800.0)
+	World.add_ground(self, Vector3(150, 0, -2700), 6400.0)
 	outer_gate_s = float(track.sections[0]["end"])
 	back_gate_s = float(track.sections[1]["end"])
 	_decorate()
@@ -389,15 +391,16 @@ func _build_track() -> void:
 		Vector3(0, 0, -1560), Vector3(70, 0, -1680), Vector3(190, 0, -1700), Vector3(270, 0, -1800),
 		Vector3(280, 0, -1980), Vector3(220, 0, -2140), Vector3(230, 0, -2320), Vector3(280, 0, -2440),
 		# The Iron Mile: an old rail embankment to the Sunrise Gate
+		# (2026-12-06: about 20% longer, and twice as wide, so Old Mother can be caught)
 		Vector3(300, 0, -2600), Vector3(300, 0, -3000), Vector3(340, 0, -3400), Vector3(340, 0, -3800),
-		Vector3(300, 0, -4200), Vector3(300, 0, -4600), Vector3(300, 0, -4950),
+		Vector3(300, 0, -4200), Vector3(300, 0, -4600), Vector3(320, 0, -5000), Vector3(320, 0, -5450),
 	])
 	var sections: Array[Dictionary] = [
 		{"name": "killing_floor", "until": 7, "wall_height": 12.0,
 			"wall_color": Art.RUST.lerp(Art.SAND, 0.2), "road_color": Art.SAND.darkened(0.2)},
 		{"name": "fortress", "until": 15, "wall_height": 14.0,
 			"wall_color": Art.RUST.darkened(0.25), "road_color": Color("3b302a")},
-		{"name": "iron_mile", "until": 22, "wall_height": 1.5,
+		{"name": "iron_mile", "until": 23, "wall_height": 1.5, "width": IRON_MILE_WIDTH,
 			"wall_color": Color("6e5f50"), "road_color": Color("5a4a3c")},
 	]
 	track = Track.new()
@@ -547,12 +550,13 @@ func _build_sunrise_gate() -> void:
 	gate.name = "SunriseGate"
 	add_child(gate)
 	gate.global_transform = track.transform_at(track.length, 0.0, 0.0)
+	var gate_w := track.width_at(track.length)
 	var stone := Art.mat(Color("8a7a62"), 1.0)
 	var brass := Art.mat(Art.BRASS, 0.35, 0.85)
 	for x: float in [-1.0, 1.0]:
-		Art.box(gate, Vector3(6.0, 24.0, 6.0), Vector3(x * (Track.WIDTH * 0.5 + 4.0), 12, 0), stone)
-		Art.box(gate, Vector3(40.0, 10.0, 3.0), Vector3(x * (Track.WIDTH * 0.5 + 26.0), 5, 0), stone)
-	Art.box(gate, Vector3(Track.WIDTH + 14.0, 4.0, 6.0), Vector3(0, 26, 0), stone)
+		Art.box(gate, Vector3(6.0, 24.0, 6.0), Vector3(x * (gate_w * 0.5 + 4.0), 12, 0), stone)
+		Art.box(gate, Vector3(40.0, 10.0, 3.0), Vector3(x * (gate_w * 0.5 + 26.0), 5, 0), stone)
+	Art.box(gate, Vector3(gate_w + 14.0, 4.0, 6.0), Vector3(0, 26, 0), stone)
 	var sun := Art.cylinder(gate, 6.0, 0.6, Vector3(0, 34, 0), Art.neon(Color(1.0, 0.7, 0.25), 2.0), 20)
 	sun.rotation.x = PI / 2.0
 	for i in 8:
@@ -563,7 +567,7 @@ func _build_sunrise_gate() -> void:
 	# Beyond the gate: a wall so nobody drives off the end of the world.
 	var shape := CollisionShape3D.new()
 	var box := BoxShape3D.new()
-	box.size = Vector3(Track.WIDTH + 40.0, 10.0, 2.0)
+	box.size = Vector3(gate_w + 40.0, 10.0, 2.0)
 	shape.shape = box
 	shape.position = Vector3(0, 5, -40)
 	gate.add_child(shape)

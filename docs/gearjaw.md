@@ -4,6 +4,11 @@ _Designed and first build 2026-12-05. Tag: **MVP+** (the goal for a maxed car). 
 
 **Decided 2026-12-05:** no checkpoint (restart the whole road, like the other missions) · after the win you arrive back in **Cinder Cross** (zone 2 later) · unlocked **after the first lap** (Heat 1+).
 
+**Changed 2026-12-06, after a playtest** (6 tries with a maxed car, Old Mother reached the gate every time):
+- Gearjaw can be driven from **every zone 1 town** (the EAST ROAD tab is in all three). You arrive back in the town you set off from.
+- The **Iron Mile is twice as wide** (48 m instead of 24; the walls flare out over 50 m behind the back gate).
+- The **Iron Mile is about 20% longer** (≈ 3.0 km instead of 2.5), so you have about 18 s more to wreck the train. The 3-star time goes from 2:30 to **2:45**.
+
 ## In one sentence
 One very hard road through the Rustborn fortress **Gearjaw** and out the far side: three parts that each test one upgrade, then a boss chase against the warlord's land-train **Old Mother**.
 
@@ -128,7 +133,15 @@ All in, about as much work as Mission 1 and Mission 3 together. Suggested order:
 
 Autopilot: `godot --headless --path . --fixed-fps 60 -s tools/gearjaw_test.gd` with `UPGRADES=max|<n>`, `SPECIAL=rockets`, `SEED=<n>`.
 
-**Balance (autopilot, 2 seeds each, after tuning the smoke):**
+**Balance after the 2026-12-06 change (wider, 20% longer Iron Mile; autopilot, 2 seeds each):**
+
+| Car | Result |
+|---|---|
+| Maxed + rockets | **2/2 won** (49–55 armour left, 2:35–2:36) |
+| Maxed + steam blast | **2/2 won** (26–34 armour left, 2:43–2:44) |
+| Everything level 2 + rockets | 0/2 (wrecked by the train at 79–81%) |
+
+**Balance before that (first build, 2 seeds each, after tuning the smoke):**
 
 | Car | Result | Where it ends |
 |---|---|---|

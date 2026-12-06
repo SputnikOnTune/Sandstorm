@@ -213,7 +213,8 @@ func _check_off_track(delta: float) -> void:
 	var pos := car.model.global_position
 	var s := track.closest_offset(pos)
 	var lane := track.lane_of(pos, s)
-	var outside := absf(lane) > Track.WIDTH * 0.5 + 1.0 and not track.in_shortcut(pos)
+	var half := track.width_at(s) * 0.5
+	var outside := absf(lane) > half + 1.0 and not track.in_shortcut(pos)
 	if outside or pos.y < -5.0:
 		_off_track_time += delta
 	else:
@@ -221,7 +222,7 @@ func _check_off_track(delta: float) -> void:
 	if _off_track_time >= OFF_TRACK_RESET and not car.is_wrecked:
 		_off_track_time = 0.0
 		track_resets += 1
-		var safe_lane := clampf(lane, -Track.WIDTH * 0.25, Track.WIDTH * 0.25)
+		var safe_lane := clampf(lane, -half * 0.5, half * 0.5)
 		car.reset_to(track.transform_at(s, safe_lane, 1.2), 15.0)
 		banner.emit("Back on track", Art.NEON_CYAN)
 
