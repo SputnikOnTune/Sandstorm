@@ -169,7 +169,36 @@ Holdfast Dam → Rustcradle, one direction for now (`"built_one_way"`: the way b
 
 The duel was first too easy (the rig at 37 m/s was left behind and never came close), then the blocking was too strong (stuck behind it the whole road, it got shot to pieces from behind). Now it hunts you down whenever you slow, and passing it needs a gap in its blocking. Damage comes mostly from the poured slag and the swings. The bot dodges poorly; a person dodges more rings, but loses more to the rig, so this should be "hard but fair" for the maxed car. Without nitro the rig can't be beaten, unlike the Spillway's flood (it's a race, and the nitro is part of the car).
 
-Not built yet: Lumen Vault, the Glass Road, Chrome Scar, the Slag Run back to Holdfast, the new car and the recycling deal, zone 2 Heat, own sounds (the slag reuses the steam and charge sounds) and music.
+## Third slice built (2026-12-06): the Glass Road and Lumen Vault
+Holdfast Dam → Lumen Vault, one direction for now (like the Slag Run).
+
+| Piece | What's built |
+|---|---|
+| **The Glass Road** (≈ 2.45 km, ~56 s) | A plain of fused sand, all of it "company property": the company fence → **the glass plain** (30 m wide, glass spires) → **the relay field** (pylons close together) → chrome ruins up to Lumen Vault. Tests the **special weapon**. A hard white sky, pale ground |
+| **Relay pylons** (`RelayPylon`) | 8 white masts on the road's edge with a dish and a red beacon (3 on the plain, 5 in the field). **As you pass one**, it launches a swarm of **6 wasps**, one every 0.45 s, and another swarm every 6 s while you're within 160 m and its swarm is down to one. 65 health; the auto-gun does 25%. **Rockets lock onto pylons first** (within 90 m ahead): one rocket plus a little gun breaks one *before* it wakes up. Wrecking a pylon drops its wasps out of the sky. +15 XMR each |
+| **Wasps** (`SwarmDrone`) | Small Ghost Drones (30 health): they circle the car 9–20 m out, beside and behind it, where the forward gun can't reach. Soon after arriving, then every 1.8–3.2 s, one flashes its eye for 0.45 s and dives for a 6-damage zap. **One steam blast clears a swarm** (35 damage; maxed radius 20 m). At most 14 in the air. No collision: they zap, they don't ram |
+| **Ghost Drones** | The zone 1 charge droppers, 3 waves (2, 2, 3): red rings on the road |
+| **Glass sheets** (`GlassSheet`) | Bright bluish patches every 80–130 m: no grip, the car slides like on oil (0.5 s after touching) |
+| Rewards | 120 XMR + 40 (★★) / 80 (★★★); +15 per pylon broken; first win +200 (the favour). Stars: ★ reach the Vault · ★★ under 1:01 · ★★★ under 0:57 |
+| **Lumen Vault** | The Neon Remnant's sealed data bunker in a hill of fused sand: a huge door with magenta edges, a holo-screen (_"THE BOARD IS IN SESSION"_), cooling towers. Trader **Liaison Oriel**, board liaison (a hologram). Makes **coolant** (35 here), wants **steam valves** (100). Favour: you crossed the Glass Road and the relay net went quiet. Then a coolant crate as tribute. No built road on yet, so its map shows the prototype way back |
+| Rockets (all roads) | New: an enemy can be a **rocket priority** target (`Enemy.rocket_priority`): rockets lock onto the nearest one ahead within 90 m before the gun's target. Only the relay pylons use it so far |
+
+**Balance (autopilot `tools/glass_road_test.gd`; `NO_SPECIAL=1` never fires the special; the bot fires 0.5 s after it's worth it, like a person):**
+
+| Car | Result |
+|---|---|
+| Maxed + steam blast | 3/3 won, 3 stars (~56 s), 142–160 armour left of 160 |
+| Maxed + rockets | 3/3 won, 3 stars, 142–160 left, 7 of 8 pylons broken |
+| Maxed, **no special weapon** | 3/3 wrecked after 38–49 s |
+| Everything level 2 + steam | 2/2 won, 2 stars, 98–116 left of 140 |
+| Everything level 2 + rockets | won with 32 left of 140 |
+| Everything level 1 + steam | won with 36 left of 120 |
+
+This road is all about the special weapon: used well (steam when the swarm is round you, rockets at the pylons before they wake), it's the gentlest of the three for the maxed car; without it you don't get through. The bot's timing is better than a person's, so expect to lose more armour than this. If it's too easy in play: more wasps per swarm (`RelayPylon.SWARM`), a shorter relaunch (`RELAUNCH`) or tougher pylons.
+
+Tuning on the way: the wasps first came at you from the front and the gun shot them all (now they launch as you pass, from behind); then one steam blast caught every swarm at once (now they come out one at a time and spread 9–20 m out); rockets never broke a pylon (they went for the nearest wasp, and the pylon's origin was on the ground: now pylons are rocket priority targets and their origin is mid-mast).
+
+Not built yet: Chrome Scar (closes the triangle and the first round), the Slag Run and the Glass Road back to Holdfast, the new car and the recycling deal, zone 2 Heat, own sounds (the slag reuses the steam and charge sounds) and music.
 
 ## Decided (2026-12-06, round 3)
 1. **The deal:** old car + 1,200 XMR + 6 crates (4 scrap plate, 2 coolant) after round 1. ✓

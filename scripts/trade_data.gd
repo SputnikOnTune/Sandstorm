@@ -101,6 +101,19 @@ const TOWNS := {
 		"tribute": "Clan rule: whoever beats the champion eats with the clans. And takes a plate home.",
 		"color": Color("4a3226"), "accent": Color("d8862a"),
 	},
+	"lumen_vault": {
+		"name": "Lumen Vault", "faction": "Neon Remnant data bunker", "zone": 2,
+		"makes": "coolant", "wants": "valves",
+		"trader": "Liaison Oriel", "trader_title": "Board liaison (holo)",
+		"lines": [
+			"The board is in session. The board is always in session.",
+			"Coolant at our standard rate. Valves are, regrettably, a strategic priority.",
+			"Please do not touch the door. The door is load-bearing, legally speaking.",
+		],
+		"favour": "You crossed the Glass Road and the relay net went quiet for a while. The board has voted: you are a preferred partner.",
+		"tribute": "Your partner allocation is ready: one canister, compliments of the board. Please sign nothing.",
+		"color": Color("232a33"), "accent": Color("33f0ff"),
+	},
 }
 
 ## The fixed loop: each town's road leads to the next town. A road with no
@@ -142,8 +155,9 @@ const MAP_ROADS := {
 		"desc": "Blow the old weir that starves Holdfast's reservoir, then race the flood down the dry riverbed to the dam.",
 	},
 	"glass_road": {
-		"from": "holdfast_dam", "to": "lumen_vault", "name": "The Glass Road", "scene": "", "tests": "Special weapon",
-		"desc": "A fused-sand plain marked \"company property\". Ghost Drone swarms.",
+		"from": "holdfast_dam", "to": "lumen_vault", "built_one_way": true,
+		"name": "The Glass Road", "scene": "res://scenes/mission_glass_road.tscn", "tests": "Special weapon",
+		"desc": "A fused-sand plain marked \"company property\". Relay pylons launch wasp swarms that circle you where the gun can't reach; glass sheets take the grip away.",
 	},
 	"chrome_scar": {
 		"from": "lumen_vault", "to": "rustcradle", "name": "Chrome Scar", "scene": "", "tests": "Auto-gun",

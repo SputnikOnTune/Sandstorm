@@ -132,6 +132,10 @@ Rejected: "fuel running out" missions. Do not propose them again.
 - **Win:** reach Rustcradle before the Smelter (or wreck it, then drive in). **Lose:** wrecked, or the Smelter gets there first.
 - **Rustcradle** (free Rustborn clans, Gristle): scrap plate cheap, coolant wanted. Favour on the first arrival, then tribute.
 
+### Zone 2 – "The Glass Road" (built 2026-12-06)
+- **Road:** Holdfast Dam → Lumen Vault (one direction so far). A fused-sand plain of "company property": relay pylons launch wasp swarms as you pass; the wasps circle you where the auto-gun can't reach and dive for zaps. Ghost Drones drop charges, glass sheets take the grip away. Tests the **special weapon**: a steam blast clears a swarm, rockets lock onto the pylons and break them before they wake.
+- **Lumen Vault** (Neon Remnant, Liaison Oriel, a hologram): coolant cheap, steam valves wanted. Favour on the first arrival, then tribute.
+
 ## Prototype
 - **Prototype 1 – driving & combat feel** (MVP spike): arcade car, touch controls, chase camera, auto-gun, boost, ramming, steam blast, dummy targets. See `docs/prototype.md`. Playtested 2026-12-03: driving feels good; the auto-gun may be too strong.
 - **Mission 1** first playable build: see `docs/mission1.md`.

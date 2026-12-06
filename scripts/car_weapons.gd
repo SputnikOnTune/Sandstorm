@@ -86,6 +86,30 @@ func _find_target() -> Enemy:
 	return best
 
 
+## A rocket goes for the nearest "rocket_priority" enemy ahead (within
+## ROCKET_LOCK_RANGE and the gun's cone), otherwise for the gun's target.
+const ROCKET_LOCK_RANGE := 90.0
+
+func _rocket_target() -> Enemy:
+	var origin := car.model.global_position
+	var forward := car.get_forward()
+	var flat_forward := Vector3(forward.x, 0.0, forward.z).normalized()
+	var cos_limit := cos(deg_to_rad(gun_cone_deg))
+	var best: Enemy = null
+	var best_dist := ROCKET_LOCK_RANGE
+	for node in get_tree().get_nodes_in_group("enemies"):
+		var t := node as Enemy
+		if t == null or not t.rocket_priority or not t.is_alive():
+			continue
+		var to_target := t.global_position - origin
+		var dist := to_target.length()
+		var flat_dir := Vector3(to_target.x, 0.0, to_target.z).normalized()
+		if dist < best_dist and flat_dir.dot(flat_forward) >= cos_limit:
+			best = t
+			best_dist = dist
+	return best if best != null else current_target
+
+
 func _has_line_of_sight(target: Enemy) -> bool:
 	var query := PhysicsRayQueryParameters3D.create(car.muzzle.global_position, target.global_position + Vector3.UP * 0.3)
 	query.exclude = [car.ball.get_rid()]
@@ -149,10 +173,11 @@ func _fire_rocket() -> void:
 	special_used.emit(special_cooldown)
 	var from := car.model.global_transform * Vector3(0.55, 1.25, -0.6)   # the rocket pod on the roll cage
 	var dir := car.get_forward()
-	if current_target != null:
-		dir = (current_target.global_position + Vector3.UP * 0.5 - from).normalized()
+	var target := _rocket_target()
+	if target != null:
+		dir = (target.global_position + Vector3.UP * 0.5 - from).normalized()
 	var rocket := Rocket.new()
-	rocket.target = current_target
+	rocket.target = target
 	rocket.damage = rocket_damage
 	rocket.splash_damage = rocket_splash_damage
 	rocket.splash_radius = rocket_splash_radius

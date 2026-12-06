@@ -117,7 +117,7 @@ After every mission the player arrives in a different town (decided 2026-12-03).
 - **Ghost Drones in the storm:** they ride the storm front like gulls behind a ship, dropping charges on anything that moves through "company property". Nobody knows whose company.
 
 ## Zone 2 (past the Sunrise Gate)
-_Built so far: Holdfast Dam, the Spillway, the Slag Run and Rustcradle (2026-12-06). Lumen Vault and its roads are drafts in `docs/zone2.md`._
+_Built so far: Holdfast Dam, the Spillway, the Slag Run, Rustcradle, the Glass Road and Lumen Vault (2026-12-06). Chrome Scar is a draft in `docs/zone2.md`._
 
 ### Holdfast Dam
 - **Pitch:** the Brass Covenant's mother house: a cracked pre-Collapse dam holding back the last river, its reservoir half empty.
@@ -147,6 +147,20 @@ _Built so far: Holdfast Dam, the Spillway, the Slag Run and Rustcradle (2026-12-
 - **The Smelter:** the clans' champion war rig: a heavy rig with a crucible of molten slag on its back and plough blades on both sides. It drives through the slag as if it were sand, swings its weight into rivals, and tips slag in front of anyone behind it.
 - **Clan buggies:** orange open buggies with roll cages; their job in the duel is to put you in the slag.
 
+### Lumen Vault
+- **Pitch:** the Neon Remnant's sealed data bunker, dug into a hill of fused sand. The old board still meets by holo-screen, and the board is always in session.
+- **Look:** a huge bunker door with magenta neon edges, a cyan holo-screen above it (_"THE BOARD IS IN SESSION"_), cooling towers breathing blue.
+- **Motivation:** keep the servers cold and the doors shut until the board decides otherwise. It has been deciding for a long time.
+- **Makes:** coolant. **Wants:** steam valves (the cooling plant is older than the board).
+- **Trader:** **Liaison Oriel**, board liaison: a hologram in a suit, flickering at the edges.
+  _"Please do not touch the door. The door is load-bearing, legally speaking."_
+- **Favour:** you crossed the Glass Road and the relay net went quiet for a while. _"The board has voted: you are a preferred partner."_ From then on Lumen Vault pays tribute (_"Please sign nothing."_).
+
+### The Glass Road
+- **The Glass Road:** a plain of sand fused to glass in some old fire, between Holdfast and the Vault. Fences, signs and pylons still mark it **company property**. Nobody knows whose company; the Remnant say it isn't theirs, which is what they would say.
+- **Relay pylons:** white masts with a dish and a red beacon. They wake when something drives past and send out the swarm.
+- **Wasps:** small Ghost Drones that hunt in swarms, circling a car and darting in to zap it. Without their pylon's signal they drop out of the sky.
+
 ## Rustborn siphon raiders
 - **Pitch:** Rustborn buggies with a pump drum and a hose spike, built to drink a tanker dry on the move.
 - **Look:** red paint, a rusty drum on the back, a copper pump pipe, a spiked nose.
@@ -162,7 +176,7 @@ One line of function plus one line of flavour each.
 | **Water** | Sump City | Static Mile | Guild-sealed water barrel. _Stamped with a brass valve: tamper and the Covenant will know._ |
 | **Glowchips** | Static Mile | Cinder Cross | Reflashed circuit boards. _Still faintly warm, still faintly humming a corporate jingle._ |
 | **Scrap** | Wrecked vehicles (missions) | Everywhere | Twisted metal, pipes and parts. _Somebody's car, once._ |
-| **Steam valves** | Holdfast Dam | (zone 2, not yet) | Guild-cast brass valves. _Each one stamped with Holdfast's dam sigil._ |
+| **Steam valves** | Holdfast Dam | Lumen Vault | Guild-cast brass valves. _Each one stamped with Holdfast's dam sigil._ |
 | **Scrap plate** | Rustcradle | Holdfast Dam | Hammered armour plate. _Beaten flat from wrecks; you can still see the old paint._ |
-| **Coolant** | (Lumen Vault, not built) | Rustcradle | Sealed coolant canisters. _Glows blue. Don't drink it, whatever anyone tells you._ |
+| **Coolant** | Lumen Vault | Rustcradle | Sealed coolant canisters. _Glows blue. Don't drink it, whatever anyone tells you._ |
 | **Rocket launcher** (car equipment, 500 XMR) | Any workshop | — | Fires a homing rocket at your target, full damage even on armoured trucks. _Rustborn-made, Covenant-fused. Mostly reliable._ |
