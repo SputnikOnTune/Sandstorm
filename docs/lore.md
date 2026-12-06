@@ -63,6 +63,14 @@ The wasteland's currency, styled after Monero: shiny coin-chips and ledger token
 - **Pitch:** a steam locomotive on scavenged wheels, pulling a flak car and a hook car. A skull with magenta eyes on the front, cowcatcher spikes, a copper boiler that glows when she vents.
 - **Role:** the boss of Mission 4. Beat her and her skull goes on your bonnet.
 
+### The Gearbreaker (the player's name after Gearjaw)
+- With Hinge's train wrecked, every faction is **a little better off, and equally** (decided 2026-12-06): Cinder Cross pays no more Rustborn road fees, Sump City's pumps run without raids, and the Covenant's water reaches Static Mile on time.
+- **Tribute:** every town pays the Gearbreaker one free crate of what it makes, on every visit.
+  - Ma Tallow: _"No road fees since Hinge fell, love. One crate's on the house for the Gearbreaker."_
+  - Clerk Ordway: _"The pumps run without raids now. The guild logs one barrel as "debt of honour"."_
+  - Vex-9: _"Our water arrives on time now. Please accept this complimentary loyalty allocation."_
+- **No ending yet** (decided 2026-12-06). Zone 2 drafts (towns, roads, the new car) are in `docs/zone2.md` and are not canon until decided.
+
 ### The Iron Mile and the Sunrise Gate
 - **The Iron Mile:** an old rail embankment east of Gearjaw, the only road out of the zone.
 - **The Sunrise Gate:** a pre-Collapse stone arch with a brass sun at the end of the Iron Mile. What lies beyond it is zone 2 (not designed yet).

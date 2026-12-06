@@ -73,6 +73,8 @@ Without any upgrades Heat does bite: Mission 1 and the storm were lost on 1 of 2
 **Effort:** a new track (canyon + fortress pieces from the Mission 1 gate), wall turrets (reuse the truck turret), the flame gate (new), the smoke wall (reuse the storm), and Old Mother (new boss built from convoy truck parts). Roughly as much as Mission 1.
 
 ## C · Zone 2 (later)
+**Decided 2026-12-06:** no ending yet; open map; every road hard; a new car starting at the maxed stats with cargo from 4. Draft: `docs/zone2.md`. The first sketch below is kept for reference.
+
 After Gearjaw: a new loop of three towns (e.g. a Neon Remnant data-vault town, a Covenant dam, a Ghost Drone "company property" zone), new goods, and **upgrade tier 2** (levels 4–5, a third special weapon). Kept as **Later**: plan it once B is played.
 
 ---
