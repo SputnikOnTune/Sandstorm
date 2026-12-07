@@ -255,6 +255,24 @@ const HEAT := [
 	{"health": 1.6, "damage": 1.3, "reward": 1.75, "name": "Marked", "desc": "Every raider wants your hood ornament."},
 ]
 
+## Zone 2 Heat (docs/zone2.md, "Zone 2 Heat"): +1 each time the Boilerback has
+## been to all three zone 2 towns (a round), up to 3. Separate from zone 1's Heat.
+## "health" / "damage" / "reward" as in HEAT; "pace" is a step per road: the
+## flood, the Smelter and the Strongbox get faster, the wasp swarms bigger.
+const ZONE2_HEAT := [
+	{"health": 1.0, "damage": 1.0, "reward": 1.0, "pace": 0, "name": "New in town", "desc": "The roads are as they were."},
+	{"health": 1.15, "damage": 1.15, "reward": 1.25, "pace": 1, "name": "Talked about", "desc": "Three factions have heard of the Boilerback."},
+	{"health": 1.3, "damage": 1.3, "reward": 1.5, "pace": 2, "name": "Rival", "desc": "The Covenant, the Remnant and the clans all want to beat you."},
+	{"health": 1.45, "damage": 1.45, "reward": 1.75, "pace": 3, "name": "Legend", "desc": "Every road out here is out to prove something."},
+]
+## Per pace step: flood wave m/s, the Smelter's m/s, the Strongbox's m/s, wasps per swarm.
+const PACE_FLOOD := 2.5
+const PACE_RIG := 1.5
+const PACE_BOX := 1.0
+const PACE_SWARM := 2
+## Extra bikes per Spillway wave, per pace step.
+const PACE_BIKES := 1
+
 ## Special weapons: one is equipped at a time (the special button fires it).
 ## The steam blast comes with the car; the rocket launcher is bought once.
 const SPECIALS := {

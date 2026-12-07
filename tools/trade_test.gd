@@ -168,6 +168,7 @@ func _initialize() -> void:
 	_gs.upgrades = {}
 	_gs.load_game()
 	_check(_gs.is_boilerback() and _gs.upgrade_level("steam") == 6 and _gs.upgrade_level("spikes") == 1, "the Boilerback and its levels survive save / load")
+	_test_zone2_heat()
 	var fresh := Node.new()
 	fresh.set_script(_gs.get_script())
 	fresh.new_game(false)
@@ -247,3 +248,37 @@ func _check(ok: bool, what: String) -> void:
 	print(("ok   " if ok else "FAIL ") + what)
 	if not ok:
 		_failures.append(what)
+
+
+## Zone 2 Heat (docs/zone2.md): +1 per round of the three zone 2 towns in the
+## Boilerback, up to 3; the deal town counts towards the first round.
+func _test_zone2_heat() -> void:
+	_check(_gs.zone2_heat == 0 and _gs.round_towns.size() == 1 and _gs.round_towns.has("rustcradle"), "zone 2 Heat 0; the deal in Rustcradle starts the first round")
+	_gs.town = "holdfast_dam"
+	_check(not _gs._round_progress() and _gs.round_towns.size() == 2, "two of three towns: no Heat yet")
+	_gs.select_map_road("glass_road", "holdfast_dam")
+	_gs.complete_road({"scrap": 0, "xmr_bonus": 0, "stars": 1, "time": 70.0, "car_health": 100.0, "cargo": {}})
+	_check(_gs.zone2_heat == 1 and _gs.last_arrival.get("zone2_heat_up", false) and _gs.round_towns.is_empty(), "the third town closes the round: zone 2 Heat 1")
+	_check(_gs.heat == 3, "zone 1 Heat untouched by zone 2 rounds")
+	for round in 3:
+		for t in TradeData.ZONE2_TOWNS:
+			_gs.town = t
+			_gs._round_progress()
+	_check(_gs.zone2_heat == 3, "zone 2 Heat stops at 3")
+	_gs.town = "holdfast_dam"
+	_gs._round_progress()
+	_gs.save_game()
+	_gs.zone2_heat = 0
+	_gs.round_towns.clear()
+	_gs.load_game()
+	_check(_gs.zone2_heat == 3 and _gs.round_towns.size() == 1 and _gs.round_towns.has("holdfast_dam"), "zone 2 Heat and the round survive save / load")
+	_check(int(_gs.slot_info(_gs.slot).get("heat", -1)) == 3, "the slot shows zone 2 Heat in zone 2")
+	_gs.car_model = "old"
+	_gs.zone2_heat = 0
+	_gs.round_towns.clear()
+	for t in TradeData.ZONE2_TOWNS:
+		_gs.town = t
+		_gs._round_progress()
+	_check(_gs.zone2_heat == 0 and _gs.round_towns.is_empty(), "the old car never raises zone 2 Heat")
+	_gs.car_model = "boilerback"
+	_gs.town = "rustcradle"

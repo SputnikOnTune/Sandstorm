@@ -41,7 +41,7 @@ Engine: **Godot 4** (decided 2026-12-03, see `docs/engine-comparison.md`). Mobil
 | Zone 2 | **Open map**, travel to any town; every road stays **hard** (2026-12-06, Later) |
 | Zone 2 car | A new car that **starts at the maxed zone 1 stats**, upgradable again, **cargo from 4 crates** (2026-12-06, Later) |
 | Zone 2: old car | **Recycled into the new car** after one round in zone 2: old car + 1,200 XMR + 6 crates of zone 2 goods. Replaces "kept" (2026-12-06) |
-| Zone 2: Heat | +1 per round of all three towns, from the new car on, up to 3 (2026-12-06) |
+| Zone 2: Heat | +1 per round of all three towns, from the new car on, up to 3 (2026-12-06). Built 2026-12-07: enemies +15% health and damage per step, rewards +25%, and each road gets faster (flood, Smelter, Strongbox, swarms); see `docs/zone2.md` "Zone 2 Heat" |
 | Zone 2: racks | 100 XMR each on the new car, as in zone 1 (2026-12-06) |
 | Boilerback: spikes | A **Spikes** upgrade line on the new car: 1 ram plough (fitted with the car), 2 hub blades (600), 3 spiked plough (1,000) (2026-12-07, MVP for zone 2, built) |
 | Boilerback: boiler | A **Boiler** upgrade line: nitro lasts 20% longer per level, 250 / 500 / 900 (2026-12-07, MVP for zone 2, built) |

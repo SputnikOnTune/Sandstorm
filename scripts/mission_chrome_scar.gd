@@ -61,7 +61,7 @@ var _wrecks: Array[Obstacle] = []
 
 
 func _init() -> void:
-	uses_heat = false
+	zone2 = true   # zone 2 Heat (starts with the Boilerback)
 
 
 func _build_level() -> void:
@@ -198,7 +198,7 @@ func hud_info() -> String:
 
 
 func hud_timer_text() -> String:
-	return MissionHud.format_time(elapsed) + "   (crack it: 2 stars under %s · 3: under %s)" % [MissionHud.format_time(STAR_2_TIME), MissionHud.format_time(STAR_3_TIME)]
+	return MissionHud.format_time(elapsed) + "   (crack it: 2 stars under %s · 3: under %s)" % [MissionHud.format_time(STAR_2_TIME), MissionHud.format_time(STAR_3_TIME)] + heat_text()
 
 
 func hud_health_bar() -> Dictionary:
@@ -223,7 +223,7 @@ func hud_warning() -> String:
 
 
 func star_rules() -> String:
-	return "1 star: crack the strongbox and reach Rustcradle  ·  2: cracked under %s  ·  3: under %s" % [MissionHud.format_time(STAR_2_TIME), MissionHud.format_time(STAR_3_TIME)]
+	return "1 star: crack the strongbox and reach Rustcradle  ·  2: cracked under %s  ·  3: under %s" % [MissionHud.format_time(STAR_2_TIME), MissionHud.format_time(STAR_3_TIME)] + heat_text()
 
 
 # --- Building the level -----------------------------------------------------
@@ -388,7 +388,7 @@ func _spawn_enemies() -> void:
 	strongbox.track = track
 	strongbox.car = car
 	strongbox.progress = PLAYER_START + BOX_HEAD_START
-	strongbox.speed = BOX_SPEED
+	strongbox.speed = BOX_SPEED + TradeData.PACE_BOX * pace()
 	add_child(strongbox)
 	strongbox.cracked.connect(_on_cracked)
 	for place in LOCK_PLACES:

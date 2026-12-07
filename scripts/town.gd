@@ -449,6 +449,11 @@ func _road_panel() -> Control:
 		var hint := _label("Pick a road on the map. Every road out here is hard.", 16, TEXT.darkened(0.1))
 		hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		box.add_child(hint)
+		var heat_text := _zone2_heat_text()
+		if heat_text != "":
+			var heat_label := _label(heat_text, 15, Art.RUSTBORN_RED.lightened(0.35))
+			heat_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			box.add_child(heat_label)
 		var open_map := _button("OPEN THE MAP", func() -> void: get_tree().change_scene_to_file(MAP_SCENE))
 		open_map.custom_minimum_size = Vector2(0, 84)
 		open_map.add_theme_font_size_override("font_size", 28)
@@ -476,6 +481,23 @@ func _road_panel() -> Control:
 		skip.add_theme_font_size_override("font_size", 18)
 		box.add_child(skip)
 	return box.get_parent()
+
+
+## Zone 2 Heat and this round's towns (the Boilerback only; empty before it).
+func _zone2_heat_text() -> String:
+	if not GameState.is_boilerback():
+		return ""
+	var lines: Array[String] = []
+	if GameState.zone2_heat > 0:
+		var h := GameState.zone2_heat_info()
+		lines.append("HEAT %d: %s. Enemies tougher, roads faster, rewards +%d%%." % [GameState.zone2_heat, String(h["name"]).to_upper(), int(round((float(h["reward"]) - 1.0) * 100.0))])
+	if GameState.zone2_heat < TradeData.ZONE2_HEAT.size() - 1:
+		var still: Array[String] = []
+		for t in TradeData.ZONE2_TOWNS:
+			if not GameState.round_towns.has(t):
+				still.append(TradeData.town_name(t))
+		lines.append("Heat %d after %s." % [GameState.zone2_heat + 1, " and ".join(still) if still.size() <= 2 else "all three towns"])
+	return "\n".join(lines)
 
 
 func _skip_road() -> void:
@@ -570,6 +592,9 @@ func _show_arrival() -> void:
 		lines.append("From now on %s pays you tribute: a free crate of %s waits at the market." % [_town["name"], TradeData.GOODS[GameState.tribute_good()]["name"]])
 	elif a.get("tribute", false):
 		lines.append("%s: \"%s\" A free crate of %s waits at the market." % [_town["trader"], _town["tribute"], TradeData.GOODS[GameState.tribute_good()]["name"]])
+	if a.get("zone2_heat_up", false):
+		var h2 := GameState.zone2_heat_info()
+		lines.append("You've been to all three towns in the Boilerback. HEAT %d (%s): %s Enemies are tougher and the roads faster from now on, rewards +%d%%." % [GameState.zone2_heat, h2["name"], h2["desc"], int(round((float(h2["reward"]) - 1.0) * 100.0))])
 	if a.get("heat_up", false):
 		var h := GameState.heat_info()
 		lines.append("You closed the loop. HEAT %d (%s): %s Enemies are tougher from now on, rewards +%d%%." % [GameState.heat, h["name"], h["desc"], int(round((float(h["reward"]) - 1.0) * 100.0))])

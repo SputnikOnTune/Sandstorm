@@ -44,7 +44,7 @@ var _next_wave: int = 0
 
 
 func _init() -> void:
-	uses_heat = false
+	zone2 = true   # zone 2 Heat (starts with the Boilerback)
 
 
 func _build_level() -> void:
@@ -97,7 +97,7 @@ func _update_glass(s: float) -> void:
 func _on_pylon_launch(pylon: RelayPylon, count: int) -> void:
 	var first := pylon.swarm.is_empty()
 	for i in count:
-		if wasps.size() >= MAX_WASPS:
+		if wasps.size() >= MAX_WASPS + 2 * pace():
 			break
 		var w := SwarmDrone.new()
 		w.car = car
@@ -177,7 +177,7 @@ func hud_info() -> String:
 
 
 func hud_timer_text() -> String:
-	return MissionHud.format_time(elapsed) + "   (2 stars: under %s · 3: under %s)" % [MissionHud.format_time(STAR_2_TIME), MissionHud.format_time(STAR_3_TIME)]
+	return MissionHud.format_time(elapsed) + "   (2 stars: under %s · 3: under %s)" % [MissionHud.format_time(STAR_2_TIME), MissionHud.format_time(STAR_3_TIME)] + heat_text()
 
 
 func hud_alert() -> String:
@@ -196,7 +196,7 @@ func hud_warning() -> String:
 
 
 func star_rules() -> String:
-	return "1 star: reach Lumen Vault  ·  2: under %s  ·  3: under %s" % [MissionHud.format_time(STAR_2_TIME), MissionHud.format_time(STAR_3_TIME)]
+	return "1 star: reach Lumen Vault  ·  2: under %s  ·  3: under %s" % [MissionHud.format_time(STAR_2_TIME), MissionHud.format_time(STAR_3_TIME)] + heat_text()
 
 
 # --- Building the level -----------------------------------------------------
@@ -319,6 +319,7 @@ func _build_glass() -> void:
 		p.max_health = HEALTH["pylon"]
 		p.scrap_value = SCRAP["pylon"]
 		p.gun_damage_factor = PYLON_GUN_DAMAGE_FACTOR
+		p.swarm_size = RelayPylon.SWARM + TradeData.PACE_SWARM * pace()
 		p.transform = track.transform_at(ps, side * (track.width_at(ps) * 0.5 - 2.0), RelayPylon.MID_HEIGHT)
 		pylons.append(p)
 		side = -side

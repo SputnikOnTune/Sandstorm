@@ -52,7 +52,7 @@ var _next_wave: int = 0
 
 
 func _init() -> void:
-	uses_heat = false
+	zone2 = true   # zone 2 Heat (starts with the Boilerback)
 
 
 func _build_level() -> void:
@@ -229,7 +229,7 @@ func hud_info() -> String:
 
 
 func hud_timer_text() -> String:
-	return MissionHud.format_time(elapsed) + "   (2 stars: under %s · 3: under %s)" % [MissionHud.format_time(STAR_2_TIME), MissionHud.format_time(STAR_3_TIME)]
+	return MissionHud.format_time(elapsed) + "   (2 stars: under %s · 3: under %s)" % [MissionHud.format_time(STAR_2_TIME), MissionHud.format_time(STAR_3_TIME)] + heat_text()
 
 
 func hud_health_bar() -> Dictionary:
@@ -256,7 +256,7 @@ func hud_warning() -> String:
 
 
 func star_rules() -> String:
-	return "1 star: beat the Smelter to Rustcradle  ·  2: under %s  ·  3: under %s" % [MissionHud.format_time(STAR_2_TIME), MissionHud.format_time(STAR_3_TIME)]
+	return "1 star: beat the Smelter to Rustcradle  ·  2: under %s  ·  3: under %s" % [MissionHud.format_time(STAR_2_TIME), MissionHud.format_time(STAR_3_TIME)] + heat_text()
 
 
 # --- Building the level -----------------------------------------------------
@@ -470,7 +470,8 @@ func _spawn_enemies() -> void:
 	rig.progress = PLAYER_START + RIG_HEAD_START
 	rig.lane = RIG_START_LANE
 	rig.home_lane = RIG_START_LANE
-	rig.speed = RIG_SPEED
+	rig.speed = RIG_SPEED + TradeData.PACE_RIG * pace()
+	rig.hunt_bonus = TradeData.PACE_RIG * pace()
 	rig.max_health = HEALTH["rig"]
 	rig.scrap_value = SCRAP["rig"]
 	rig.gun_damage_factor = RIG_GUN_DAMAGE_FACTOR
