@@ -43,6 +43,9 @@ Engine: **Godot 4** (decided 2026-12-03, see `docs/engine-comparison.md`). Mobil
 | Zone 2: old car | **Recycled into the new car** after one round in zone 2: old car + 1,200 XMR + 6 crates of zone 2 goods. Replaces "kept" (2026-12-06) |
 | Zone 2: Heat | +1 per round of all three towns, from the new car on, up to 3 (2026-12-06) |
 | Zone 2: racks | 100 XMR each on the new car, as in zone 1 (2026-12-06) |
+| Boilerback: spikes | A **Spikes** upgrade line on the new car: 1 ram plough (fitted with the car), 2 hub blades (600), 3 spiked plough (1,000) (2026-12-07, MVP for zone 2, built) |
+| Boilerback: boiler | A **Boiler** upgrade line: nitro lasts 20% longer per level, 250 / 500 / 900 (2026-12-07, MVP for zone 2, built) |
+| Boilerback: spike drop | A third special weapon that drops spike strips behind you, ≈ 600 XMR (2026-12-07, **Later**) |
 | Zone 2: back to zone 1 | Not for now; Later, through fetch missions for materials (2026-12-06) |
 | Zone 2: difficulty | Not hard with the new car; rises over time (zone 2 Heat). The new car is affordable after one round thanks to the recycling deal, see `docs/zone2.md` "The money gap" (2026-12-06) |
 
@@ -205,6 +208,8 @@ Everything maxed costs about 5,600 XMR (racks: 6 × 100), which is several laps 
 **Nitro (decided 2026-12-04):** the boost is now called **nitro**: an ignition whoomp and a burning roar while it lasts (it used to be a steam hiss). The cyan flame from the stacks stays.
 
 **Balance (autopilot, everything maxed):** all three missions become easy (Mission 1 won in 35–49 s, the tanker and storm always ★★★). That's intended as the end state of the first lap. Next: harder missions for a fully upgraded car, see the proposal in `docs/endgame.md`.
+
+**The Boilerback (built 2026-12-07):** the zone 2 car, built by Gristle at Rustcradle from the old car once all three zone 2 towns are visited (old car + 1,200 XMR + 4 scrap plate + 2 coolant, one-way). It starts with the four old lines at level 3 and takes three more (400 / 800 / 1,500 XMR each), plus **Spikes** and the **Boiler**; racks start again at 4 crates. Details, stats and balance: `docs/zone2.md`, "The Boilerback".
 
 **Enemy health bars (decided 2026-12-05):** bigger enemies (60+ health: escort and cargo trucks, siphon raiders, Ghost Drones) show a small health bar over them, green → yellow → red, flashing white on a hit. **Changed 2026-12-06:** a bar only shows while the enemy is within reach of the auto-gun (60 m); bars far down the road were clutter. Boss bars on the HUD are unchanged. Bikes don't (they die fast, and the bars would clutter the screen).
 **Tribute (decided and built 2026-12-06):** once you've broken Gearjaw you're the Gearbreaker, and every arrival in a town leaves **one free crate of its product** at the market (button *TAKE IT*, waits until you have room, one per visit). Details: `docs/zone2.md`.

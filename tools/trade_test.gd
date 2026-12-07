@@ -142,6 +142,43 @@ func _initialize() -> void:
 	_gs.complete_road({"scrap": 10, "xmr_bonus": 0, "stars": 2, "time": 66.0, "car_health": 100.0, "cargo": {"coolant": 2}})
 	_check(_gs.town == "rustcradle" and _gs.last_arrival.get("favour", false) and _gs.last_arrival.get("road_id", "") == "chrome_scar" and int(_gs.best_stars.get("chrome_scar", 0)) == 2, "arrive in Rustcradle by Chrome Scar: its favour, road and stars")
 	_check(TradeData.TOWNS["rustcradle"]["favour_by_road"].has("chrome_scar"), "Rustcradle has a favour line for the strongbox")
+	# The Boilerback: Gristle's recycling deal in Rustcradle once all three towns are visited.
+	_check(_gs.boilerback_offered() and _gs.boilerback_unlocked(), "Rustcradle offers the Boilerback after all three towns")
+	_check(not _gs.upgrade_available("spikes") and _gs.upgrade_max_level("armour") == 3 and _gs.upgrade_price("spikes") == -1, "old car: no spikes, armour tops out at 3")
+	for id in ["armour", "engine", "gun", "steam", "racks"]:
+		_gs.upgrades[id] = _gs.upgrade_max_level(id)
+	_gs.cargo_slots = _gs.CARGO_SLOTS + 6
+	_gs.xmr = 1000
+	_gs.cargo = {"plate": 4, "coolant": 1, "valves": 3}
+	_check(not _gs.can_take_boilerback() and _gs.boilerback_missing().size() == 2, "deal: short of XMR and a coolant crate (%s)" % [_gs.boilerback_missing()])
+	_gs.xmr = 1500
+	_gs.cargo["coolant"] = 2
+	_check(_gs.take_boilerback(), "deal made")
+	_check(_gs.is_boilerback() and _gs.xmr == 300 and _gs.cargo == {"valves": 3}, "deal: 1,200 XMR and the 6 crates are gone, the rest stays")
+	_check(_gs.cargo_slots == 4 and _gs.upgrade_level("racks") == 0 and _gs.upgrade_level("spikes") == 1 and _gs.upgrade_level("armour") == 3, "Boilerback: 4 crates, spikes 1, old lines at 3")
+	_check(_gs.max_health() == 160.0 and _gs.car_health == 160.0, "Boilerback: fresh armour 160")
+	_check(_gs.upgrade_max_level("armour") == 6 and _gs.upgrade_price("armour") == 400 and _gs.upgrade_price("spikes") == 600 and _gs.upgrade_price("boiler") == 250 and _gs.upgrade_price("racks") == 100, "Boilerback prices: 400 / spikes 600 / boiler 250 / racks 100")
+	_check(not _gs.boilerback_offered() and not _gs.take_boilerback(), "the deal is one-way and only once")
+	_gs.xmr = 5000
+	for i in 3:
+		_gs.buy_upgrade("steam")
+	_check(_gs.upgrade_level("steam") == 6 and is_equal_approx(_gs.special_power(), 4.5), "special levels 4-6 count half (power %.1f)" % _gs.special_power())
+	_gs.save_game()
+	_gs.car_model = "old"
+	_gs.upgrades = {}
+	_gs.load_game()
+	_check(_gs.is_boilerback() and _gs.upgrade_level("steam") == 6 and _gs.upgrade_level("spikes") == 1, "the Boilerback and its levels survive save / load")
+	var fresh := Node.new()
+	fresh.set_script(_gs.get_script())
+	fresh.new_game(false)
+	_check(fresh.car_model == "old", "a new game starts in the old car")
+	fresh.free()
+	_gs.car_model = "old"
+	_gs.upgrades = {}
+	_gs.cargo_slots = _gs.CARGO_SLOTS
+	_gs.car_health = _gs.max_health()
+	_check(_gs.upgrade_max_level("armour") == 3 and not _gs.upgrade_available("boiler"), "back in the old car: zone 1 levels only")
+	_gs.town = "rustcradle"
 	_gs.prototype_back_to_zone1()
 	_check(_gs.town == "cinder_cross" and not _gs.tribute_ready, "prototype: back to Cinder Cross from zone 2")
 	_gs.favours.clear()

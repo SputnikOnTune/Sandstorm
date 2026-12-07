@@ -34,6 +34,11 @@ func _physics_process(delta: float) -> void:
 	if absf(local.y) > 2.5:
 		return   # Jumping over it is fine.
 	var flat := Vector2(local.x, local.z).length()
+	if car.has_spiked_plough() and kind != "oil" and not _used:
+		var reach := 3.8 if kind == "wreck" else 1.8
+		if (kind == "wreck" and flat < reach) or (kind == "spikes" and absf(local.x) < 3.3 and absf(local.z) < reach):
+			_smash()
+			return
 	match kind:
 		"spikes":
 			if not _used and absf(local.x) < 3.3 and absf(local.z) < 1.6:
@@ -46,6 +51,18 @@ func _physics_process(delta: float) -> void:
 			if not _used and flat < 3.0 and car.get_speed() > 8.0:
 				_used = true
 				car.take_damage(8.0, "wreck")
+
+
+## The spiked plough goes straight through: the obstacle flies apart, no damage.
+func _smash() -> void:
+	_used = true
+	Sfx.play("ram", global_position, 0.0, 0.8)
+	for c in get_children():
+		if c is StaticBody3D:
+			(c as StaticBody3D).collision_layer = 0
+	var tween := create_tween()
+	tween.tween_property(self, "scale", Vector3(1.4, 0.05, 1.4), 0.15)
+	tween.tween_callback(queue_free)
 
 
 func _build_wreck() -> void:

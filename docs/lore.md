@@ -161,6 +161,11 @@ _Built so far: Holdfast Dam, the Spillway, the Slag Run, Rustcradle, the Glass R
 - **Relay pylons:** white masts with a dish and a red beacon. They wake when something drives past and send out the swarm.
 - **Wasps:** small Ghost Drones that hunt in swarms, circling a car and darting in to zap it. Without their pylon's signal they drop out of the sky.
 
+### The Boilerback
+- **What it is:** Gristle's rebuild of your old car. The old buggy's tub, cage and gun sit inside an iron frame; **Old Mother's boiler** (from Gearjaw's boss train) lies across the tail, piped to the stacks; her skull stays on the bonnet. In front, a spiked **ram plough**.
+- **Spikes:** the ram plough, then **hub blades** on every wheel, then a **spiked plough** with side horns that goes through wrecks and spike strips.
+- Gristle: _"Your old girl's got good bones. I'll put 'em in something meaner."_ And when it's done: _"There she is. Mind the plough: she bites."_
+
 ### Chrome Scar and the Strongbox
 - **Chrome Scar:** the old corporate road from Lumen Vault towards Rustcradle. Chrome lamp posts still light it, holo-billboards still thank you on behalf of the board, and halfway along something tore the highway open: a long scorched trench, fallen overpass pillars, burnt chrome shells.
 - **The Strongbox:** the Remnant's armoured hauler, **LUMEN CUSTODY** on its flanks, carrying the Vault's coolant out to the **Remnant custody checkpoint**. Sealed by four chrome locks with magenta cores; its hull holds a charge and bites anything that rides too close. The clans have wanted that coolant for years (their welding rigs drink it).

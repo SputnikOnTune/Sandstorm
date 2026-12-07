@@ -44,6 +44,8 @@ var selected_road: String = ""
 var map_origin: String = ""
 ## Summary of the last road, shown once on arrival (empty = nothing to show).
 var last_arrival: Dictionary = {}
+## The car: "old" (the zone 1 buggy) or "boilerback" (built at Rustcradle).
+var car_model: String = "old"
 ## The save slot being played (1..SLOTS).
 var slot: int = 1
 
@@ -150,6 +152,7 @@ func new_game(save := true) -> void:
 	trophies = []
 	tribute_ready = false
 	favours = []
+	car_model = "old"
 	selected_road = ""
 	map_origin = ""
 	last_arrival = {}
@@ -165,7 +168,7 @@ func has_save() -> bool:
 func save_game() -> void:
 	var data := {
 		"version": 1, "xmr": xmr, "scrap": scrap, "cargo": cargo, "cargo_slots": cargo_slots,
-		"town": town, "car_health": car_health, "upgrades": upgrades, "owned_specials": owned_specials, "equipped_special": equipped_special, "best_stars": best_stars, "heat": heat, "trophies": trophies, "tribute_ready": tribute_ready, "favours": favours, "last_arrival": last_arrival,
+		"town": town, "car_health": car_health, "upgrades": upgrades, "owned_specials": owned_specials, "equipped_special": equipped_special, "best_stars": best_stars, "heat": heat, "trophies": trophies, "tribute_ready": tribute_ready, "favours": favours, "last_arrival": last_arrival, "car_model": car_model,
 		"saved_at": int(Time.get_unix_time_from_system()),
 	}
 	var f := FileAccess.open(save_path(), FileAccess.WRITE)
@@ -192,11 +195,12 @@ func load_game() -> bool:
 	for good in saved_cargo:
 		if TradeData.GOODS.has(good) and int(saved_cargo[good]) > 0:
 			cargo[good] = int(saved_cargo[good])
+	car_model = "boilerback" if String(data.get("car_model", "old")) == "boilerback" else "old"
 	upgrades = {}
 	var saved_upgrades: Dictionary = data.get("upgrades", {})
 	for id in saved_upgrades:
 		if TradeData.UPGRADES.has(id):
-			upgrades[id] = clampi(int(saved_upgrades[id]), 0, (TradeData.UPGRADES[id]["prices"] as Array).size())
+			upgrades[id] = clampi(int(saved_upgrades[id]), 0, upgrade_max_level(id))
 	cargo_slots = CARGO_SLOTS + upgrade_level("racks")
 	owned_specials = ["steam"]
 	for id in data.get("owned_specials", []):
@@ -295,14 +299,31 @@ func upgrade_level(id: String) -> int:
 	return int(upgrades.get(id, 0))
 
 
+## Whether this upgrade fits the car (Spikes and the Boiler: the Boilerback only).
+func upgrade_available(id: String) -> bool:
+	var car_only := String(TradeData.UPGRADES[id].get("car", ""))
+	return car_only == "" or car_only == car_model
+
+
+## Prices of every level on this car: the Boilerback takes 3 more of the old lines.
+func upgrade_prices(id: String) -> Array:
+	if not upgrade_available(id):
+		return []
+	var up: Dictionary = TradeData.UPGRADES[id]
+	var prices: Array = (up["prices"] as Array).duplicate()
+	if is_boilerback():
+		prices.append_array(up.get("boilerback_prices", []))
+	return prices
+
+
 func upgrade_max_level(id: String) -> int:
-	return (TradeData.UPGRADES[id]["prices"] as Array).size()
+	return upgrade_prices(id).size()
 
 
 ## XMR for the next level, or -1 if it's maxed out.
 func upgrade_price(id: String) -> int:
 	var level := upgrade_level(id)
-	var prices: Array = TradeData.UPGRADES[id]["prices"]
+	var prices := upgrade_prices(id)
 	return int(prices[level]) if level < prices.size() else -1
 
 
@@ -353,20 +374,98 @@ func equip_special(id: String) -> bool:
 	return true
 
 
+## Special weapon level as it counts: levels 4-6 count half (SPECIAL_LATE_LEVEL_FACTOR).
+func special_power() -> float:
+	var steam := upgrade_level("steam")
+	return minf(steam, 3) + maxf(steam - 3, 0) * TradeData.SPECIAL_LATE_LEVEL_FACTOR
+
+
 ## Apply the bought upgrades to a car that's already in the scene tree.
 func apply_upgrades(car: Car) -> void:
 	car.max_health = max_health()
+	car.set_spikes(upgrade_level("spikes"))
+	car.boost_drain /= 1.0 + TradeData.BOILER_PER_LEVEL * upgrade_level("boiler")
 	var engine := upgrade_level("engine")
 	car.accel *= 1.0 + TradeData.ENGINE_SPEED_PER_LEVEL * engine
 	car.boost_accel *= 1.0 + TradeData.ENGINE_SPEED_PER_LEVEL * engine
 	car.boost_regen *= 1.0 + TradeData.ENGINE_REGEN_PER_LEVEL * engine
 	car.weapons.gun_damage *= 1.0 + TradeData.GUN_DAMAGE_PER_LEVEL * upgrade_level("gun")
-	var steam := upgrade_level("steam")
+	var steam := special_power()
 	car.weapons.special_cooldown *= 1.0 - TradeData.STEAM_COOLDOWN_PER_LEVEL * steam
 	car.weapons.special_radius += TradeData.STEAM_RADIUS_PER_LEVEL * steam
 	car.weapons.rocket_splash_radius += TradeData.ROCKET_SPLASH_PER_LEVEL * steam
 	car.weapons.special_kind = equipped_special
-	car.visuals.set_upgrade_look(upgrades, equipped_special, trophies)
+	car.visuals.set_upgrade_look(upgrades, equipped_special, trophies, car_model)
+
+
+# --- The Boilerback ----------------------------------------------------------------
+
+func is_boilerback() -> bool:
+	return car_model == "boilerback"
+
+
+## Zone 2 towns visited so far (their favours done).
+func zone2_towns_visited() -> int:
+	var n := 0
+	for t in TradeData.ZONE2_TOWNS:
+		if favours.has(t):
+			n += 1
+	return n
+
+
+## Gristle offers the deal here (Rustcradle, still in the old car).
+func boilerback_offered() -> bool:
+	return not is_boilerback() and town == String(TradeData.BOILERBACK["town"])
+
+
+## The deal is open: all three zone 2 towns visited.
+func boilerback_unlocked() -> bool:
+	return zone2_towns_visited() >= TradeData.ZONE2_TOWNS.size()
+
+
+## What's still missing for the deal (empty when it can be made).
+func boilerback_missing() -> Array[String]:
+	var missing: Array[String] = []
+	if not boilerback_unlocked():
+		missing.append("visit all three towns (%d / %d)" % [zone2_towns_visited(), TradeData.ZONE2_TOWNS.size()])
+	var cost := int(TradeData.BOILERBACK["xmr"])
+	if xmr < cost:
+		missing.append("%d XMR more" % (cost - xmr))
+	var crates: Dictionary = TradeData.BOILERBACK["crates"]
+	for good in crates:
+		var short := int(crates[good]) - crates_of(good)
+		if short > 0:
+			missing.append("%d more %s" % [short, String(TradeData.GOODS[good]["name"]).to_lower()])
+	return missing
+
+
+func can_take_boilerback() -> bool:
+	return boilerback_offered() and boilerback_missing().is_empty()
+
+
+## The recycling deal: the old car, the XMR and the crates go; the Boilerback
+## comes with the four old lines at the start level, Spikes 1, no racks (4 crates)
+## and fresh armour. One-way.
+func take_boilerback() -> bool:
+	if not can_take_boilerback():
+		return false
+	xmr -= int(TradeData.BOILERBACK["xmr"])
+	var crates: Dictionary = TradeData.BOILERBACK["crates"]
+	for good in crates:
+		cargo[good] = crates_of(good) - int(crates[good])
+		if cargo[good] <= 0:
+			cargo.erase(good)
+	car_model = "boilerback"
+	var start := int(TradeData.BOILERBACK["start_level"])
+	for id in ["armour", "engine", "gun", "steam"]:
+		upgrades[id] = maxi(upgrade_level(id), start)
+	upgrades["racks"] = 0
+	upgrades["spikes"] = 1
+	upgrades["boiler"] = 0
+	cargo_slots = CARGO_SLOTS
+	car_health = max_health()
+	_changed()
+	return true
 
 
 # --- Roads -------------------------------------------------------------------

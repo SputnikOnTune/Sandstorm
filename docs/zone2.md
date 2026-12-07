@@ -66,7 +66,7 @@ Each town gets a **favour** the first time you arrive (the road you came by *is*
 | **The Slag Run** | Rustcradle ↔ Holdfast | Rustborn clan duel: a race through a slag field against a rival war rig | Armour |
 
 ### The new car: recycled from the old one (decided direction)
-At Rustcradle the clans recycle your worn-out zone 1 car and the salvaged boiler of Old Mother into a new war rig, the **Boilerback** (name proposed). Your old car's parts go into it, so it **starts at the old car's maxed stats**. The cargo racks don't fit the new frame, so it starts with **4 crates** again.
+At Rustcradle the clans recycle your worn-out zone 1 car and the salvaged boiler of Old Mother into a new war rig, the **Boilerback**. Your old car's parts go into it, so it **starts at the old car's maxed stats**. The cargo racks don't fit the new frame, so it starts with **4 crates** again.
 
 | | Zone 1 car (maxed) | **Boilerback** at start | Boilerback maxed |
 |---|---|---|---|
@@ -231,3 +231,30 @@ Lumen Vault → Rustcradle, one direction for now (`"built_one_way"`, like the o
 | Everything level 1 | lost: the strongbox reached the checkpoint with one lock left |
 
 Tuning on the way: with 110-health locks the strongbox was cracked in 13 s and the checkpoint never mattered; then the Sentinels' bolts (4 damage, up to 4 of them, the bot not dodging) wrecked the level 2 car. Now the locks take most of the road at full gun, the Sentinels are fewer and a little gentler, and the checkpoint is 600 m before Rustcradle. 3 stars ask for under 35 s: the bot's best is 38 s, so it needs a person who keeps the gun on the locks (shoot the Sentinels when they block the line, stay off the hull). If it's too easy in play: tougher locks (`HEALTH["lock"]`), a faster hauler (`BOX_SPEED`) or the checkpoint earlier (`CHECKPOINT_BEFORE_END`).
+
+## The Boilerback (built 2026-12-07)
+Decided 2026-12-07: of the proposed extensions, **A (Spikes)** and **C (Boiler)** now, as MVP for zone 2; **B (spike drop**, a third special weapon that drops spike strips behind you) is Later.
+
+| Piece | What's built |
+|---|---|
+| **The deal** | Rustcradle's workshop, at the top: *THE BOILERBACK · Gristle's deal*. Price: your old car + 1,200 XMR + 4 scrap plate + 2 coolant. Locked until all three zone 2 towns are visited (favours done); the card lists what's still missing. *RECYCLE MY CAR* needs two presses (*SURE? NO WAY BACK*, 3 s): it's one-way. Gristle's message, then the town rebuilds with the new workshop |
+| **What you get** | Armour, engine, auto-gun and special weapon at **level 3** (the old car's maxed parts; a car that wasn't maxed gets them raised to 3), **fresh armour**, **Spikes 1** fitted, Boiler 0, racks 0 (**4 crates**). The rest of the cargo stays. Saved as `car_model` |
+| **Upgrades** | The four old lines take **levels 4–6 at 400 / 800 / 1,500 XMR** (`"boilerback_prices"`). Armour +20, engine +2 m/s, gun +20% per level as before (220 armour, 42 m/s, +120% at level 6). **Special weapon levels 4–6 count half** (cooldown −6%, steam +1 m, rocket splash +0.5 m each): at full steps the cooldown would drop to 1.4 s. Racks 6 × 100 as before |
+| **Spikes** (Boilerback only) | **1 ram plough** (fitted): ram damage ×1.5, half the ram damage to you, a ram counts from 5 m/s (was 8). **2 hub blades** (600): an enemy right beside you (within ~3 m of the car's side, same height) takes 20 damage, once per enemy every 0.5 s: bikes and buggies that ride up to swipe you get cut. **3 spiked plough** (1,000): ram damage ×2, and wrecks and spike strips on the road fly apart instead of hurting you. Any level: the Smelter takes 15 damage per spikes level when it swings into you |
+| **Boiler** (Boilerback only) | Old Mother's boiler: **nitro lasts 20% longer per level** (250 / 500 / 900). The refill rate is unchanged |
+| Exceptions | Chrome locks take only 25% from rams and hub blades (chrome), so riding along the strongbox's flank doesn't replace the gun |
+| **Look** | The old buggy inside an iron frame (riveted side rails, a tail deck), Old Mother's brass boiler across the tail with copper pipes up to the stacks and a valve (pressure bands with the Boiler upgrade, a glowing gauge at level 3), and the spikes: a wide iron plough with 5 brass spikes, three-bladed hub spikes on every wheel at level 2, 7 longer spikes and two side horns at level 3. Old Mother's skull stays on the bonnet |
+| Gristle | His line about "something meaner" goes once you have it; new ones: _"How's she biting? Bring her back when the blades go dull."_ |
+
+**Balance (the zone 2 autopilots, new `CAR=boilerback`; `UPGRADES=start` = as Gristle hands it over):**
+
+| Road | Old car maxed | Boilerback at the start | Boilerback maxed |
+|---|---|---|---|
+| The Spillway | won, 3★, 145 of 160 left | won, 2★, 137 of 160 | won, 3★ (44 s), 220 of 220 |
+| The Slag Run | won, 2★, 56 of 160 | won, 2★, 93 of 160 (rams did 148 damage) | won, 3★ (50 s), 152 of 220, the Smelter 412 m behind |
+| The Glass Road | won, 3★, 154 of 160 | won, 3★, 154 of 160 | won, 3★ (43 s), 214 of 220 |
+| Chrome Scar | won, 2★, cracked at 38 s, 86 of 160 | won, 2★, cracked at 38 s, 71 of 160 | won, 3★, cracked at 29 s, 185 of 220 |
+
+At the start the Boilerback drives like the maxed old car (with a ram that hurts); fully upgraded, zone 2 becomes easy, as decided ("not hard with the new car"). **Zone 2 Heat** (+1 per round of all three towns, from the new car on) is what should keep it challenging: not built yet, next. The bot hardly uses the hub blades (it keeps away from enemies); a person who steers into flankers gets much more out of them.
+
+Cost to max out the Boilerback: 4 lines × 2,700 + racks 600 + spikes 1,600 + boiler 1,650 ≈ **14,650 XMR**, about 10 rounds at ≈ 1,450 XMR a round.

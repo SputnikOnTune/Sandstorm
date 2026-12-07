@@ -31,6 +31,12 @@ const NOT_ENEMY_DAMAGE := ["storm", "smoke", "flood", "slag", "geyser", "ramming
 @export var ram_damage_per_speed: float = 2.0
 @export var ram_self_damage_per_speed: float = 0.15
 
+## Hub blades: an enemy this close beside the car (local x between the two, along
+## within HUB_REACH_Z, and at the same height) gets cut.
+const HUB_INNER := 0.6
+const HUB_OUTER := 3.0
+const HUB_REACH_Z := 2.6
+
 const BALL_RADIUS := 1.0
 const MAX_BUMP_UP_SPEED := 2.5
 
@@ -55,6 +61,10 @@ var external_accel: Vector3 = Vector3.ZERO
 var oil_timer: float = 0.0
 ## Seconds since the car last took damage (for the HUD's hit flash).
 var time_since_damage: float = 99.0
+## Spikes level (the Boilerback; 0 = none): 1 ram plough, 2 + hub blades, 3 spiked plough.
+var spike_level: int = 0
+## Damage dealt per kind ("ram", "hub"), for balancing.
+var damage_dealt: Dictionary = {}
 ## Damage taken per source ("turret", "bike", "harpoon"…), for balancing.
 var damage_by_source: Dictionary = {}
 
@@ -66,6 +76,7 @@ var _engine_low: AudioStreamPlayer3D
 var _engine_high: AudioStreamPlayer3D
 var _nitro_burn: AudioStreamPlayer3D
 var _was_boosting: bool = false
+var _hub_cooldowns: Dictionary = {}   # enemy instance id -> seconds until the blades can cut it again
 
 
 func _ready() -> void:
@@ -84,6 +95,21 @@ func _ready() -> void:
 	_engine_high = Sfx.loop("engine_high", model)
 	_nitro_burn = Sfx.loop("nitro_burn", model)
 	_nitro_burn.volume_db = -80.0   # silent until nitro is on
+
+
+## Fit the Boilerback's spikes (level 0 = none). Call before the road starts.
+func set_spikes(level: int) -> void:
+	spike_level = clampi(level, 0, TradeData.SPIKE_RAM_DAMAGE.size() - 1)
+	if spike_level <= 0:
+		return
+	ram_damage_per_speed *= TradeData.SPIKE_RAM_DAMAGE[spike_level]
+	ram_self_damage_per_speed *= TradeData.SPIKE_RAM_SELF[spike_level]
+	ram_min_speed = minf(ram_min_speed, TradeData.SPIKE_RAM_MIN_SPEED)
+
+
+## The spiked plough (spikes level 3) smashes wrecks and spike strips.
+func has_spiked_plough() -> bool:
+	return spike_level >= 3
 
 
 func get_speed() -> float:
@@ -124,6 +150,8 @@ func _physics_process(delta: float) -> void:
 
 	if ball.global_position.y < -20.0:
 		_respawn()
+	if spike_level >= 2 and not is_wrecked:
+		_hub_blades(delta)
 
 	# Ground check straight down from the ball.
 	var query := PhysicsRayQueryParameters3D.create(
@@ -218,6 +246,28 @@ func _ground_basis(yaw: float, up: Vector3) -> Basis:
 	return Basis(right, up, -forward)
 
 
+## Hub blades: cut any enemy right beside the car (bikes and buggies swiping at you).
+func _hub_blades(delta: float) -> void:
+	for id in _hub_cooldowns.keys():
+		_hub_cooldowns[id] = float(_hub_cooldowns[id]) - delta
+		if _hub_cooldowns[id] <= 0.0:
+			_hub_cooldowns.erase(id)
+	var inv := model.global_transform.affine_inverse()
+	for node in get_tree().get_nodes_in_group("enemies"):
+		var e := node as Enemy
+		if e == null or not e.is_alive() or _hub_cooldowns.has(e.get_instance_id()):
+			continue
+		var local := inv * e.global_position
+		var x := absf(local.x)
+		if x < HUB_INNER or x > HUB_OUTER or absf(local.z) > HUB_REACH_Z or absf(local.y) > 1.8:
+			continue
+		_hub_cooldowns[e.get_instance_id()] = TradeData.HUB_INTERVAL
+		Sfx.play("ram", e.global_position, -6.0, 1.4)
+		var amount := TradeData.HUB_DAMAGE * e.ram_damage_factor
+		damage_dealt["hub"] = float(damage_dealt.get("hub", 0.0)) + amount
+		e.take_hit(amount, e.global_position)
+
+
 func _on_ball_body_entered(body: Node) -> void:
 	if not (body is Enemy):
 		return
@@ -234,7 +284,9 @@ func _on_ball_body_entered(body: Node) -> void:
 		return
 	_ram_cooldown = 0.3
 	Sfx.play("ram", ball.global_position)
-	enemy.take_hit(speed * ram_damage_per_speed * enemy.ram_damage_factor, ball.global_position)
+	var amount := speed * ram_damage_per_speed * enemy.ram_damage_factor
+	damage_dealt["ram"] = float(damage_dealt.get("ram", 0.0)) + amount
+	enemy.take_hit(amount, ball.global_position)
 	take_damage(speed * ram_self_damage_per_speed, "ramming")
 
 
