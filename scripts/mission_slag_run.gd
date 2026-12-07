@@ -425,9 +425,15 @@ func _build_gantries() -> void:
 ## Rustcradle's gate: two towers of stacked wrecks, a scrap wall, a crane with
 ## a car hanging from it, and the clans' orange banners.
 func _build_camp_gate() -> void:
+	build_rustcradle_gate(self, track, _rng)
+
+
+## Rustcradle's gate at the end of `track` (shared with Chrome Scar): a wall of
+## stacked wrecks, the gate doors, clan banners and a crane with a car on its hook.
+static func build_rustcradle_gate(parent: Node3D, track: Track, rng: RandomNumberGenerator) -> void:
 	var gate := StaticBody3D.new()
 	gate.name = "RustcradleGate"
-	add_child(gate)
+	parent.add_child(gate)
 	gate.global_transform = track.transform_at(track.length, 0.0, 0.0)
 	var rust := Art.mat(Art.RUST, 0.9, 0.2)
 	var dark := Art.mat(Art.OIL)
@@ -437,9 +443,9 @@ func _build_camp_gate() -> void:
 	Art.box(gate, Vector3(Track.WIDTH + 2.0, 0.8, 0.8), Vector3(0, 8.6, -1.6), Art.neon(SLAG_GLOW, 2.0))
 	for x: float in [-17.0, 17.0]:
 		for k in 6:
-			var w := Art.box(gate, Vector3(5.0, 2.2, 7.0), Vector3(x + _rng.randf_range(-0.5, 0.5), 1.1 + k * 2.2, -2),
+			var w := Art.box(gate, Vector3(5.0, 2.2, 7.0), Vector3(x + rng.randf_range(-0.5, 0.5), 1.1 + k * 2.2, -2),
 				Art.mat([Art.RUST, CLAN.darkened(0.3), Color("5a5a52")][k % 3], 0.9, 0.2))
-			w.rotation.y = _rng.randf_range(-0.3, 0.3)
+			w.rotation.y = rng.randf_range(-0.3, 0.3)
 		Art.box(gate, Vector3(0.1, 4.0, 2.4), Vector3(x, 15.5, 1.5), Art.mat(CLAN, 0.9))
 	# The crane, with a car on its hook.
 	Art.box(gate, Vector3(2.0, 30.0, 2.0), Vector3(30, 15, -8), dark)

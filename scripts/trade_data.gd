@@ -98,6 +98,10 @@ const TOWNS := {
 			"Your old girl's got good bones. See all three towns out here, then come back. I'll show you something meaner.",
 		],
 		"favour": "You beat the Smelter on the Slag Run. The clans don't bow to anyone, but they'll make room for you.",
+		## The favour line when you first arrive by another road than the Slag Run.
+		"favour_by_road": {
+			"chrome_scar": "You cracked the Remnant's strongbox and brought the coolant here. The clans don't bow to anyone, but they'll make room for you.",
+		},
 		"tribute": "Clan rule: whoever beats the champion eats with the clans. And takes a plate home.",
 		"color": Color("4a3226"), "accent": Color("d8862a"),
 	},
@@ -160,8 +164,9 @@ const MAP_ROADS := {
 		"desc": "A fused-sand plain marked \"company property\". Relay pylons launch wasp swarms that circle you where the gun can't reach; glass sheets take the grip away.",
 	},
 	"chrome_scar": {
-		"from": "lumen_vault", "to": "rustcradle", "name": "Chrome Scar", "scene": "", "tests": "Auto-gun",
-		"desc": "A Remnant armoured convoy on the old corporate road.",
+		"from": "lumen_vault", "to": "rustcradle", "built_one_way": true,
+		"name": "Chrome Scar", "scene": "res://scenes/mission_chrome_scar.tscn", "tests": "Auto-gun",
+		"desc": "Rob the Remnant's Strongbox on the old corporate road: shoot off its four chrome locks before it reaches the checkpoint. Sentinels shoot back; the hull bites if you hug it.",
 	},
 	"slag_run": {
 		"from": "holdfast_dam", "to": "rustcradle", "built_one_way": true,

@@ -136,6 +136,11 @@ Rejected: "fuel running out" missions. Do not propose them again.
 - **Road:** Holdfast Dam → Lumen Vault (one direction so far). A fused-sand plain of "company property": relay pylons launch wasp swarms as you pass; the wasps circle you where the auto-gun can't reach and dive for zaps. Ghost Drones drop charges, glass sheets take the grip away. Tests the **special weapon**: a steam blast clears a swarm, rockets lock onto the pylons and break them before they wake.
 - **Lumen Vault** (Neon Remnant, Liaison Oriel, a hologram): coolant cheap, steam valves wanted. Favour on the first arrival, then tribute.
 
+### Zone 2 – "Chrome Scar" (built 2026-12-07)
+- **Road:** Lumen Vault → Rustcradle (one direction so far). A robbery on the old corporate road: shoot the four chrome locks off the Remnant's armoured hauler, **the Strongbox**, before it reaches the Remnant checkpoint. Sentinel escort cars sit ahead of you and shoot back; the hull discharges if you ride beside it. Tests the **auto-gun**: the locks take only 25% from the steam blast and rockets.
+- **Win:** crack the strongbox, then reach Rustcradle (with its coolant: up to 2 crates, if there's room). **Lose:** wrecked, or the strongbox reaches the checkpoint. Stars by how fast you crack it.
+- Closes the triangle: Sunrise Gate → Holdfast → Lumen Vault → Rustcradle visits all three zone 2 towns (round 1). Arriving in Rustcradle by Chrome Scar first does its favour, with its own line from Gristle.
+
 ## Prototype
 - **Prototype 1 – driving & combat feel** (MVP spike): arcade car, touch controls, chase camera, auto-gun, boost, ramming, steam blast, dummy targets. See `docs/prototype.md`. Playtested 2026-12-03: driving feels good; the auto-gun may be too strong.
 - **Mission 1** first playable build: see `docs/mission1.md`.

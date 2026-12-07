@@ -486,7 +486,8 @@ func _show_arrival() -> void:
 				names.append(TradeData.GOODS[good]["name"])
 			lines.append("Crates broken on the road: %d (%s)" % [lost.size(), ", ".join(names)])
 	if a.get("favour", false):
-		lines.append("%s: \"%s\"" % [_town["trader"], _town["favour"]])
+		var favour_line: String = (_town.get("favour_by_road", {}) as Dictionary).get(String(a.get("road_id", "")), _town["favour"])
+		lines.append("%s: \"%s\"" % [_town["trader"], favour_line])
 	if String(a.get("trophy", "")) == "old_mother":
 		lines.append("You broke Gearjaw! Old Mother's skull is bolted to your bonnet.")
 	if a.get("tribute", false) and a.get("favour", false):
