@@ -205,6 +205,8 @@ Everything maxed costs about 5,600 XMR (racks: 6 × 100), which is several laps 
 **Tribute (decided and built 2026-12-06):** once you've broken Gearjaw you're the Gearbreaker, and every arrival in a town leaves **one free crate of its product** at the market (button *TAKE IT*, waits until you have room, one per visit). Details: `docs/zone2.md`.
 **Heat (decided 2026-12-05, built):** every finished lap of the loop (arriving back in Cinder Cross) raises Heat by 1, up to 3. Per level: enemies +20% health and +10% damage, a few more enemies per road, and rewards (scrap and XMR bonus) +25%. Details and the table: `docs/endgame.md`.
 
+**Save slots (built 2026-12-06):** the game is saved in one of **3 slots**. The start menu shows each slot (town, XMR, Heat, stars, trophies, when it was last saved) with *PLAY* and *DELETE* (press twice: the first press turns it into *SURE?* for 3 s); an empty slot offers *NEW GAME*. *CONTINUE* plays the slot you played last (remembered on the device). A save from an older build (one file) becomes slot 1. Starting over in a used slot means deleting it first, so a new game never overwrites a journey by accident.
+
 ## Out of Scope (MVP)
 - Multiplayer (Later)
 - Leaving the vehicle / on-foot looting (Later)

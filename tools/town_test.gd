@@ -13,8 +13,8 @@ var _failures: Array[String] = []
 
 func _initialize() -> void:
 	_gs = root.get_node("GameState")
-	if FileAccess.file_exists(_gs.SAVE_PATH):
-		_backup = FileAccess.get_file_as_string(_gs.SAVE_PATH)
+	if FileAccess.file_exists(_gs.save_path()):
+		_backup = FileAccess.get_file_as_string(_gs.save_path())
 	_gs.new_game(false)
 	_gs.xmr = 2000
 	_gs.save_game()
@@ -75,10 +75,10 @@ func _check(ok: bool, what: String) -> void:
 
 func _end() -> void:
 	if _backup != "":
-		var fa := FileAccess.open(_gs.SAVE_PATH, FileAccess.WRITE)
+		var fa := FileAccess.open(_gs.save_path(), FileAccess.WRITE)
 		fa.store_string(_backup)
 		fa.close()
-	elif FileAccess.file_exists(_gs.SAVE_PATH):
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(_gs.SAVE_PATH))
+	elif FileAccess.file_exists(_gs.save_path()):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(_gs.save_path()))
 	print("TOWN TEST ", "PASSED" if _failures.is_empty() else "FAILED")
 	quit(0 if _failures.is_empty() else 1)
