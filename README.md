@@ -41,3 +41,14 @@ godot --headless --path . --fixed-fps 60 -s tools/chrome_scar_test.gd  # Zone 2:
 # The zone 2 autopilots take CAR=boilerback (with UPGRADES=start: the Boilerback as Gristle hands it over)
 # and HEAT=<n> for zone 2 Heat 0-3
 ```
+
+## App icon
+
+The icon (`icon/`) is the fully upgraded Boilerback head-on, rendered from the game's own car model, on a dusk-desert backdrop. Regenerate it after changing the car's look:
+
+```bash
+xvfb-run -a godot --rendering-driver opengl3 --path . --resolution 1024x1024 -s tools/render_icon.gd -- /tmp/front.png
+python3 tools/make_icon.py /tmp/front.png   # needs Pillow
+```
+
+It writes `icon.png` (project icon), `icon_192.png` (Android launcher) and the Android adaptive layers `icon_foreground.png` / `icon_background.png`, which `export_presets.cfg` points to.
