@@ -517,12 +517,13 @@ func complete_road(result: Dictionary) -> void:
 	if new_trophy:
 		trophies.append(trophy)
 	var on_loop := selected_road == ""
+	var road_id := selected_road
 	selected_road = ""
 	map_origin = ""
 	town = road["to"]
 	var favour := _arrive_favour()
 	last_arrival = {
-		"road": road["name"], "from": from, "scrap": int(result.get("scrap", 0)),
+		"road": road["name"], "road_id": road_id, "from": from, "scrap": int(result.get("scrap", 0)),
 		"xmr_bonus": int(result.get("xmr_bonus", 0)), "stars": stars,
 		"time": float(result.get("time", 0.0)), "crates_lost": result.get("crates_lost", []),
 		"heat_up": _lap_finished() if on_loop else false,

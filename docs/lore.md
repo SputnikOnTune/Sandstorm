@@ -117,7 +117,7 @@ After every mission the player arrives in a different town (decided 2026-12-03).
 - **Ghost Drones in the storm:** they ride the storm front like gulls behind a ship, dropping charges on anything that moves through "company property". Nobody knows whose company.
 
 ## Zone 2 (past the Sunrise Gate)
-_Built so far: Holdfast Dam, the Spillway, the Slag Run, Rustcradle, the Glass Road and Lumen Vault (2026-12-06). Chrome Scar is a draft in `docs/zone2.md`._
+_Built so far: Holdfast Dam, the Spillway, the Slag Run, Rustcradle, the Glass Road, Lumen Vault (2026-12-06) and Chrome Scar (2026-12-07)._
 
 ### Holdfast Dam
 - **Pitch:** the Brass Covenant's mother house: a cracked pre-Collapse dam holding back the last river, its reservoir half empty.
@@ -140,7 +140,7 @@ _Built so far: Holdfast Dam, the Spillway, the Slag Run, Rustcradle, the Glass R
 - **Makes:** scrap plate. **Wants:** coolant (for the welding rigs).
 - **Trader:** **Gristle**, clan mechanic, who never throws a bolt away.
   _"Never throw a bolt away. Everything's a car, if you wait long enough."_
-- **Clan rule:** nobody drives into Rustcradle who hasn't beaten the clans' champion on the Slag Run. **Favour:** you beat the Smelter. _"The clans don't bow to anyone, but they'll make room for you."_ From then on Rustcradle pays tribute.
+- **Clan rule:** nobody drives into Rustcradle who hasn't beaten the clans' champion on the Slag Run, or brought the camp something worth more. **Favour:** you beat the Smelter, or you cracked the Remnant's strongbox on Chrome Scar and brought its coolant (whichever road gets you there first). _"The clans don't bow to anyone, but they'll make room for you."_ From then on Rustcradle pays tribute.
 
 ### The Slag Run and the Smelter
 - **The Slag Run:** the road from Holdfast to Rustcradle through a pre-Collapse foundry's slag field: causeways between pools that still glow, vents that spit molten slag, and the old foundry, where the clans keep the pouring gantries going for the duel.
@@ -160,6 +160,12 @@ _Built so far: Holdfast Dam, the Spillway, the Slag Run, Rustcradle, the Glass R
 - **The Glass Road:** a plain of sand fused to glass in some old fire, between Holdfast and the Vault. Fences, signs and pylons still mark it **company property**. Nobody knows whose company; the Remnant say it isn't theirs, which is what they would say.
 - **Relay pylons:** white masts with a dish and a red beacon. They wake when something drives past and send out the swarm.
 - **Wasps:** small Ghost Drones that hunt in swarms, circling a car and darting in to zap it. Without their pylon's signal they drop out of the sky.
+
+### Chrome Scar and the Strongbox
+- **Chrome Scar:** the old corporate road from Lumen Vault towards Rustcradle. Chrome lamp posts still light it, holo-billboards still thank you on behalf of the board, and halfway along something tore the highway open: a long scorched trench, fallen overpass pillars, burnt chrome shells.
+- **The Strongbox:** the Remnant's armoured hauler, **LUMEN CUSTODY** on its flanks, carrying the Vault's coolant out to the **Remnant custody checkpoint**. Sealed by four chrome locks with magenta cores; its hull holds a charge and bites anything that rides too close. The clans have wanted that coolant for years (their welding rigs drink it).
+- **Sentinels:** the Remnant's escort cars, low chrome wedges that sit just ahead of you and shoot back with a blue rear emitter. Polite, efficient, relentless.
+- Gristle's tip, if you ask: _"Locks laugh at your steam. Bring a gun that doesn't stop."_
 
 ## Rustborn siphon raiders
 - **Pitch:** Rustborn buggies with a pump drum and a hose spike, built to drink a tanker dry on the move.

@@ -12,7 +12,7 @@ Post-apocalyptic 3D arcade vehicle-combat game (Mad Max meets steampunk and cybe
 - Mission 3 (sandstorm) build notes: [`docs/mission3.md`](docs/mission3.md)
 - Heat (harder laps, built) and the next-road proposal "Breaking Gearjaw": [`docs/endgame.md`](docs/endgame.md)
 - Mission 4 "Breaking Gearjaw" (side road from Cinder Cross, boss Old Mother): [`docs/gearjaw.md`](docs/gearjaw.md)
-- Zone 2 (open map, the Spillway, Holdfast Dam, the Slag Run, Rustcradle, the Glass Road, Lumen Vault, the new car plan): [`docs/zone2.md`](docs/zone2.md)
+- Zone 2 (open map, the Spillway, Holdfast Dam, the Slag Run, Rustcradle, the Glass Road, Lumen Vault, Chrome Scar, the new car plan): [`docs/zone2.md`](docs/zone2.md)
 - Sound and music (CC0, where each file comes from): [`audio/SOURCES.md`](audio/SOURCES.md), mix in `scripts/sfx.gd`
 - Android APK builds (GitHub Actions, prereleases, signing): [`docs/android-build.md`](docs/android-build.md)
 - **To do:** set up the Android signing key so updates install: [`docs/signing-key-setup.md`](docs/signing-key-setup.md)
@@ -36,4 +36,5 @@ godot --headless --path . --fixed-fps 60 -s tools/gearjaw_test.gd   # Mission 4 
 godot --headless --path . --fixed-fps 60 -s tools/spillway_test.gd  # Zone 2: the Spillway autopilot (UPGRADES=max by default)
 godot --headless --path . --fixed-fps 60 -s tools/slag_run_test.gd  # Zone 2: the Slag Run autopilot (UPGRADES=max by default)
 godot --headless --path . --fixed-fps 60 -s tools/glass_road_test.gd  # Zone 2: the Glass Road autopilot (UPGRADES=max by default)
+godot --headless --path . --fixed-fps 60 -s tools/chrome_scar_test.gd  # Zone 2: Chrome Scar autopilot (UPGRADES=max by default, GUN=<n>)
 ```

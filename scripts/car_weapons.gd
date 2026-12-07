@@ -193,7 +193,7 @@ func _steam_blast() -> void:
 	for node in get_tree().get_nodes_in_group("enemies"):
 		var t := node as Enemy
 		if t != null and t.is_alive() and t.global_position.distance_to(center) <= special_radius:
-			t.take_hit(special_damage, t.global_position)
+			t.take_hit(special_damage * t.special_damage_factor, t.global_position)
 	_spawn_blast_fx(center)
 	Sfx.play("steam_blast", center)
 

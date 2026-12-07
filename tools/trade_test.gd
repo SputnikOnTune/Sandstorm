@@ -102,7 +102,7 @@ func _initialize() -> void:
 	_check(TradeData.price("holdfast_dam", "valves") == 25 and TradeData.price("holdfast_dam", "plate") == 120, "valves cheap in Holdfast (25), plate wanted (120)")
 	_check(TradeData.map_roads_from("sunrise_gate") == ["spillway"], "from the Sunrise Gate: only the Spillway")
 	_check(not TradeData.map_roads_from("holdfast_dam").has("spillway"), "the Spillway is one-way (no road back to zone 1 yet)")
-	_check(TradeData.map_road_built("spillway", "sunrise_gate") and not TradeData.map_road_built("chrome_scar", "lumen_vault"), "the Spillway is built, Chrome Scar isn't")
+	_check(TradeData.map_road_built("spillway", "sunrise_gate"), "the Spillway is built")
 	_gs.town = "cinder_cross"
 	_gs.cargo = {"glowchips": 2}
 	_gs.select_map_road("spillway", TradeData.ENTRY_NODE)
@@ -133,9 +133,19 @@ func _initialize() -> void:
 	_check(_gs.current_road()["to"] == "lumen_vault" and _gs.current_road()["scene"] == "res://scenes/mission_glass_road.tscn", "the Glass Road leads to Lumen Vault")
 	_gs.complete_road({"scrap": 10, "xmr_bonus": 0, "stars": 1, "time": 70.0, "car_health": 100.0, "cargo": {}})
 	_check(_gs.town == "lumen_vault" and _gs.favours.has("lumen_vault") and _gs.tribute_good() == "coolant", "arrive in Lumen Vault: favour done, a coolant crate as tribute")
+	# Chrome Scar, Lumen Vault -> Rustcradle (built one way so far); arriving by it
+	# first, Rustcradle's favour is the strongbox.
+	_check(TradeData.map_road_built("chrome_scar", "lumen_vault") and not TradeData.map_road_built("chrome_scar", "rustcradle"), "Chrome Scar is built from Lumen Vault, not back yet")
+	_gs.favours.erase("rustcradle")
+	_gs.select_map_road("chrome_scar", "lumen_vault")
+	_check(_gs.current_road()["to"] == "rustcradle" and _gs.current_road()["scene"] == "res://scenes/mission_chrome_scar.tscn", "Chrome Scar leads to Rustcradle")
+	_gs.complete_road({"scrap": 10, "xmr_bonus": 0, "stars": 2, "time": 66.0, "car_health": 100.0, "cargo": {"coolant": 2}})
+	_check(_gs.town == "rustcradle" and _gs.last_arrival.get("favour", false) and _gs.last_arrival.get("road_id", "") == "chrome_scar" and int(_gs.best_stars.get("chrome_scar", 0)) == 2, "arrive in Rustcradle by Chrome Scar: its favour, road and stars")
+	_check(TradeData.TOWNS["rustcradle"]["favour_by_road"].has("chrome_scar"), "Rustcradle has a favour line for the strongbox")
 	_gs.prototype_back_to_zone1()
 	_check(_gs.town == "cinder_cross" and not _gs.tribute_ready, "prototype: back to Cinder Cross from zone 2")
 	_gs.favours.clear()
+	_gs.best_stars.erase("chrome_scar")
 	_gs.best_stars.erase("spillway")
 	_gs.best_stars.erase("slag_run")
 	_gs.best_stars.erase("glass_road")

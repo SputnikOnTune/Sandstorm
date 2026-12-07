@@ -62,7 +62,7 @@ Each town gets a **favour** the first time you arrive (the road you came by *is*
 |---|---|---|---|
 | **The Spillway** | Sunrise Gate ↔ Holdfast | Race down a dry riverbed ahead of the dam's flood wave | Engine |
 | **The Glass Road** | Holdfast ↔ Lumen | A fused-sand plain marked "company property": Ghost Drone swarms | Special weapon |
-| **Chrome Scar** | Lumen ↔ Rustcradle | A Remnant armoured convoy you have to rob (or escort, depending on the direction) | Gun |
+| **Chrome Scar** | Lumen ↔ Rustcradle | A Remnant armoured convoy you have to rob (or escort, depending on the direction). Built Lumen → Rustcradle: rob the Strongbox | Gun |
 | **The Slag Run** | Rustcradle ↔ Holdfast | Rustborn clan duel: a race through a slag field against a rival war rig | Armour |
 
 ### The new car: recycled from the old one (decided direction)
@@ -198,9 +198,36 @@ This road is all about the special weapon: used well (steam when the swarm is ro
 
 Tuning on the way: the wasps first came at you from the front and the gun shot them all (now they launch as you pass, from behind); then one steam blast caught every swarm at once (now they come out one at a time and spread 9–20 m out); rockets never broke a pylon (they went for the nearest wasp, and the pylon's origin was on the ground: now pylons are rocket priority targets and their origin is mid-mast).
 
-Not built yet: Chrome Scar (closes the triangle and the first round), the Slag Run and the Glass Road back to Holdfast, the new car and the recycling deal, zone 2 Heat, own sounds (the slag reuses the steam and charge sounds) and music.
+Not built yet (Chrome Scar has been built since, see below): the Slag Run and the Glass Road back to Holdfast, the new car and the recycling deal, zone 2 Heat, own sounds (the slag reuses the steam and charge sounds) and music.
 
 ## Decided (2026-12-06, round 3)
 1. **The deal:** old car + 1,200 XMR + 6 crates (4 scrap plate, 2 coolant) after round 1. ✓
 2. **Zone 2 Heat:** +1 each time you've visited all three towns, starting once you have the new car, up to 3. ✓ ("we need Heat so the game stays challenging")
 3. **Racks on the new car:** 100 XMR each, as in zone 1, to start with. ✓
+
+## Fourth slice built (2026-12-07): Chrome Scar
+Lumen Vault → Rustcradle, one direction for now (`"built_one_way"`, like the others). It closes the triangle: Sunrise Gate → Holdfast → Lumen Vault → Rustcradle visits all three towns, so a first round is now drivable end to end (Rustcradle still has no built road on, so its map shows the prototype way back).
+
+| Piece | What's built |
+|---|---|
+| **Chrome Scar** (≈ 2.55 km, ~67 s) | A robbery on the old corporate road: the custody road out of Lumen Vault → **the corporate road** (28 m wide, chrome lamp posts, holo-billboards) → **the Scar** (the highway torn open: scorched trench, fallen pillars, **wrecks on the road**) → the **Remnant custody checkpoint** (chrome towers, a magenta beam, 600 m before the end) → the run in to Rustcradle's gate (the same gate as the Slag Run's). Tests the **auto-gun**. Dusk: violet sky, dark road |
+| **The Strongbox** (`Strongbox`) | The Remnant's armoured hauler, starts 60 m ahead, cruises at **32 m/s** (+1 m/s for every lock you break; 5 m/s slower when you're more than 80 m behind). The hauler itself can't be hurt. **Hull discharge:** ride within 10 m (along) and 7 m (across) of it and it charges for 0.9 s (blue crackle, *HULL CHARGING! BACK OFF!*), then 14 damage and a shove away; 3 s cooldown |
+| **Chrome locks** (`ChromeLock`) | Four: two on the back doors, one on each flank (reach those from behind and off to that side). **360 health each**, the auto-gun does full damage, **steam and rockets only 25%** (new `Enemy.special_damage_factor`). All four off: the doors blow open and the hauler rolls to a stop at the roadside |
+| **Sentinels** (`Sentinel`) | Remnant escort cars (80 health, gun 80%). They hold station 14–30 m **ahead of you**, 4–8 m to the side, right where the auto-gun points, so they eat into the time you spend on the locks. Their rear emitter glows for 0.9 s (*SENTINEL FIRING!*), then a burst of 3 bolts (3 damage each) at where you are: steer to dodge. Two ride with the strongbox; while it's sealed, 2 more come up from behind every 10 s (at most 3 at once) |
+| Win / lose | Win: crack the strongbox, then reach Rustcradle. Lose: wrecked, the strongbox reaches the checkpoint, or you reach Rustcradle without cracking it |
+| Loot | +100 XMR, and **up to 2 crates of coolant** (as many as fit), which Rustcradle wants (140) |
+| Rewards | 120 XMR + 40 (★★) / 80 (★★★) + the loot; first arrival in Rustcradle +200 (its favour, if the Slag Run hasn't done it). Stars by when you crack it: ★ win · ★★ cracked under 0:42 · ★★★ under 0:35 |
+| Rustcradle's favour | Arriving by Chrome Scar first, Gristle has his own line (towns can now have a favour line per road: `"favour_by_road"`) |
+
+**Balance (autopilot `tools/chrome_scar_test.gd`; the bot sits 18–28 m behind the strongbox on the side of a flank lock that's still on, and jinks sideways when a Sentinel's emitter glows; `GUN=<n>` sets the auto-gun level):**
+
+| Car | Result |
+|---|---|
+| Maxed + steam blast | 2/2 won, 2 stars, cracked at ~38 s (≈ 600 m before the checkpoint), 74–80 armour left of 160 |
+| Maxed + rockets | won, 2 stars, cracked at 38 s, 97 left |
+| Maxed, **auto-gun level 2** | won, 1 star, cracked at 45 s (380 m to spare) |
+| Maxed, **auto-gun level 1** | won, 1 star, cracked at 48.5 s (258 m to spare) |
+| Everything level 2 | won, 1 star, cracked at 47 s (300 m to spare) |
+| Everything level 1 | lost: the strongbox reached the checkpoint with one lock left |
+
+Tuning on the way: with 110-health locks the strongbox was cracked in 13 s and the checkpoint never mattered; then the Sentinels' bolts (4 damage, up to 4 of them, the bot not dodging) wrecked the level 2 car. Now the locks take most of the road at full gun, the Sentinels are fewer and a little gentler, and the checkpoint is 600 m before Rustcradle. 3 stars ask for under 35 s: the bot's best is 38 s, so it needs a person who keeps the gun on the locks (shoot the Sentinels when they block the line, stay off the hull). If it's too easy in play: tougher locks (`HEALTH["lock"]`), a faster hauler (`BOX_SPEED`) or the checkpoint earlier (`CHECKPOINT_BEFORE_END`).

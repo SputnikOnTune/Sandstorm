@@ -85,14 +85,14 @@ func _explode(direct: Enemy) -> void:
 	_exploded = true
 	Sfx.play("explosion", global_position)
 	if direct != null:
-		direct.take_hit(damage, global_position)
+		direct.take_hit(damage * direct.special_damage_factor, global_position)
 	for node in get_tree().get_nodes_in_group("enemies"):
 		var e := node as Enemy
 		if e == null or e == direct or not e.is_alive():
 			continue
 		var d := e.global_position.distance_to(global_position)
 		if d < splash_radius:
-			e.take_hit(splash_damage * (1.0 - d / splash_radius * 0.5), global_position)
+			e.take_hit(splash_damage * (1.0 - d / splash_radius * 0.5) * e.special_damage_factor, global_position)
 	# Flash, then remove.
 	for c in get_children():
 		if c is MeshInstance3D:
