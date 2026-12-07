@@ -9,6 +9,7 @@ extends SceneTree
 ## Environment variables:
 ##   SEED=<n>             random seed (default 1)
 ##   UPGRADES=max|<n>     every upgrade at its top level, or at level n (default max)
+##   CAR=boilerback       drive the Boilerback (UPGRADES=start: as Gristle hands it over)
 ##   SPECIAL=rockets      rocket launcher instead of the steam blast
 ##   GUN=<n>              the auto-gun at level n (after UPGRADES)
 ##   NO_NITRO=1           never use the nitro
@@ -42,10 +43,18 @@ func _setup() -> void:
 	if OS.get_environment("SPECIAL") == "rockets":
 		_gs.owned_specials.append("rockets")
 		_gs.equipped_special = "rockets"
+	if OS.get_environment("CAR") == "boilerback":
+		_gs.car_model = "boilerback"
 	var up_text := OS.get_environment("UPGRADES")
 	if up_text == "":
 		up_text = "max"
-	if up_text != "0":
+	if up_text == "start":
+		# The Boilerback as Gristle hands it over (or the old car maxed).
+		for id in ["armour", "engine", "gun", "steam"]:
+			_gs.upgrades[id] = 3
+		if _gs.is_boilerback():
+			_gs.upgrades["spikes"] = 1
+	elif up_text != "0":
 		for id in TradeData.UPGRADES:
 			_gs.upgrades[id] = _gs.upgrade_max_level(id) if up_text == "max" else mini(int(up_text), _gs.upgrade_max_level(id))
 	if OS.get_environment("GUN") != "":
@@ -73,7 +82,7 @@ func _on_state(state: int) -> void:
 	print("RESULT: %s – %s" % ["WON" if state == 2 else "LOST", _mission.result_reason])
 	print("time %.1f s, stars %d, cracked at %.1f s (%d m before the checkpoint), car health %.0f / %.0f, scrap %d, xmr bonus %d, loot crates %d, locks left %d, track resets %d" % [
 		_mission.elapsed, _mission.stars, _mission.cracked_at, int(_mission.box_to_checkpoint()), car.health, car.max_health, _mission.scrap, _mission.xmr_bonus, _mission.loot_crates, _mission.strongbox.locks_left(), _mission.track_resets])
-	print("damage by source: %s" % car.damage_by_source)
+	print("damage by source: %s, dealt: %s" % [car.damage_by_source, car.damage_dealt])
 	if _shot_dir != "":
 		await process_frame
 		_screenshot("result")

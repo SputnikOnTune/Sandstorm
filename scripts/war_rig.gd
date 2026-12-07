@@ -24,6 +24,8 @@ const SWING_TIME := 0.8
 const SWING_LANE_SPEED := 11.0
 const SWING_DAMAGE := 16.0
 const SWING_SHOVE := 9.0
+## Swinging into the Boilerback's spikes hurts it: this much per spikes level.
+const SPIKE_SWING_DAMAGE := 15.0
 const RECOVER_TIME := 0.8
 const BLOCK_LANE_SPEED := 3.0
 const BLOCK_TIME := 3.0
@@ -240,6 +242,8 @@ func _fight(delta: float, edge: float) -> void:
 			if not _hit_this_swing and absf(gap) < HALF_LENGTH + 2.0 and absf(car_lane - lane) < HALF_WIDTH + 1.8:
 				_hit_this_swing = true
 				car.take_damage(SWING_DAMAGE, "rig")
+				if car.spike_level > 0:
+					take_hit(SPIKE_SWING_DAMAGE * car.spike_level, car.model.global_position)   # it swung into the spikes
 				car.shove(track.right_at(car_s) * _swing_side * SWING_SHOVE + Vector3.UP * 1.5)
 				Sfx.play("ram", car.model.global_position)
 				_attack_timer = minf(_attack_timer, 0.15)

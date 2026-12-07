@@ -167,9 +167,13 @@ func break_crate(velocity: Vector3) -> void:
 
 ## Rebuild the parts that show the upgrades. `levels`: upgrade id -> level;
 ## `special`: the equipped special weapon ("steam" boiler or "rockets" pod).
-func set_upgrade_look(levels: Dictionary, special: String = "steam", trophies: Array[String] = []) -> void:
+func set_upgrade_look(levels: Dictionary, special: String = "steam", trophies: Array[String] = [], model: String = "old") -> void:
 	for c in _upgrade_parts.get_children() + _gun_parts.get_children():
 		c.queue_free()
+	for spin in _wheel_spin:
+		for c in spin.get_children():
+			if c.name == "HubBlades":
+				c.queue_free()
 	var p := _upgrade_parts
 	var armour := int(levels.get("armour", 0))
 	var engine := int(levels.get("engine", 0))
@@ -241,6 +245,9 @@ func set_upgrade_look(levels: Dictionary, special: String = "steam", trophies: A
 		if steam >= 3:
 			Art.cylinder(p, 0.1, 0.04, Vector3(0, 0.45 + r, 0.85), Art.neon(Art.NEON_MAGENTA, 2.5), 8)
 
+	if model == "boilerback":
+		_boilerback_parts(p, int(levels.get("spikes", 0)), int(levels.get("boiler", 0)))
+
 	# Trophy: Old Mother's skull on the bonnet (for beating Gearjaw).
 	if trophies.has("old_mother"):
 		var bone := Art.mat(Color("e6dcc0"), 0.8)
@@ -258,6 +265,60 @@ func set_upgrade_look(levels: Dictionary, special: String = "steam", trophies: A
 				Art.box(p, Vector3(0.06, 0.6, 0.06), Vector3(x, 0.55, z), _brass)
 			Art.box(p, Vector3(0.06, 0.06, 0.95), Vector3(x, 0.86, 1.42), _brass)
 		Art.box(p, Vector3(1.46, 0.05, 0.9), Vector3(0, 0.47, 1.42), Art.mat(WOOD.darkened(0.2)))
+
+
+## The Boilerback (built at Rustcradle): the old buggy inside an iron frame, Old
+## Mother's brass boiler across the tail, copper pipes to the stacks, and the
+## spikes: a ram plough (level 1), hub blades on the wheels (2), a spiked plough (3).
+## The boiler upgrade adds pressure bands and, at level 3, a glowing gauge.
+func _boilerback_parts(p: Node3D, spikes: int, boiler: int) -> void:
+	var iron := Art.mat(Color("3a3430"), 0.75, 0.5)
+	# Iron frame rails along the sides, and a raised tail deck.
+	for x: float in [-1.12, 1.12]:
+		Art.box(p, Vector3(0.14, 0.3, 4.6), Vector3(x, -0.05, 0.25), iron)
+		_rivets(p, Vector3(x * 1.03, -0.05, 0.25), 4.4, 7)
+	Art.box(p, Vector3(2.1, 0.16, 0.9), Vector3(0, 0.0, 2.45), iron)
+	# Old Mother's boiler, across the tail.
+	var boiler_r := 0.42
+	var tank := Art.cylinder(p, boiler_r, 1.9, Vector3(0, 0.5, 2.45), _brass, 12)
+	tank.rotation.z = PI / 2.0
+	for x: float in [-0.95, 0.95]:
+		var cap := Art.cylinder(p, boiler_r * 0.7, 0.12, Vector3(x, 0.5, 2.45), _copper, 10)
+		cap.rotation.z = PI / 2.0
+	for i in 1 + boiler:
+		var band := Art.cylinder(p, boiler_r + 0.03, 0.07, Vector3(-0.6 + i * (1.2 / maxf(boiler, 1)), 0.5, 2.45), _dark, 12)
+		band.rotation.z = PI / 2.0
+	for x: float in [-0.85, 0.85]:   # pipes up to the stacks
+		var pipe := Art.cylinder(p, 0.07, 0.9, Vector3(x, 0.75, 2.0), _copper, 6)
+		pipe.rotation.x = 0.9
+	Art.cylinder(p, 0.12, 0.2, Vector3(0.3, 0.98, 2.45), _copper, 8)   # valve
+	if boiler >= 3:
+		Art.cylinder(p, 0.13, 0.05, Vector3(-0.3, 0.95, 2.45), Art.neon(Art.NEON_CYAN, 3.0), 10)   # gauge
+	if spikes <= 0:
+		return
+	# Ram plough: a wide iron wedge in front of the old ram, studded with spikes.
+	var plough := Art.box(p, Vector3(2.5, 0.6, 0.3), Vector3(0, -0.25, -2.3), iron)
+	plough.rotation.x = 0.35
+	var count := 5 if spikes < 3 else 7
+	var spike_len := 0.6 if spikes < 3 else 0.85
+	for i in count:
+		var x := -1.1 + 2.2 * i / (count - 1)
+		var spike := Art.cone(p, 0.12, spike_len, Vector3(x, -0.2, -2.5 - spike_len * 0.4), _brass)
+		spike.rotation.x = -PI / 2.0
+	if spikes >= 3:
+		for x: float in [-1.3, 1.3]:   # side horns on the spiked plough
+			var horn := Art.cone(p, 0.15, 0.9, Vector3(x, -0.1, -2.2), _brass)
+			horn.rotation = Vector3(-PI / 2.0, 0, -signf(x) * 0.6)
+	if spikes >= 2:
+		# Hub blades: three-bladed spikes on every wheel hub (they spin with the wheels).
+		for spin in _wheel_spin:
+			var side := signf(spin.get_parent().position.x)
+			var blades := Node3D.new()
+			blades.name = "HubBlades"
+			spin.add_child(blades)
+			for k in 3:
+				var blade := Art.cone(blades, 0.07, 0.55, Vector3(side * 0.3, 0, 0), _brass)
+				blade.rotation = Vector3(k * TAU / 3.0, 0, -side * PI / 2.0)
 
 
 func _rivets(parent: Node3D, center: Vector3, length: float, count: int, across: bool = false) -> void:

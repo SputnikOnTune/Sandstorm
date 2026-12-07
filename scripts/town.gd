@@ -25,6 +25,11 @@ var _upgrade_rows: Dictionary = {}   # upgrade id -> {level: Label, buy: Button}
 var _special_rows: Dictionary = {}   # special id -> {state: Label, button: Button}
 var _market_box: VBoxContainer
 var _workshop_box: VBoxContainer
+var _workshop_scroll: ScrollContainer
+## Gristle's Boilerback deal (Rustcradle, old car only).
+var _deal_missing: Label
+var _deal_button: Button
+var _deal_armed: bool = false
 var _market_tab: Button
 var _workshop_tab: Button
 ## The side road (Gearjaw) tab, only in towns that have one.
@@ -110,7 +115,7 @@ func _trader_panel() -> Control:
 	box.add_child(portrait)
 	box.add_child(_label(_town["trader"], 26, TEXT))
 	box.add_child(_label(_town["trader_title"], 18, TEXT.darkened(0.25)))
-	var lines: Array = _town["lines"]
+	var lines: Array = _town.get("lines_boilerback", _town["lines"]) if GameState.is_boilerback() else _town["lines"]
 	_quote = _label("“%s”" % lines[randi() % lines.size()], 19, _town["accent"].lightened(0.35))
 	_quote.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(_quote)
@@ -199,7 +204,12 @@ func _market_panel() -> Control:
 	_scrap_button.custom_minimum_size = Vector2(190, BUTTON_H)
 	scrap_row.add_child(_scrap_button)
 	_workshop_box = _build_workshop()
-	box.add_child(_workshop_box)
+	_workshop_scroll = ScrollContainer.new()
+	_workshop_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_workshop_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_workshop_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_workshop_scroll.add_child(_workshop_box)
+	box.add_child(_workshop_scroll)
 	if _east_tab != null:
 		_east_box = _build_east_road(GameState.side_roads_here()[0])
 		box.add_child(_east_box)
@@ -210,6 +220,8 @@ func _market_panel() -> Control:
 func _build_workshop() -> VBoxContainer:
 	var w := VBoxContainer.new()
 	w.add_theme_constant_override("separation", 8)
+	if GameState.boilerback_offered():
+		w.add_child(_build_deal())
 	var grid := GridContainer.new()
 	grid.columns = 3
 	grid.add_theme_constant_override("h_separation", 14)
@@ -229,7 +241,7 @@ func _build_workshop() -> VBoxContainer:
 		buy.custom_minimum_size = Vector2(150, 52)
 		buy.add_theme_font_size_override("font_size", 19)
 		grid.add_child(buy)
-		_upgrade_rows[id] = {"level": level, "buy": buy}
+		_upgrade_rows[id] = {"level": level, "buy": buy, "name": name_box}
 
 	# Special weapon: one or the other on the car.
 	w.add_child(_label("SPECIAL WEAPON  (one at a time)", 18, Art.BRASS.lightened(0.2)))
@@ -260,10 +272,67 @@ func _build_workshop() -> VBoxContainer:
 	return w
 
 
+## The Boilerback: Gristle's recycling deal, at the top of Rustcradle's workshop.
+func _build_deal() -> VBoxContainer:
+	var deal: Dictionary = TradeData.BOILERBACK
+	var d := VBoxContainer.new()
+	d.add_theme_constant_override("separation", 6)
+	d.add_child(_label("THE BOILERBACK  ·  %s's deal" % _town["trader"], 22, _town["accent"].lightened(0.2)))
+	var line := _label("“%s”" % deal["line"], 16, _town["accent"].lightened(0.4))
+	line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	d.add_child(line)
+	var desc := _label(deal["desc"], 15, TEXT.darkened(0.15))
+	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	d.add_child(desc)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 14)
+	d.add_child(row)
+	var parts: Array[String] = ["your old car", "%d,%03d XMR" % [int(deal["xmr"]) / 1000, int(deal["xmr"]) % 1000]]
+	var crates: Dictionary = deal["crates"]
+	for good in crates:
+		parts.append("%d %s" % [int(crates[good]), String(TradeData.GOODS[good]["name"]).to_lower()])
+	var info := VBoxContainer.new()
+	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(info)
+	var price := _label("Price: " + " + ".join(parts), 17, TEXT)
+	price.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	info.add_child(price)
+	_deal_missing = _label("", 15, Art.NEON_MAGENTA.lightened(0.3))
+	_deal_missing.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	info.add_child(_deal_missing)
+	_deal_button = _button("RECYCLE MY CAR", _on_deal_pressed)
+	_deal_button.custom_minimum_size = Vector2(230, BUTTON_H)
+	_deal_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(_deal_button)
+	d.add_child(HSeparator.new())
+	return d
+
+
+## One-way: the first press asks, the second makes the deal.
+func _on_deal_pressed() -> void:
+	if not _deal_armed:
+		_deal_armed = true
+		_deal_button.text = "SURE? NO WAY BACK"
+		get_tree().create_timer(3.0).timeout.connect(func() -> void:
+			if is_instance_valid(_deal_button) and _deal_armed:
+				_deal_armed = false
+				_deal_button.text = "RECYCLE MY CAR")
+		return
+	_deal_armed = false
+	if not GameState.take_boilerback():
+		return
+	Sfx.play("coins")
+	_show_message("THE BOILERBACK", [
+		"%s: \"%s\"" % [_town["trader"], TradeData.BOILERBACK["done_line"]],
+		"Armour %d, the old car's engine, gun and special weapon, and a spiked ram plough. Three more levels of every upgrade in the workshop, plus Spikes and the Boiler." % int(GameState.max_health()),
+		"The cargo racks didn't fit the new frame: 4 crates for now (racks still 100 XMR each).",
+	], "TO THE WORKSHOP", func() -> void: get_tree().reload_current_scene())
+
+
 ## 0 market, 1 workshop, 2 the side road (east road).
 func _show_tab(tab: int) -> void:
 	_market_box.visible = tab == 0
-	_workshop_box.visible = tab == 1
+	_workshop_scroll.visible = tab == 1
 	_market_tab.button_pressed = tab == 0
 	_workshop_tab.button_pressed = tab == 1
 	if _east_tab != null:
@@ -439,8 +508,15 @@ func _refresh() -> void:
 		else:
 			sb.text = "BUY  %d XMR" % int(TradeData.SPECIALS[id]["price"])
 			sb.disabled = not GameState.can_buy_special(id)
+	if _deal_button != null:
+		var missing := GameState.boilerback_missing()
+		_deal_missing.text = "" if missing.is_empty() else "Still needed: " + ", ".join(missing)
+		_deal_button.disabled = not GameState.can_take_boilerback()
 	for id in _upgrade_rows:
 		var row: Dictionary = _upgrade_rows[id]
+		var fits := GameState.upgrade_available(id)
+		for key in ["name", "level", "buy"]:
+			(row[key] as Control).visible = fits
 		var lvl := GameState.upgrade_level(id)
 		var top := GameState.upgrade_max_level(id)
 		(row["level"] as Label).text = "●".repeat(lvl) + "○".repeat(top - lvl)
@@ -497,6 +573,11 @@ func _show_arrival() -> void:
 	if a.get("heat_up", false):
 		var h := GameState.heat_info()
 		lines.append("You closed the loop. HEAT %d (%s): %s Enemies are tougher from now on, rewards +%d%%." % [GameState.heat, h["name"], h["desc"], int(round((float(h["reward"]) - 1.0) * 100.0))])
+	_show_message("WELCOME TO %s" % _town["name"].to_upper(), lines, "TO THE MARKET", func() -> void: GameState.clear_arrival())
+
+
+## A message over the town screen; `on_ok` runs when it's closed.
+func _show_message(title: String, lines: Array[String], button_text: String, on_ok: Callable) -> void:
 	_popup = PanelContainer.new()
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0.1, 0.08, 0.07, 0.97)
@@ -508,14 +589,15 @@ func _show_arrival() -> void:
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 12)
 	_popup.add_child(box)
-	box.add_child(_label("WELCOME TO %s" % _town["name"].to_upper(), 32, _town["accent"]))
+	box.add_child(_label(title, 32, _town["accent"]))
 	for line in lines:
 		var l := _label(line, 20, TEXT)
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		box.add_child(l)
-	var ok := _button("TO THE MARKET", func() -> void:
-		GameState.clear_arrival()
-		_popup.queue_free())
+	var popup := _popup
+	var ok := _button(button_text, func() -> void:
+		popup.queue_free()
+		on_ok.call())
 	box.add_child(ok)
 	var center := CenterContainer.new()
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

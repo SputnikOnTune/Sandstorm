@@ -97,6 +97,12 @@ const TOWNS := {
 			"Plate's cheap here: we've got a whole field of wrecks to beat flat.",
 			"Your old girl's got good bones. See all three towns out here, then come back. I'll show you something meaner.",
 		],
+		## Once you drive the Boilerback (replaces "lines").
+		"lines_boilerback": [
+			"Never throw a bolt away. Everything's a car, if you wait long enough.",
+			"How's she biting? Bring her back when the blades go dull.",
+			"That boiler kept Old Mother rolling for forty years. Don't let it go cold.",
+		],
 		"favour": "You beat the Smelter on the Slag Run. The clans don't bow to anyone, but they'll make room for you.",
 		## The favour line when you first arrive by another road than the Slag Run.
 		"favour_by_road": {
@@ -189,24 +195,53 @@ const UPGRADES := {
 	"armour": {
 		"name": "Armour plating", "desc": "+20 max armour per level. Fewer crates break.",
 		"prices": [150, 350, 700],
+		"boilerback_prices": [400, 800, 1500],   # levels 4-6, on the Boilerback only
 	},
 	"engine": {
 		"name": "Engine", "desc": "+2 m/s top speed, nitro refills 25% faster per level.",
 		"prices": [150, 350, 700],
+		"boilerback_prices": [400, 800, 1500],   # levels 4-6, on the Boilerback only
 	},
 	"gun": {
 		"name": "Auto-gun", "desc": "+20% damage per level.",
 		"prices": [150, 350, 700],
+		"boilerback_prices": [400, 800, 1500],   # levels 4-6, on the Boilerback only
 	},
 	"steam": {
 		"name": "Special weapon", "desc": "Cooldown -12%, bigger blast per level.",
 		"prices": [150, 350, 700],
+		"boilerback_prices": [400, 800, 1500],   # levels 4-6, on the Boilerback only
 	},
 	"racks": {
 		"name": "Cargo racks", "desc": "+1 crate slot each, up to 10 crates.",
 		"prices": [100, 100, 100, 100, 100, 100],   # fixed price per extra crate (4 + 6 = 10)
 	},
+	# The Boilerback's own lines (docs/zone2.md, "The Boilerback"). "car": only on that car.
+	"spikes": {
+		"name": "Spikes", "car": "boilerback",
+		"desc": "Ram plough · hub blades cut what's beside you · spiked plough.",
+		"prices": [0, 600, 1000],   # level 1 comes with the car
+	},
+	"boiler": {
+		"name": "Boiler", "car": "boilerback",
+		"desc": "Nitro lasts 20% longer per level.",
+		"prices": [250, 500, 900],
+	},
 }
+
+## The Boilerback (docs/zone2.md): Gristle builds it at Rustcradle from your old
+## car, once you've been to all three zone 2 towns (their favours done).
+const BOILERBACK := {
+	"name": "The Boilerback", "town": "rustcradle", "xmr": 1200,
+	"crates": {"plate": 4, "coolant": 2},
+	## The four old lines start at this level (the old car's maxed parts go in).
+	"start_level": 3,
+	"desc": "Your old car's parts and Old Mother's boiler in a meaner frame: it starts with the maxed car's stats and takes 3 more levels of every upgrade, plus Spikes (level 1 fitted) and the Boiler. The cargo racks don't fit the new frame: back to 4 crates.",
+	"line": "Your old girl's got good bones. I'll put 'em in something meaner.",
+	"done_line": "There she is. Mind the plough: she bites.",
+}
+## Zone 2 towns: all of them visited (favour done) before the Boilerback deal.
+const ZONE2_TOWNS := ["holdfast_dam", "lumen_vault", "rustcradle"]
 
 ## Heat (docs/gdd.md, Heat): every finished lap of the loop (arriving back in
 ## Cinder Cross) raises it by one, up to 3. Index = heat level. "health" and
@@ -243,6 +278,18 @@ const ENGINE_REGEN_PER_LEVEL := 0.25
 const GUN_DAMAGE_PER_LEVEL := 0.2
 const STEAM_COOLDOWN_PER_LEVEL := 0.12
 const STEAM_RADIUS_PER_LEVEL := 2.0
+## Special weapon levels 4-6 (Boilerback) count half: cooldown, blast radius and
+## rocket splash would get out of hand at full steps.
+const SPECIAL_LATE_LEVEL_FACTOR := 0.5
+## Spikes: ram damage multiplier and self-damage multiplier per level (index = level).
+const SPIKE_RAM_DAMAGE := [1.0, 1.5, 1.5, 2.0]
+const SPIKE_RAM_SELF := [1.0, 0.5, 0.5, 0.5]
+const SPIKE_RAM_MIN_SPEED := 5.0
+## Hub blades (spikes level 2+): damage to an enemy right beside you, once per enemy per HUB_INTERVAL.
+const HUB_DAMAGE := 20.0
+const HUB_INTERVAL := 0.5
+## Boiler: nitro lasts this much longer per level.
+const BOILER_PER_LEVEL := 0.2
 
 
 static func price(town_id: String, good_id: String) -> int:

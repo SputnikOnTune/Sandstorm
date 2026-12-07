@@ -399,6 +399,7 @@ func _spawn_enemies() -> void:
 		lock.max_health = HEALTH["lock"]
 		lock.scrap_value = SCRAP["lock"]
 		lock.special_damage_factor = LOCK_SPECIAL_FACTOR
+		lock.ram_damage_factor = LOCK_SPECIAL_FACTOR   # chrome: the Boilerback's hub blades barely scratch it
 		_add_enemy(lock)
 		locks.append(lock)
 		strongbox.locks.append(lock)
