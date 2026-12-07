@@ -63,7 +63,7 @@ var _recover: float = 0.0          # > 0: the wave is building back up after cat
 
 
 func _init() -> void:
-	uses_heat = false
+	zone2 = true   # zone 2 Heat (starts with the Boilerback)
 
 
 func _build_level() -> void:
@@ -106,7 +106,7 @@ func _update_running(delta: float) -> void:
 ## a few seconds to build up again: fast for a driver who keeps the nitro going,
 ## forgiving for one who got caught.
 func _update_flood(delta: float, s: float) -> void:
-	var full := lerpf(FLOOD_SPEED_START, FLOOD_SPEED_END, clampf(elapsed / FLOOD_RAMP_TIME, 0.0, 1.0))
+	var full := lerpf(FLOOD_SPEED_START, FLOOD_SPEED_END, clampf(elapsed / FLOOD_RAMP_TIME, 0.0, 1.0)) + TradeData.PACE_FLOOD * pace()
 	if in_flood:
 		flood_speed = minf(full, maxf(car.get_speed() * FLOOD_SLOW_INSIDE, FLOOD_CRAWL))
 	elif _recover > 0.0:
@@ -164,7 +164,7 @@ func _update_mud(s: float) -> void:
 func _bike_waves(s: float) -> void:
 	if _next_wave >= BIKE_WAVES.size() or s < float(BIKE_WAVES[_next_wave][0]):
 		return
-	var count := int(BIKE_WAVES[_next_wave][1])
+	var count := int(BIKE_WAVES[_next_wave][1]) + TradeData.PACE_BIKES * pace()
 	_next_wave += 1
 	for i in count:
 		var lane := -7.0 + 14.0 * float(i) / maxf(count - 1, 1)
@@ -204,7 +204,7 @@ func hud_info() -> String:
 
 
 func hud_timer_text() -> String:
-	return MissionHud.format_time(elapsed) + "   (2 stars: under %s · 3: under %s)" % [MissionHud.format_time(STAR_2_TIME), MissionHud.format_time(STAR_3_TIME)]
+	return MissionHud.format_time(elapsed) + "   (2 stars: under %s · 3: under %s)" % [MissionHud.format_time(STAR_2_TIME), MissionHud.format_time(STAR_3_TIME)] + heat_text()
 
 
 func hud_health_bar() -> Dictionary:
@@ -224,7 +224,7 @@ func hud_warning() -> String:
 
 
 func star_rules() -> String:
-	return "1 star: reach the dam  ·  2: under %s  ·  3: under %s" % [MissionHud.format_time(STAR_2_TIME), MissionHud.format_time(STAR_3_TIME)]
+	return "1 star: reach the dam  ·  2: under %s  ·  3: under %s" % [MissionHud.format_time(STAR_2_TIME), MissionHud.format_time(STAR_3_TIME)] + heat_text()
 
 
 # --- Building the level -----------------------------------------------------

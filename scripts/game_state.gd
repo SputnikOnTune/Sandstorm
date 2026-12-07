@@ -44,6 +44,11 @@ var selected_road: String = ""
 var map_origin: String = ""
 ## Summary of the last road, shown once on arrival (empty = nothing to show).
 var last_arrival: Dictionary = {}
+## Zone 2 Heat (TradeData.ZONE2_HEAT): +1 per round of all three zone 2 towns
+## in the Boilerback, up to 3. Separate from zone 1's `heat`.
+var zone2_heat: int = 0
+## Zone 2 towns reached in the Boilerback since the last round was completed.
+var round_towns: Array[String] = []
 ## The car: "old" (the zone 1 buggy) or "boilerback" (built at Rustcradle).
 var car_model: String = "old"
 ## The save slot being played (1..SLOTS).
@@ -103,7 +108,7 @@ func slot_info(n: int) -> Dictionary:
 	return {
 		"town": t if TradeData.TOWNS.has(t) else TradeData.START_TOWN,
 		"xmr": int(data.get("xmr", START_XMR)),
-		"heat": int(data.get("heat", 0)),
+		"heat": int(data.get("zone2_heat", 0)) if TradeData.zone_of(t if TradeData.TOWNS.has(t) else TradeData.START_TOWN) == 2 else int(data.get("heat", 0)),
 		"stars": stars,
 		"trophies": (data.get("trophies", []) as Array).size(),
 		"saved_at": int(data.get("saved_at", 0)),
@@ -152,6 +157,8 @@ func new_game(save := true) -> void:
 	trophies = []
 	tribute_ready = false
 	favours = []
+	zone2_heat = 0
+	round_towns = []
 	car_model = "old"
 	selected_road = ""
 	map_origin = ""
@@ -168,7 +175,7 @@ func has_save() -> bool:
 func save_game() -> void:
 	var data := {
 		"version": 1, "xmr": xmr, "scrap": scrap, "cargo": cargo, "cargo_slots": cargo_slots,
-		"town": town, "car_health": car_health, "upgrades": upgrades, "owned_specials": owned_specials, "equipped_special": equipped_special, "best_stars": best_stars, "heat": heat, "trophies": trophies, "tribute_ready": tribute_ready, "favours": favours, "last_arrival": last_arrival, "car_model": car_model,
+		"town": town, "car_health": car_health, "upgrades": upgrades, "owned_specials": owned_specials, "equipped_special": equipped_special, "best_stars": best_stars, "heat": heat, "trophies": trophies, "tribute_ready": tribute_ready, "favours": favours, "last_arrival": last_arrival, "car_model": car_model, "zone2_heat": zone2_heat, "round_towns": round_towns,
 		"saved_at": int(Time.get_unix_time_from_system()),
 	}
 	var f := FileAccess.open(save_path(), FileAccess.WRITE)
@@ -196,6 +203,11 @@ func load_game() -> bool:
 		if TradeData.GOODS.has(good) and int(saved_cargo[good]) > 0:
 			cargo[good] = int(saved_cargo[good])
 	car_model = "boilerback" if String(data.get("car_model", "old")) == "boilerback" else "old"
+	zone2_heat = clampi(int(data.get("zone2_heat", 0)), 0, TradeData.ZONE2_HEAT.size() - 1)
+	round_towns = []
+	for t in data.get("round_towns", []):
+		if TradeData.ZONE2_TOWNS.has(String(t)) and not round_towns.has(String(t)):
+			round_towns.append(String(t))
 	upgrades = {}
 	var saved_upgrades: Dictionary = data.get("upgrades", {})
 	for id in saved_upgrades:
@@ -464,6 +476,7 @@ func take_boilerback() -> bool:
 	upgrades["boiler"] = 0
 	cargo_slots = CARGO_SLOTS
 	car_health = max_health()
+	round_towns = [town]   # zone 2 Heat counts rounds from here
 	_changed()
 	return true
 
@@ -626,6 +639,7 @@ func complete_road(result: Dictionary) -> void:
 		"xmr_bonus": int(result.get("xmr_bonus", 0)), "stars": stars,
 		"time": float(result.get("time", 0.0)), "crates_lost": result.get("crates_lost", []),
 		"heat_up": _lap_finished() if on_loop else false,
+		"zone2_heat_up": _round_progress(),
 		"trophy": trophy if new_trophy else "",
 		"favour": favour,
 		"tribute": _arrive_tribute(),
@@ -661,6 +675,26 @@ func _lap_finished() -> bool:
 
 
 ## The current Heat level's multipliers ({health, damage, reward, name, desc}).
+## Zone 2: the Boilerback reached a town. A round is done once all three zone 2
+## towns are in it; then zone 2 Heat goes up (until the top). True if it went up.
+func _round_progress() -> bool:
+	if not is_boilerback() or zone() != 2:
+		return false
+	if not round_towns.has(town):
+		round_towns.append(town)
+	if round_towns.size() < TradeData.ZONE2_TOWNS.size():
+		return false
+	round_towns = []
+	if zone2_heat >= TradeData.ZONE2_HEAT.size() - 1:
+		return false
+	zone2_heat += 1
+	return true
+
+
+func zone2_heat_info() -> Dictionary:
+	return TradeData.ZONE2_HEAT[clampi(zone2_heat, 0, TradeData.ZONE2_HEAT.size() - 1)]
+
+
 func heat_info() -> Dictionary:
 	return TradeData.HEAT[clampi(heat, 0, TradeData.MAX_HEAT)]
 

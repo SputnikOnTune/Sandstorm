@@ -49,14 +49,23 @@ var heat: int = 0
 var heat_reward: float = 1.0
 ## False for roads with a fixed difficulty (Gearjaw): Heat is ignored there. Set in _init().
 var uses_heat: bool = true
+## Zone 2 roads use zone 2 Heat (TradeData.ZONE2_HEAT). Set in _init().
+var zone2: bool = false
+## This road's row of the Heat table (health, damage, reward; zone 2 also pace).
+var heat_row: Dictionary = {}
 ## Music track (audio/music/<name>.ogg) for this road.
 var music: String = "convoy"
 
 
 func _ready() -> void:
 	_rng.seed = 5
-	heat = GameState.heat if uses_heat else 0
-	heat_reward = TradeData.HEAT[heat]["reward"]
+	if zone2:
+		heat = GameState.zone2_heat if uses_heat else 0
+		heat_row = TradeData.ZONE2_HEAT[heat]
+	else:
+		heat = GameState.heat if uses_heat else 0
+		heat_row = TradeData.HEAT[heat]
+	heat_reward = heat_row["reward"]
 	environment = World.add_environment(self)
 	_build_level()
 	_spawn_player()
@@ -163,6 +172,11 @@ func star_rules() -> String:
 	return ""
 
 
+## Zone 2 Heat's pace step (0 at Heat 0 and in zone 1).
+func pace() -> int:
+	return int(heat_row.get("pace", 0))
+
+
 ## " · Heat 2" for HUD lines (empty at Heat 0).
 func heat_text() -> String:
 	return "" if heat <= 0 else "  ·  Heat %d" % heat
@@ -251,7 +265,7 @@ func _on_enemy_destroyed(enemy: Enemy) -> void:
 ## Add an enemy to the level and count its scrap when it's wrecked.
 ## Heat makes enemies tougher (set before _ready, which fills up their health).
 func _add_enemy(enemy: Enemy) -> void:
-	enemy.max_health *= TradeData.HEAT[heat]["health"]
+	enemy.max_health *= heat_row["health"]
 	add_child(enemy)
 	enemy.destroyed.connect(_on_enemy_destroyed)
 
@@ -283,7 +297,7 @@ func _spawn_player() -> void:
 	from_town = String(road.get("from_name", TradeData.town_name(GameState.town)))
 	to_town = TradeData.town_name(road["to"])
 	GameState.apply_upgrades(car)
-	car.enemy_damage_factor = TradeData.HEAT[heat]["damage"]
+	car.enemy_damage_factor = heat_row["damage"]
 	car.health = minf(GameState.car_health, car.max_health)
 	_start_health = car.health
 	trade_cargo = GameState.cargo.duplicate()

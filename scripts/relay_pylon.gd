@@ -12,6 +12,8 @@ const RANGE_BEFORE := 25.0       ## It wakes up as you pass it (the swarm comes 
 const RANGE_AFTER := 160.0       ## ...and keeps sending wasps until you're this far past it.
 const RELAUNCH := 6.0
 const SWARM := 6
+## Wasps per swarm (SWARM, plus zone 2 Heat's pace; set by the mission).
+var swarm_size: int = SWARM
 const LAUNCH_GAP := 0.45
 const MID_HEIGHT := 4.5         ## The swarm comes out one wasp at a time.
 
@@ -82,7 +84,7 @@ func _physics_process(delta: float) -> void:
 	_cooldown -= delta
 	if _cooldown <= 0.0 and swarm.size() <= 1 and _pending == 0:
 		_cooldown = RELAUNCH
-		_pending = SWARM - swarm.size()
+		_pending = swarm_size - swarm.size()
 		_launch_timer = 0.0
 	if _pending > 0:
 		_launch_timer -= delta

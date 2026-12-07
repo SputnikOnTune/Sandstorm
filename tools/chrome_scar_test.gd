@@ -9,7 +9,9 @@ extends SceneTree
 ## Environment variables:
 ##   SEED=<n>             random seed (default 1)
 ##   UPGRADES=max|<n>     every upgrade at its top level, or at level n (default max)
-##   CAR=boilerback       drive the Boilerback (UPGRADES=start: as Gristle hands it over)
+##   CAR=boilerback       drive the Boilerback (UPGRADES=start: as Gristle hands it over;
+##                        UPGRADES=<n>: spikes n-2, boiler n-3)
+##   HEAT=<n>             zone 2 Heat n (0-3)
 ##   SPECIAL=rockets      rocket launcher instead of the steam blast
 ##   GUN=<n>              the auto-gun at level n (after UPGRADES)
 ##   NO_NITRO=1           never use the nitro
@@ -57,10 +59,16 @@ func _setup() -> void:
 	elif up_text != "0":
 		for id in TradeData.UPGRADES:
 			_gs.upgrades[id] = _gs.upgrade_max_level(id) if up_text == "max" else mini(int(up_text), _gs.upgrade_max_level(id))
+		if _gs.is_boilerback() and up_text != "max":
+			# Spikes and the boiler come later than the four main lines.
+			_gs.upgrades["spikes"] = clampi(int(up_text) - 2, 1, 3)
+			_gs.upgrades["boiler"] = clampi(int(up_text) - 3, 0, 3)
 	if OS.get_environment("GUN") != "":
 		_gs.upgrades["gun"] = int(OS.get_environment("GUN"))
 	_gs.cargo_slots = _gs.CARGO_SLOTS + _gs.upgrade_level("racks")
 	_gs.car_health = _gs.max_health()
+	if OS.get_environment("HEAT") != "":
+		_gs.zone2_heat = int(OS.get_environment("HEAT"))
 	_gs.town = "lumen_vault"
 	_gs.select_map_road("chrome_scar", "lumen_vault")
 	_mission = load("res://scenes/mission_chrome_scar.tscn").instantiate()

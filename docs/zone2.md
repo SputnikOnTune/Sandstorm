@@ -198,7 +198,7 @@ This road is all about the special weapon: used well (steam when the swarm is ro
 
 Tuning on the way: the wasps first came at you from the front and the gun shot them all (now they launch as you pass, from behind); then one steam blast caught every swarm at once (now they come out one at a time and spread 9–20 m out); rockets never broke a pylon (they went for the nearest wasp, and the pylon's origin was on the ground: now pylons are rocket priority targets and their origin is mid-mast).
 
-Not built yet (Chrome Scar has been built since, see below): the Slag Run and the Glass Road back to Holdfast, the new car and the recycling deal, zone 2 Heat, own sounds (the slag reuses the steam and charge sounds) and music.
+Not built yet (Chrome Scar, the Boilerback and zone 2 Heat have been built since, see below): the Slag Run and the Glass Road back to Holdfast, the new car and the recycling deal, zone 2 Heat, own sounds (the slag reuses the steam and charge sounds) and music.
 
 ## Decided (2026-12-06, round 3)
 1. **The deal:** old car + 1,200 XMR + 6 crates (4 scrap plate, 2 coolant) after round 1. ✓
@@ -255,6 +255,34 @@ Decided 2026-12-07: of the proposed extensions, **A (Spikes)** and **C (Boiler)*
 | The Glass Road | won, 3★, 154 of 160 | won, 3★, 154 of 160 | won, 3★ (43 s), 214 of 220 |
 | Chrome Scar | won, 2★, cracked at 38 s, 86 of 160 | won, 2★, cracked at 38 s, 71 of 160 | won, 3★, cracked at 29 s, 185 of 220 |
 
-At the start the Boilerback drives like the maxed old car (with a ram that hurts); fully upgraded, zone 2 becomes easy, as decided ("not hard with the new car"). **Zone 2 Heat** (+1 per round of all three towns, from the new car on) is what should keep it challenging: not built yet, next. The bot hardly uses the hub blades (it keeps away from enemies); a person who steers into flankers gets much more out of them.
+At the start the Boilerback drives like the maxed old car (with a ram that hurts); fully upgraded, zone 2 becomes easy, as decided ("not hard with the new car"). **Zone 2 Heat** (+1 per round of all three towns, from the new car on) is what keeps it challenging: built, see "Zone 2 Heat" below. The bot hardly uses the hub blades (it keeps away from enemies); a person who steers into flankers gets much more out of them.
 
 Cost to max out the Boilerback: 4 lines × 2,700 + racks 600 + spikes 1,600 + boiler 1,650 ≈ **14,650 XMR**, about 10 rounds at ≈ 1,450 XMR a round.
+
+## Zone 2 Heat (built)
+
+Decided: Heat +1 each time you've been to **all three zone 2 towns** in the Boilerback (a **round**), up to 3. It only counts from the new car on; Rustcradle, where you take the deal, already counts towards the first round. Zone 1's Heat stays as it is.
+
+| Zone 2 Heat | Name | Enemy health | Enemy damage | Rewards | Pace |
+|---|---|---|---|---|---|
+| 0 | New in town | ×1.0 | ×1.0 | ×1.0 | – |
+| 1 | Talked about | ×1.15 | ×1.15 | ×1.25 | 1 |
+| 2 | Rival | ×1.3 | ×1.3 | ×1.5 | 2 |
+| 3 | Legend | ×1.45 | ×1.45 | ×1.75 | 3 |
+
+**Pace**, per step: the Spillway's flood +2.5 m/s and +1 bike per wave · the Smelter +1.5 m/s (cruising and hunting) · the Strongbox +1 m/s · Glass Road swarms +2 wasps (and 2 more wasps allowed at once). In `TradeData.ZONE2_HEAT` and `PACE_*`.
+
+In town: the road panel shows the Heat (name, what it does, the reward bonus) and which towns are still missing for the next one ("Heat 2 after Holdfast Dam and Lumen Vault."). The arrival message says when the Heat goes up. In the save-slot menu, a save in zone 2 shows its zone 2 Heat.
+
+Balance (autopilot, `CAR=boilerback HEAT=<n> UPGRADES=start|<n>|max`; with a number the spikes are at n−2 and the boiler at n−3, roughly how a player buys):
+
+| Road | Heat 1, as handed over | Heat 2, lines at 4 | Heat 3, lines at 5 | Heat 3, maxed | Heat 3, as handed over |
+|---|---|---|---|---|---|
+| The Spillway | won, 3★, 144 of 160 | won, 3★, 167 of 180, the flood catches up | won, 3★, 190 of 200, the flood catches up | won, 3★, 213 of 220 | won, 2★, 126 of 160 |
+| The Slag Run | won, 2★, 110 of 160 | won, 3★, 135 of 180 | won, 3★, 84 of 200 | won, 3★, 105 of 220 | **lost**: wrecked at 41 s |
+| The Glass Road | won, 3★, 153 of 160 | won, 3★, 149 of 180 | won, 3★, 165 of 200 | won, 3★, 211 of 220 | won, 3★, 73 of 160 |
+| Chrome Scar | won, 1★, cracked at 46 s, 71 of 160 | won, 1★, cracked at 45 s, 92 of 180 | won, 1★, cracked at 44 s, 88 of 200 | won, 2★, cracked at 41 s, 113 of 220 | **lost**: one lock left |
+
+So the Heat follows the car: a player who keeps upgrading always gets through, but at Heat 3 the Slag Run and Chrome Scar still cost about half the armour even maxed. Someone who doesn't upgrade loses the Slag Run and Chrome Scar at Heat 3. The Spillway and the Glass Road stay the gentler roads; their danger at Heat is the flood at the bumper and bigger swarms.
+
+A round today: Rustcradle has no road out yet, so the round goes Rustcradle → (prototype road) Cinder Cross → Sunrise Gate → the Spillway → Holdfast Dam → the Glass Road → Lumen Vault → Chrome Scar → Rustcradle. A road out of Rustcradle (the Slag Run or Chrome Scar the other way) would make rounds shorter.

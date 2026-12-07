@@ -31,6 +31,8 @@ const BLOCK_LANE_SPEED := 3.0
 const BLOCK_TIME := 3.0
 const BLOCK_REST := 3.5
 const HUNT_SPEED := 40.0
+## Added to HUNT_SPEED (zone 2 Heat's pace, set by the mission).
+var hunt_bonus: float = 0.0
 const ALONGSIDE := 4.0          ## Within this many metres it matches your speed.
 const RECOVER_SLOWDOWN := 5.0
 ## Far behind: extra m/s per metre past CATCHUP_GAP (up to CATCHUP_MAX over
@@ -181,11 +183,11 @@ func _target_speed() -> float:
 		return speed - RECOVER_SLOWDOWN
 	var gap := progress - _car_progress()     # > 0: the rig is ahead
 	if absf(gap) < ALONGSIDE:
-		return clampf(car.get_speed(), speed - RECOVER_SLOWDOWN, HUNT_SPEED + CATCHUP_MAX)
+		return clampf(car.get_speed(), speed - RECOVER_SLOWDOWN, HUNT_SPEED + hunt_bonus + CATCHUP_MAX)
 	if gap < -CATCHUP_GAP:
-		return HUNT_SPEED + minf((-gap - CATCHUP_GAP) * CATCHUP_PER_M, CATCHUP_MAX)
+		return HUNT_SPEED + hunt_bonus + minf((-gap - CATCHUP_GAP) * CATCHUP_PER_M, CATCHUP_MAX)
 	if gap < 0.0:
-		return HUNT_SPEED
+		return HUNT_SPEED + hunt_bonus
 	if gap > EASE_GAP:
 		return speed - minf((gap - EASE_GAP) * EASE_PER_M, EASE_MAX)
 	return speed
