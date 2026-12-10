@@ -171,9 +171,13 @@ const MAP_ROADS := {
 		"desc": "A fused-sand plain marked \"company property\". Relay pylons launch wasp swarms that circle you where the gun can't reach; glass sheets take the grip away.",
 	},
 	"chrome_scar": {
-		"from": "lumen_vault", "to": "rustcradle", "built_one_way": true,
+		"from": "lumen_vault", "to": "rustcradle",
 		"name": "Chrome Scar", "scene": "res://scenes/mission_chrome_scar.tscn", "tests": "Auto-gun",
 		"desc": "Rob the Remnant's Strongbox on the old corporate road: shoot off its four chrome locks before it reaches the checkpoint. Sentinels shoot back; the hull bites if you hug it.",
+		"back": {
+			"name": "The Custody Run", "scene": "res://scenes/mission_chrome_scar_back.tscn", "tests": "Auto-gun",
+			"desc": "Rustcradle back to Lumen Vault. The board hires the driver who robbed it: pick up the Remnant's hauler at the checkpoint and see it home. Clan cutters torch its hull: shoot them or ram them off.",
+		},
 	},
 	"slag_run": {
 		"from": "holdfast_dam", "to": "rustcradle",

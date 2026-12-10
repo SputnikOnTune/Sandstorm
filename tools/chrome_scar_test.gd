@@ -15,6 +15,9 @@ extends SceneTree
 ##   SPECIAL=rockets      rocket launcher instead of the steam blast
 ##   GUN=<n>              the auto-gun at level n (after UPGRADES)
 ##   NO_NITRO=1           never use the nitro
+##   BACK=1               drive the way back instead (The Custody Run, Rustcradle to
+##                        Lumen Vault): the bot picks up the hauler, sits behind it,
+##                        rams clamped cutters off and lets the auto-gun work
 ##   SCREENSHOTS=<dir>    save a screenshot every SHOT_EVERY frames (default 600)
 
 const MAX_SECONDS := 240.0
@@ -27,6 +30,7 @@ var _frame := 0
 var _shot_dir := ""
 var _shot_every := 600
 var _min_gap := 999.0
+var _back := false
 
 
 func _initialize() -> void:
@@ -69,9 +73,10 @@ func _setup() -> void:
 	_gs.car_health = _gs.max_health()
 	if OS.get_environment("HEAT") != "":
 		_gs.zone2_heat = int(OS.get_environment("HEAT"))
-	_gs.town = "lumen_vault"
-	_gs.select_map_road("chrome_scar", "lumen_vault")
-	_mission = load("res://scenes/mission_chrome_scar.tscn").instantiate()
+	_back = OS.get_environment("BACK") != ""
+	_gs.town = "rustcradle" if _back else "lumen_vault"
+	_gs.select_map_road("chrome_scar", _gs.town)
+	_mission = load(_gs.current_road()["scene"]).instantiate()
 	root.add_child(_mission)
 	current_scene = _mission
 	_input = root.get_node("PlayerInput")
@@ -86,6 +91,17 @@ func _on_state(state: int) -> void:
 	if state != 2 and state != 3:
 		return
 	var car = _mission.car
+	if _back:
+		print("")
+		print("RESULT: %s – %s" % ["WON" if state == 2 else "LOST", _mission.result_reason])
+		print("time %.1f s, stars %d, hauler %.0f / %.0f, picked up at %.1f s, car health %.0f / %.0f, scrap %d, xmr bonus %d, cutters %d, track resets %d" % [
+			_mission.elapsed, _mission.stars, _mission.strongbox.health, _mission.strongbox.max_health, _mission.picked_up_at, car.health, car.max_health, _mission.scrap, _mission.xmr_bonus, _mission.cutters.size(), _mission.track_resets])
+		print("damage by source: %s, dealt: %s" % [car.damage_by_source, car.damage_dealt])
+		if _shot_dir != "":
+			await process_frame
+			_screenshot("result")
+		_end(0)
+		return
 	print("")
 	print("RESULT: %s – %s" % ["WON" if state == 2 else "LOST", _mission.result_reason])
 	print("time %.1f s, stars %d, cracked at %.1f s (%d m before the checkpoint), car health %.0f / %.0f, scrap %d, xmr bonus %d, loot crates %d, locks left %d, track resets %d" % [
@@ -121,7 +137,27 @@ func _process(_delta: float) -> bool:
 	var lane := 0.0
 	var boost: bool = car.boost_meter > 30.0
 	var lift := false
-	if not box.is_cracked:
+	if _back:
+		# Sit behind the hauler; a cutter clamped on: drive up its side and ram it off.
+		var ram = null
+		for c in _mission.cutters:
+			if is_instance_valid(c) and c.is_alive() and c.state == 1:
+				ram = c
+				break
+		if ram != null:
+			var rs: float = track.closest_offset(ram.global_position)
+			lane = ram.lane
+			if rs - s < 4.0:
+				boost = false
+		elif not box.held:
+			lane = box.lane + (6.0 if my_lane >= box.lane else -6.0)
+			if gap < 22.0:
+				boost = false
+			if gap < 12.0:
+				lift = true
+		if ram == null and gap > -2.0 and gap < 9.0 and absf(box.lane - my_lane) < 4.5:
+			lane = box.lane + (7.0 if my_lane >= box.lane else -7.0)
+	elif not box.is_cracked:
 		# Sit behind it, off to the side of a flank lock that's still on.
 		var side := 0.0
 		for l in box.locks:
@@ -138,7 +174,7 @@ func _process(_delta: float) -> bool:
 			lane = box.lane + (8.0 if my_lane >= box.lane else -8.0)
 	# A Sentinel winding up: jink sideways (its bolts fly at where you were).
 	var jink := false
-	for e in _mission.sentinels:
+	for e in ([] if _back else _mission.sentinels):
 		if is_instance_valid(e) and e.is_alive() and e.is_winding_up() and e._windup < 0.5:
 			jink = true
 	if jink:
@@ -179,7 +215,11 @@ func _process(_delta: float) -> bool:
 					_input.call("queue_special")
 					break
 
-	if _frame % (120 if OS.get_environment("VERBOSE") != "" else 600) == 0:
+	if _back and _frame % (120 if OS.get_environment("VERBOSE") != "" else 600) == 0:
+		print("[%6.1fs] progress %.0f / %.0f m, speed %.0f m/s, car %.0f hp, hauler gap %.0f m (%.1f m/s, hull %.0f), clamped %d, target %s" % [
+			_mission.elapsed, s, track.length, speed, car.health, gap, box.current_speed, box.health, _mission.clamped_cutters(),
+			car.weapons.current_target.get_script().get_global_name() if car.weapons.current_target != null else "-"])
+	elif _frame % (120 if OS.get_environment("VERBOSE") != "" else 600) == 0:
 		print("[%6.1fs] progress %.0f / %.0f m, speed %.0f m/s, car %.0f hp, box gap %.0f m (%.1f m/s, locks %d, %.0f m to checkpoint), sentinels %d, target %s" % [
 			_mission.elapsed, s, track.length, speed, car.health, gap, box.current_speed, box.locks_left(), _mission.box_to_checkpoint(), _mission._alive_sentinels(),
 			car.weapons.current_target.get_script().get_global_name() if car.weapons.current_target != null else "-"])

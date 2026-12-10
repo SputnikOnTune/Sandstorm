@@ -142,15 +142,21 @@ func _initialize() -> void:
 	_check(_gs.current_road()["to"] == "lumen_vault" and _gs.current_road()["scene"] == "res://scenes/mission_glass_road.tscn", "the Glass Road leads to Lumen Vault")
 	_gs.complete_road({"scrap": 10, "xmr_bonus": 0, "stars": 1, "time": 70.0, "car_health": 100.0, "cargo": {}})
 	_check(_gs.town == "lumen_vault" and _gs.favours.has("lumen_vault") and _gs.tribute_good() == "coolant", "arrive in Lumen Vault: favour done, a coolant crate as tribute")
-	# Chrome Scar, Lumen Vault -> Rustcradle (built one way so far); arriving by it
-	# first, Rustcradle's favour is the strongbox.
-	_check(TradeData.map_road_built("chrome_scar", "lumen_vault") and not TradeData.map_road_built("chrome_scar", "rustcradle"), "Chrome Scar is built from Lumen Vault, not back yet")
+	# Chrome Scar, Lumen Vault -> Rustcradle; arriving by it first, Rustcradle's
+	# favour is the strongbox. Back the other way it's the Custody Run.
+	_check(TradeData.map_road_built("chrome_scar", "lumen_vault") and TradeData.map_road_built("chrome_scar", "rustcradle"), "Chrome Scar is built both ways")
 	_gs.favours.erase("rustcradle")
 	_gs.select_map_road("chrome_scar", "lumen_vault")
 	_check(_gs.current_road()["to"] == "rustcradle" and _gs.current_road()["scene"] == "res://scenes/mission_chrome_scar.tscn", "Chrome Scar leads to Rustcradle")
 	_gs.complete_road({"scrap": 10, "xmr_bonus": 0, "stars": 2, "time": 66.0, "car_health": 100.0, "cargo": {"coolant": 2}})
 	_check(_gs.town == "rustcradle" and _gs.last_arrival.get("favour", false) and _gs.last_arrival.get("road_id", "") == "chrome_scar" and int(_gs.best_stars.get("chrome_scar", 0)) == 2, "arrive in Rustcradle by Chrome Scar: its favour, road and stars")
 	_check(TradeData.TOWNS["rustcradle"]["favour_by_road"].has("chrome_scar"), "Rustcradle has a favour line for the strongbox")
+	_gs.select_map_road("chrome_scar", "rustcradle")
+	var custody: Dictionary = _gs.current_road()
+	_check(custody["to"] == "lumen_vault" and custody["name"] == "The Custody Run" and custody["scene"] == "res://scenes/mission_chrome_scar_back.tscn", "from Rustcradle Chrome Scar is the Custody Run, to Lumen Vault")
+	_gs.complete_road({"scrap": 0, "xmr_bonus": 0, "stars": 3, "time": 90.0, "car_health": 100.0, "cargo": {}})
+	_check(_gs.town == "lumen_vault" and int(_gs.best_stars.get("chrome_scar_back", 0)) == 3 and int(_gs.best_stars.get("chrome_scar", 0)) == 2, "arrive in Lumen Vault; the Custody Run keeps its own stars")
+	_gs.town = "rustcradle"
 	# The Boilerback: Gristle's recycling deal in Rustcradle once all three towns are visited.
 	_check(_gs.boilerback_offered() and _gs.boilerback_unlocked(), "Rustcradle offers the Boilerback after all three towns")
 	_check(not _gs.upgrade_available("spikes") and _gs.upgrade_max_level("armour") == 3 and _gs.upgrade_price("spikes") == -1, "old car: no spikes, armour tops out at 3")

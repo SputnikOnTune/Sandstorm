@@ -40,7 +40,7 @@ godot --headless --path . --fixed-fps 60 -s tools/slag_run_test.gd  # Zone 2: th
 godot --headless --path . --fixed-fps 60 -s tools/glass_road_test.gd  # Zone 2: the Glass Road autopilot (UPGRADES=max by default)
 godot --headless --path . --fixed-fps 60 -s tools/chrome_scar_test.gd  # Zone 2: Chrome Scar autopilot (UPGRADES=max by default, GUN=<n>)
 # The zone 2 autopilots take CAR=boilerback (with UPGRADES=start: the Boilerback as Gristle hands it over)
-# and HEAT=<n> for zone 2 Heat 0-3; slag_run_test.gd BACK=1 drives the return road (the Smelter's Grudge)
+# and HEAT=<n> for zone 2 Heat 0-3; BACK=1 drives the return road on slag_run_test.gd (the Smelter's Grudge) and chrome_scar_test.gd (the Custody Run)
 ```
 
 ## App icon
