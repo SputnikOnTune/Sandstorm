@@ -174,7 +174,7 @@ Rule of thumb: 50% of the base price where it's made, 200% where it's wanted, 10
 
 **Risk (decided):** damage in a mission breaks crates. Value now: **one crate per 40 damage** (25 broke 3 of 4 crates on almost every autopilot run, which made trading pointless; 40 breaks 0–2). That ties combat to trade: driving well protects your profit.
 
-**Town screen:** a 2D screen with the trader's portrait and a greeting, the market (buy / sell, sell scrap), the garage (repair) and the road on. No 3D town.
+**Town screen:** a 2D screen with the trader's portrait and a greeting, the market (buy / sell, sell scrap, SELL ALL: every crate at this town's price plus the scrap, in one press), the garage (repair) and the road on. No 3D town.
 
 A clearly marked **"skip road (prototype)"** so the whole loop can be tested. Cargo racks are built (workshop): 100 XMR per extra crate, up to 10 crates. The crates on the car are smaller so all 10 fit (4 in the bed corners, 2 in the middle, 4 on the rack shelf).
 

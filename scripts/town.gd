@@ -13,6 +13,7 @@ var _xmr_label: Label
 var _cargo_label: Label
 var _scrap_label: Label
 var _scrap_button: Button
+var _sell_all_button: Button
 var _tribute_row: HBoxContainer
 var _tribute_label: Label
 var _tribute_button: Button
@@ -203,6 +204,10 @@ func _market_panel() -> Control:
 	_scrap_button = _button("SELL SCRAP", func() -> void: GameState.sell_scrap(); Sfx.play("coins"))
 	_scrap_button.custom_minimum_size = Vector2(190, BUTTON_H)
 	scrap_row.add_child(_scrap_button)
+	# Everything at once: all crates at this town's prices, plus the scrap.
+	_sell_all_button = _button("SELL ALL", func() -> void: GameState.sell_all(); Sfx.play("coins"))
+	_sell_all_button.custom_minimum_size = Vector2(190, BUTTON_H)
+	scrap_row.add_child(_sell_all_button)
 	_workshop_box = _build_workshop()
 	_workshop_scroll = ScrollContainer.new()
 	_workshop_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -547,6 +552,9 @@ func _refresh() -> void:
 		b.text = "MAX" if price < 0 else "BUY  %d XMR" % price
 		b.disabled = not GameState.can_buy_upgrade(id)
 	_scrap_button.disabled = GameState.scrap <= 0
+	var all_value := GameState.sell_all_value()
+	_sell_all_button.text = "SELL ALL  +%d" % all_value if all_value > 0 else "SELL ALL"
+	_sell_all_button.disabled = all_value <= 0
 	_tribute_row.visible = GameState.tribute_ready
 	if GameState.tribute_ready:
 		var good: String = TradeData.GOODS[GameState.tribute_good()]["name"]

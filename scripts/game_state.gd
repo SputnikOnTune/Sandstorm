@@ -284,6 +284,24 @@ func sell_scrap() -> int:
 	return earned
 
 
+## XMR that SELL ALL would bring here: every crate at this town's price, plus the scrap.
+func sell_all_value() -> int:
+	var total := scrap * TradeData.SCRAP_PRICE
+	for good_id in cargo:
+		total += crates_of(good_id) * TradeData.price(town, good_id)
+	return total
+
+
+## Sells every crate on the car and all the scrap. Returns the XMR earned.
+func sell_all() -> int:
+	var earned := sell_all_value()
+	xmr += earned
+	cargo = {}
+	scrap = 0
+	_changed()
+	return earned
+
+
 ## XMR for a full repair.
 func repair_cost() -> int:
 	return int(ceil((max_health() - car_health) * TradeData.REPAIR_PRICE))

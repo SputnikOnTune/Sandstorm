@@ -34,6 +34,16 @@ func _process(_d: float) -> bool:
 		t._rows["jerky"]["buy"].emit_signal("pressed")
 	_check(_gs.crates_of("jerky") == 5, "after the first cargo rack, 5 crates can be bought (got %d)" % _gs.crates_of("jerky"))
 	_check(t._rows["jerky"]["buy"].disabled, "the 6th crate can't be bought")
+	# SELL ALL: every crate at this town's price, plus the scrap, in one press.
+	_gs.scrap = 30
+	_gs.changed.emit()
+	var expected: int = _gs.xmr + 5 * TradeData.price(_gs.town, "jerky") + 30 * TradeData.SCRAP_PRICE
+	_check(t._sell_all_button.text == "SELL ALL  +%d" % (expected - _gs.xmr), "SELL ALL shows what it brings (%s)" % t._sell_all_button.text)
+	t._sell_all_button.emit_signal("pressed")
+	_check(_gs.xmr == expected and _gs.cargo_count() == 0 and _gs.scrap == 0, "SELL ALL sells the crates and the scrap (XMR %d, expected %d)" % [_gs.xmr, expected])
+	_check(t._sell_all_button.disabled and t._sell_all_button.text == "SELL ALL", "nothing left: SELL ALL is greyed out")
+	for i in 5:
+		t._rows["jerky"]["buy"].emit_signal("pressed")
 	# Armour plating at full armour: the bar must be full.
 	_gs.car_health = _gs.max_health()
 	t._upgrade_rows["armour"]["buy"].emit_signal("pressed")
