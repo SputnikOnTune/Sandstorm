@@ -116,15 +116,24 @@ func _initialize() -> void:
 	_gs.favours.clear()
 	_gs.load_game()
 	_check(_gs.favours.has("holdfast_dam") and _gs.town == "holdfast_dam", "favours and the zone 2 town survive save / load")
-	# The Slag Run, Holdfast Dam -> Rustcradle (built one way so far).
-	_check(TradeData.map_road_built("slag_run", "holdfast_dam") and not TradeData.map_road_built("slag_run", "rustcradle"), "the Slag Run is built from Holdfast, not back yet")
-	_check(TradeData.map_roads_from("rustcradle").has("slag_run"), "the way back is still drawn on the map")
+	# The Slag Run, Holdfast Dam -> Rustcradle; back: the Smelter's Grudge.
+	_check(TradeData.map_road_built("slag_run", "holdfast_dam") and TradeData.map_road_built("slag_run", "rustcradle"), "the Slag Run is built both ways")
+	_check(TradeData.map_roads_from("rustcradle").has("slag_run"), "the way back starts in Rustcradle")
+	_check(TradeData.map_road_info("slag_run", "rustcradle")["scene"] == "res://scenes/mission_slag_run_back.tscn" and TradeData.map_road_info("slag_run", "holdfast_dam")["scene"] == "res://scenes/mission_slag_run.tscn", "each direction has its own mission")
+	_check(TradeData.map_road_key("slag_run", "rustcradle") == "slag_run_back" and TradeData.map_road_key("slag_run", "holdfast_dam") == "slag_run", "best stars are kept per direction")
 	_check(TradeData.price("rustcradle", "plate") == 30 and TradeData.price("rustcradle", "coolant") == 140, "plate cheap in Rustcradle (30), coolant wanted (140)")
 	_gs.select_map_road("slag_run", "holdfast_dam")
 	var slag: Dictionary = _gs.current_road()
 	_check(slag["to"] == "rustcradle" and slag["scene"] == "res://scenes/mission_slag_run.tscn", "the Slag Run leads to Rustcradle")
 	_gs.complete_road({"scrap": 10, "xmr_bonus": 0, "stars": 1, "time": 70.0, "car_health": 100.0, "cargo": {}})
 	_check(_gs.town == "rustcradle" and _gs.favours.has("rustcradle") and _gs.tribute_good() == "plate", "arrive in Rustcradle: favour done, a plate crate as tribute")
+	# Back to Holdfast by the Smelter's Grudge, then on.
+	_gs.select_map_road("slag_run", "rustcradle")
+	var grudge: Dictionary = _gs.current_road()
+	_check(grudge["to"] == "holdfast_dam" and grudge["name"] == "The Smelter's Grudge" and grudge["scene"] == "res://scenes/mission_slag_run_back.tscn", "from Rustcradle the Slag Run is the Smelter's Grudge, to Holdfast")
+	_gs.complete_road({"scrap": 0, "xmr_bonus": 0, "stars": 3, "time": 60.0, "car_health": 100.0, "cargo": {}})
+	_check(_gs.town == "holdfast_dam" and int(_gs.best_stars.get("slag_run_back", 0)) == 3 and int(_gs.best_stars.get("slag_run", 0)) == 1, "arrive in Holdfast; the return road keeps its own stars")
+	_gs.town = "rustcradle"
 	# The Glass Road, Holdfast Dam -> Lumen Vault (built one way so far).
 	_check(TradeData.map_road_built("glass_road", "holdfast_dam") and not TradeData.map_road_built("glass_road", "lumen_vault"), "the Glass Road is built from Holdfast, not back yet")
 	_check(TradeData.price("lumen_vault", "coolant") == 35 and TradeData.price("lumen_vault", "valves") == 100, "coolant cheap in Lumen Vault (35), valves wanted (100)")

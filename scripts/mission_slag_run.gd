@@ -262,7 +262,15 @@ func star_rules() -> String:
 # --- Building the level -----------------------------------------------------
 
 func _build_track() -> void:
-	var points := PackedVector3Array([
+	track = Track.new()
+	track.name = "Track"
+	add_child(track)
+	track.setup(_track_points(), _track_sections(), [])
+
+
+## Holdfast Dam to Rustcradle.
+func _track_points() -> PackedVector3Array:
+	return PackedVector3Array([
 		# Out of Holdfast's valley: the clans' start line
 		Vector3(0, 0, 0), Vector3(0, 0, -180),
 		# The slag field: causeways between the pools
@@ -274,7 +282,10 @@ func _build_track() -> void:
 		# The run in to Rustcradle
 		Vector3(0, 0, -2420), Vector3(0, 0, -2560),
 	])
-	var sections: Array[Dictionary] = [
+
+
+func _track_sections() -> Array[Dictionary]:
+	return [
 		{"name": "start", "until": 1, "wall_height": 3.0,
 			"wall_color": Color("5a4a40"), "road_color": Color("6e5e50")},
 		{"name": "slag_field", "until": 6, "wall_height": 0.9,
@@ -286,10 +297,14 @@ func _build_track() -> void:
 		{"name": "camp_run", "until": 15, "wall_height": 3.5,
 			"wall_color": Color("7a5a3e"), "road_color": Color("6a5a48")},
 	]
-	track = Track.new()
-	track.name = "Track"
-	add_child(track)
-	track.setup(points, sections, [])
+
+
+## The section with this name (the return road has them in the other order).
+func _section(section_name: String) -> Dictionary:
+	for sec in track.sections:
+		if sec["name"] == section_name:
+			return sec
+	return {}
 
 
 ## The foundry country: black slag ground, a smoky sky, an orange haze.
@@ -360,7 +375,7 @@ func _decorate() -> void:
 ## Slag pools on the causeway: staggered left and right, now and then on both
 ## sides with a gap in the middle. There's always a way through if you look ahead.
 func _build_slag_field() -> void:
-	var field := track.sections[1]
+	var field := _section("slag_field")
 	var s := float(field["start"]) + 50.0
 	var side := 1.0
 	while s < float(field["end"]) - 30.0:
@@ -384,7 +399,7 @@ func _add_pool(s: float, lane: float, half_width: float, half_length: float) -> 
 
 ## Rows of two vents; neighbours take turns, so you read which one is glowing.
 func _build_geysers() -> void:
-	var vents := track.sections[2]
+	var vents := _section("vents")
 	var s := float(vents["start"]) + 40.0
 	while s < float(vents["end"]) - 20.0:
 		var a := _rng.randf_range(-8.0, -1.0)
@@ -402,7 +417,7 @@ func _build_geysers() -> void:
 
 ## Gantries across the foundry road, each with two ladles of slag.
 func _build_gantries() -> void:
-	var foundry := track.sections[3]
+	var foundry := _section("foundry")
 	var iron := Art.mat(Color("3e342e"), 0.7, 0.5)
 	var hot := Art.neon(SLAG_GLOW, 2.0)
 	var s := float(foundry["start"]) + 60.0
@@ -430,11 +445,16 @@ func _build_camp_gate() -> void:
 
 ## Rustcradle's gate at the end of `track` (shared with Chrome Scar): a wall of
 ## stacked wrecks, the gate doors, clan banners and a crane with a car on its hook.
-static func build_rustcradle_gate(parent: Node3D, track: Track, rng: RandomNumberGenerator) -> void:
+## at_start: the gate behind the start line instead (driving out of Rustcradle).
+static func build_rustcradle_gate(parent: Node3D, track: Track, rng: RandomNumberGenerator, at_start: bool = false) -> void:
 	var gate := StaticBody3D.new()
 	gate.name = "RustcradleGate"
 	parent.add_child(gate)
-	gate.global_transform = track.transform_at(track.length, 0.0, 0.0)
+	if at_start:
+		var xf := track.transform_at(0.0, 0.0, 0.0)
+		gate.global_transform = Transform3D(xf.basis.rotated(Vector3.UP, PI), xf.origin)
+	else:
+		gate.global_transform = track.transform_at(track.length, 0.0, 0.0)
 	var rust := Art.mat(Art.RUST, 0.9, 0.2)
 	var dark := Art.mat(Art.OIL)
 	var wall_size := Vector3(Track.WIDTH + 140.0, 12.0, 4.0)

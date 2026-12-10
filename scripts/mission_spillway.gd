@@ -331,9 +331,14 @@ func _build_weir() -> void:
 ## Holdfast Dam across the end of the road: a concrete wall with a lit sluice
 ## gate where the road goes in, gauge towers and brass pipes.
 func _build_dam() -> void:
+	build_holdfast_dam(self, track)
+
+
+## Holdfast Dam's wall across the end of `track` (shared with the Smelter's Grudge).
+static func build_holdfast_dam(parent: Node3D, track: Track) -> void:
 	var dam := StaticBody3D.new()
 	dam.name = "HoldfastDam"
-	add_child(dam)
+	parent.add_child(dam)
 	dam.global_transform = track.transform_at(track.length, 0.0, 0.0)
 	var concrete := Art.mat(Color("9a968c"), 0.95)
 	var brass := Art.mat(Art.BRASS, 0.4, 0.7)

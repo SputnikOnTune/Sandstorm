@@ -79,7 +79,7 @@ func _build() -> void:
 	body.add_child(_map)
 	# A button on every road that starts here (the lines themselves are too thin for thumbs).
 	for id in TradeData.map_roads_from(_here):
-		var b := _button(String(TradeData.MAP_ROADS[id]["name"]).to_upper(), _select.bind(id))
+		var b := _button(String(TradeData.map_road_info(id, _here)["name"]).to_upper(), _select.bind(id))
 		b.toggle_mode = true
 		b.add_theme_font_size_override("font_size", 18)
 		_map.add_child(b)
@@ -151,17 +151,17 @@ func _select(id: String) -> void:
 	_map.queue_redraw()
 	for rid in _road_buttons:
 		(_road_buttons[rid] as Button).set_pressed_no_signal(rid == id)
-	var r: Dictionary = TradeData.MAP_ROADS[id]
+	var r := TradeData.map_road_info(id, _here)
 	var to := TradeData.map_road_end(id, _here)
 	var built := TradeData.map_road_built(id, _here)
 	_title.text = String(r["name"]).to_upper()
 	_route.text = "%s  →  %s" % [TradeData.town_name(_here), TradeData.town_name(to)]
 	_tests.text = "Tests: %s" % r["tests"]
 	_desc.text = r["desc"]
-	var best := int(GameState.best_stars.get(id, 0))
+	var best := int(GameState.best_stars.get(TradeData.map_road_key(id, _here), 0))
 	_stars.text = ("Best: " + "★".repeat(best) + "☆".repeat(3 - best)) if best > 0 else ""
-	if not built and r.get("built_one_way", false) and TradeData.map_road_built(id, r["from"]):
-		_warn.text = "Only built from %s so far. The way back comes later." % TradeData.town_name(r["from"])
+	if not built and not r.get("one_way", false) and TradeData.map_road_built(id, to):
+		_warn.text = "Only built from %s so far. The way back comes later." % TradeData.town_name(to)
 	elif not built:
 		_warn.text = "This road isn't built yet."
 	elif _here == TradeData.ENTRY_NODE:
@@ -176,7 +176,7 @@ func _drive_selected() -> void:
 	if _selected == "" or not TradeData.map_road_built(_selected, _here):
 		return
 	GameState.select_map_road(_selected, _here)
-	get_tree().change_scene_to_file(String(TradeData.MAP_ROADS[_selected]["scene"]))
+	get_tree().change_scene_to_file(String(TradeData.map_road_info(_selected, _here)["scene"]))
 
 
 func _label(text: String, size_px: int, color: Color) -> Label:
@@ -225,7 +225,8 @@ class MapView extends Control:
 				draw_line(a, b, col, 6.0)
 			else:
 				draw_dashed_line(a, b, col, 4.0, 16.0)
-			if r.get("one_way", false) or (built and r.get("built_one_way", false)):
+			# An arrow while only one direction can be driven.
+			if r.get("one_way", false) or (built and not TradeData.map_road_built(id, r["to"])):
 				var dir := (b - a).normalized()
 				var tip := a + (b - a) * 0.75
 				draw_colored_polygon(PackedVector2Array([tip + dir * 14.0, tip - dir * 8.0 + dir.orthogonal() * 10.0, tip - dir * 8.0 - dir.orthogonal() * 10.0]), col)

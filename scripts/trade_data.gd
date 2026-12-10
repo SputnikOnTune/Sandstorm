@@ -157,7 +157,8 @@ const MAP_NODES := {
 }
 ## Roads between the pins. Drivable both ways unless "one_way" (from -> to only).
 ## A road with no scene isn't built yet; "built_one_way": only from -> to is built
-## so far (the way back is drawn, but not drivable yet).
+## so far (the way back is drawn, but not drivable yet). "back": the return
+## road's own mission (name, scene, tests, desc), driven to -> from.
 const MAP_ROADS := {
 	"spillway": {
 		"from": "sunrise_gate", "to": "holdfast_dam", "one_way": true,
@@ -175,9 +176,13 @@ const MAP_ROADS := {
 		"desc": "Rob the Remnant's Strongbox on the old corporate road: shoot off its four chrome locks before it reaches the checkpoint. Sentinels shoot back; the hull bites if you hug it.",
 	},
 	"slag_run": {
-		"from": "holdfast_dam", "to": "rustcradle", "built_one_way": true,
+		"from": "holdfast_dam", "to": "rustcradle",
 		"name": "The Slag Run", "scene": "res://scenes/mission_slag_run.tscn", "tests": "Armour",
 		"desc": "A clan duel: beat the Smelter, Rustcradle's champion war rig, through the old foundry's slag field. Pools, geysers and poured slag burn; the rig rams.",
+		"back": {
+			"name": "The Smelter's Grudge", "scene": "res://scenes/mission_slag_run_back.tscn", "tests": "Armour",
+			"desc": "Rustcradle back to Holdfast, through the foundry and the slag field. The Smelter wants its rematch: it starts behind you, hunts you down and lobs slag onto your line. Stay ahead to the dam.",
+		},
 	},
 }
 
@@ -362,8 +367,32 @@ static func map_road_end(id: String, node: String) -> String:
 
 
 ## Built: it has a mission in this direction, and it leads to a town that exists.
+## Driven to -> from, a road needs its own "back" mission (or none of
+## "one_way" / "built_one_way": then the same mission runs both ways).
 static func map_road_built(id: String, node: String) -> bool:
 	var r: Dictionary = MAP_ROADS[id]
-	if r.get("built_one_way", false) and r["from"] != node:
-		return false
+	if r["from"] != node:
+		if r.get("one_way", false):
+			return false
+		if r.has("back"):
+			return String(r["back"].get("scene", "")) != "" and TOWNS.has(r["from"])
+		if r.get("built_one_way", false):
+			return false
 	return r["scene"] != "" and TOWNS.has(map_road_end(id, node))
+
+
+## The road as driven from `node`: name, scene, tests, desc. Driven to -> from,
+## its "back" entry replaces them, if it has one (the return road's own mission).
+static func map_road_info(id: String, node: String) -> Dictionary:
+	var r: Dictionary = MAP_ROADS[id]
+	if r["from"] == node or not r.has("back"):
+		return r
+	var info := r.duplicate()
+	info.merge(r["back"], true)
+	info.erase("back")
+	return info
+
+
+## Best stars are kept per direction: "slag_run" one way, "slag_run_back" the other.
+static func map_road_key(id: String, node: String) -> String:
+	return id if MAP_ROADS[id]["from"] == node else id + "_back"

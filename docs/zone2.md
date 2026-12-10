@@ -286,3 +286,40 @@ Balance (autopilot, `CAR=boilerback HEAT=<n> UPGRADES=start|<n>|max`; with a num
 So the Heat follows the car: a player who keeps upgrading always gets through, but at Heat 3 the Slag Run and Chrome Scar still cost about half the armour even maxed. Someone who doesn't upgrade loses the Slag Run and Chrome Scar at Heat 3. The Spillway and the Glass Road stay the gentler roads; their danger at Heat is the flood at the bumper and bigger swarms.
 
 A round today: Rustcradle has no road out yet, so the round goes Rustcradle → (prototype road) Cinder Cross → Sunrise Gate → the Spillway → Holdfast Dam → the Glass Road → Lumen Vault → Chrome Scar → Rustcradle. A road out of Rustcradle (the Slag Run or Chrome Scar the other way) would make rounds shorter.
+
+## Return roads (decided 2026-12-10)
+
+Zone 2 was one-way: every route ended in Rustcradle, which had only the prototype way back to Cinder Cross. Decided: **all three roads get their other direction, each with its own twist**, one at a time, Rustcradle's road out first:
+
+| Road back | Twist | Status |
+|---|---|---|
+| **The Smelter's Grudge** (Slag Run, Rustcradle → Holdfast) | The Smelter hunts you from behind and lobs slag onto your line | **built** |
+| Chrome Scar back (Rustcradle → Lumen Vault) | Escort the Remnant's hauler to the Vault against clan raiders | next |
+| Glass Road back (Lumen Vault → Holdfast) | The pylons wake behind you as you flee | after that |
+
+A map road can now have its own mission for the way back: a `"back"` entry in `TradeData.MAP_ROADS` (name, scene, tests, desc). `TradeData.map_road_info(id, from)` gives the road as driven from a pin, and best stars are kept per direction (`"slag_run"` / `"slag_run_back"`). On the map, a road with both directions built has no arrow.
+
+### The Smelter's Grudge (built)
+
+| | |
+|---|---|
+| Road | The Slag Run's track the other way round (≈ 2.6 km): out of Rustcradle's gate → the camp run → the old foundry (gantries pour slag) → the vents (geysers) → the slag field → the road up to **Holdfast Dam** (the dam wall from the Spillway). `MissionSlagRunBack` extends `MissionSlagRun` |
+| The twist | You're the hunted. The Smelter waits at the gate and rolls out **1.5 s** after GO, already at hunting speed. It hunts **1 m/s faster** than on the way out, catches you when the slag and the buggies slow you down, and swings into you alongside. From **15–140 m behind** it **lobs slag** onto your line every 4.5 s (an orange ring, 1.5 s fuse, 4 m, 14 damage; "SLAG INCOMING!") |
+| Win / lose | Win: reach Holdfast Dam. Lose: wrecked, or the Smelter passes you and gets there first. Wrecking it pays +150 |
+| Rewards | 130 XMR + 40 (★★) / 80 (★★★), +150 for wrecking the Smelter. No favour (Holdfast's is the Spillway's). Stars by time: ★★ under 1:06, ★★★ under 1:01 |
+| Test | `BACK=1` on `tools/slag_run_test.gd` |
+
+Balance (autopilot, `BACK=1`):
+
+| Car | Result |
+|---|---|
+| Boilerback as handed over, Heat 0 (4 seeds) | won 4 of 4, 2–3★, 67–85 of 160 left |
+| Boilerback as handed over, Heat 1 (4 seeds) | won 4 of 4, 2–3★, 40–148 of 160 |
+| Lines at 4, Heat 2 (2 seeds) | won, 3★, 69–118 of 180 |
+| Lines at 5, Heat 3 (2 seeds) | won, 3★, 108–116 of 200 |
+| Maxed, Heat 3 (2 seeds) | won, 3★, 104–152 of 220 |
+| As handed over, Heat 3 (2 seeds) | **lost** both (wrecked) |
+
+With a 3 m/s faster hunt the Smelter passed the bot and blocked it to the dam in 5 of 6 runs at Heat 0–1; with no extra speed it never got within lobbing range. The bot dodges almost every lob (one hit in 16 runs); a person will take more of them.
+
+With a road out of Rustcradle, its map no longer shows the prototype way back. A round is now Holdfast → Lumen Vault → Rustcradle → Holdfast.

@@ -510,9 +510,9 @@ func current_road() -> Dictionary:
 		return side
 	if selected_road != "" and TradeData.MAP_ROADS.has(selected_road):
 		var from := map_start()
-		var r: Dictionary = TradeData.MAP_ROADS[selected_road]
+		var r := TradeData.map_road_info(selected_road, from)
 		return {"from": from, "to": TradeData.map_road_end(selected_road, from), "name": r["name"], "scene": r["scene"],
-			"from_name": TradeData.town_name(from)}
+			"from_name": TradeData.town_name(from), "key": TradeData.map_road_key(selected_road, from)}
 	return TradeData.ROADS[town]
 
 
@@ -635,7 +635,7 @@ static func break_crates(goods: Dictionary, count: int) -> Array[String]:
 func complete_road(result: Dictionary) -> void:
 	var road := current_road()
 	var from := town
-	var road_key := selected_road if selected_road != "" else from   # best stars per road
+	var road_key: String = road.get("key", selected_road if selected_road != "" else from)   # best stars per road (and direction)
 	scrap += int(result.get("scrap", 0))
 	xmr += int(result.get("xmr_bonus", 0))
 	car_health = clampf(float(result.get("car_health", car_health)), 1.0, max_health())
