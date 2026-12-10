@@ -1,6 +1,8 @@
 class_name ChaseCamera
 extends Camera3D
 ## Third-person camera behind the car. Widens the field of view while boosting.
+## It tells the building shader where the car is, so buildings between the
+## camera and the car turn see-through around it (shaders/building.gdshader).
 
 @export var distance: float = 9.0
 @export var height: float = 4.0
@@ -10,6 +12,8 @@ extends Camera3D
 @export var boost_fov: float = 82.0
 
 var car: Car
+## The car position last sent to the building shader.
+var occlusion_target: Vector3 = Vector3.ZERO
 
 
 func snap() -> void:
@@ -18,6 +22,7 @@ func snap() -> void:
 	var flat := _flat_forward()
 	global_position = car.model.global_position - flat * distance + Vector3.UP * height
 	_look(flat)
+	_tell_shaders()
 
 
 func _physics_process(delta: float) -> void:
@@ -27,6 +32,7 @@ func _physics_process(delta: float) -> void:
 	var target := car.model.global_position - flat * distance + Vector3.UP * height
 	global_position = global_position.lerp(target, clampf(follow_speed * delta, 0.0, 1.0))
 	_look(flat)
+	_tell_shaders()
 	var wanted_fov := boost_fov if car.is_boosting else base_fov
 	fov = lerpf(fov, wanted_fov, clampf(4.0 * delta, 0.0, 1.0))
 
@@ -41,3 +47,8 @@ func _flat_forward() -> Vector3:
 	if forward.length() < 0.01:
 		return Vector3.FORWARD
 	return forward.normalized()
+
+
+func _tell_shaders() -> void:
+	occlusion_target = car.model.global_position
+	RenderingServer.global_shader_parameter_set("occlusion_target", occlusion_target)

@@ -3,6 +3,8 @@ extends Node3D
 ## A racing track built from a list of points: a smooth curve, a road surface
 ## and walls on both sides. Each section (canyon, riverbed, highway…) has its
 ## own wall height and colours. Walls are left out inside shortcut zones.
+## The walls are invisible collision boxes; what you see is WallDressing:
+## buildings where the wall is tall, ruins where it is low.
 ## Everything that drives along the track (convoy, bikes) uses
 ## progress (metres along the track) + lane (metres right of the centre line).
 
@@ -166,11 +168,10 @@ func _build_walls() -> void:
 	var body := StaticBody3D.new()
 	body.name = "Walls"
 	add_child(body)
+	var dressing := WallDressing.new(_rng)
 	for section in sections:
 		var height: float = section["wall_height"]
 		var color: Color = section["wall_color"]
-		var transforms: Array[Transform3D] = []
-		var colors: Array[Color] = []
 		var s: float = section["start"]
 		var end: float = section["end"]
 		while s < end:
@@ -185,7 +186,6 @@ func _build_walls() -> void:
 					var h := height * _rng.randf_range(0.75, 1.25)
 					var seg_len := a.distance_to(b) + 1.0   # overlap hides gaps on curves
 					var basis := Basis.looking_at((b - a).normalized())
-					var center := mid + Vector3.UP * h * 0.5
 					var collision_h := maxf(h, MIN_COLLISION_HEIGHT)
 					var shape := CollisionShape3D.new()
 					var box := BoxShape3D.new()
@@ -193,14 +193,15 @@ func _build_walls() -> void:
 					shape.shape = box
 					shape.transform = Transform3D(basis, mid + Vector3.UP * collision_h * 0.5)
 					body.add_child(shape)
-					transforms.append(Transform3D(basis * Basis.from_scale(Vector3(WALL_THICKNESS, h, seg_len)), center))
-					colors.append(color.darkened(_rng.randf_range(0.0, 0.25)))
+					# What you see: buildings or ruins standing on the road edge.
+					var edge_a := point_at(s) + right_at(s) * side * width_at(s) * 0.5
+					var edge_b := point_at(sn) + right_at(sn) * side * width_at(sn) * 0.5
+					var out := right_at((s + sn) * 0.5) * side
+					out.y = 0.0
+					dressing.add_segment(edge_a, edge_b, out.normalized(), h, color)
 			s = sn
-		var material := Art.mat(Color.WHITE, 1.0)
-		material.vertex_color_use_as_albedo = true
-		var walls := _multimesh(transforms, material, colors)
-		walls.name = "Walls_%s" % section["name"]
-		add_child(walls)
+		for node in dressing.build(section["name"]):
+			add_child(node)
 
 	# Cap behind the start line.
 	var first: Dictionary = sections[0]

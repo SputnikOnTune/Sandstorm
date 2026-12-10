@@ -65,3 +65,12 @@ The prototype uses code-built primitive meshes in palette colours:
 | Cargo racks | brass frame over the bed (5th crate) | 6th crate | — |
 
 Budget check: well under 10k triangles (mostly boxes and 6–10-sided cylinders). A real model (`.glb`) can replace the parts later and keep the animation (see the generation prompt in the chat notes / GDD).
+
+## Roadside: buildings and ruins (built 2026-12-10)
+
+The track's side walls are invisible collision boxes. What you see is `WallDressing` (scripts/wall_dressing.gd), generated per section from its `wall_height` and `wall_color`:
+
+- **Tall walls (5 m and up): a row of buildings** standing on the road edge, 0.75–1.45× the wall height and 7–14 m deep. Some are split in two, some have a collapsed top, and roofs carry water tanks, machine rooms or antenna masts. Now and then a neon sign faces the road.
+- **Low walls: ruins.** A low base course runs along the whole edge, with broken chunks of different heights on top, some leaning, with jagged steps. Rubble lies at the foot, and now and then a pillar with rebar sticks up. Behind ruins of 2.5 m and up, there is sometimes a burnt-out building shell.
+- **One shader paints them all** (shaders/building.gdshader): window bays (dark, boarded up, or a few lit amber), floor bands, shop fronts with shutters at street level, and grime at the foot. It needs no textures: each building is one box in a MultiMesh per section.
+- **See-through around the car:** the chase camera sends the car's position to the shader every frame (the global shader parameter `occlusion_target`). Any building or ruin between the camera and the car is dithered away in a cone around the line of sight, so the car stays visible when the camera ends up behind a wall on a bend. `tools/camera_wall_test.gd` sets this up.

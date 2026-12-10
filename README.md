@@ -29,6 +29,7 @@ godot --headless --path . --fixed-fps 60 -s tools/smoke_test.gd     # driving, t
 godot --headless --path . -s tools/trade_test.gd                    # trading and saved progress
 godot --headless --path . -s tools/boilerback_test.gd               # the Boilerback deal in Rustcradle's workshop
 godot --headless --path . -s tools/save_slots_test.gd               # save slots and the start menu
+godot --headless --path . -s tools/camera_wall_test.gd             # camera behind the buildings: see-through around the car
 godot --headless --path . -s tools/town_test.gd                     # town screen buttons (armour bar, cargo racks, special weapons)
 godot --headless --path . --fixed-fps 60 -s tools/mission_test.gd   # Mission 1 autopilot
 godot --headless --path . --fixed-fps 60 -s tools/tanker_test.gd    # Mission 2 autopilot
