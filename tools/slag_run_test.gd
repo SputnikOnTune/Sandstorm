@@ -12,6 +12,8 @@ extends SceneTree
 ##                        UPGRADES=<n>: spikes n-2, boiler n-3)
 ##   HEAT=<n>             zone 2 Heat n (0-3)
 ##                        zone 2 is tuned for the maxed zone 1 car)
+##   BACK=1               the return road, Rustcradle to Holdfast (the Smelter's Grudge:
+##                        the Smelter starts behind you and lobs slag)
 ##   SPECIAL=rockets      rocket launcher instead of the steam blast
 ##   NO_NITRO=1           never use the nitro
 ##   SCREENSHOTS=<dir>    save a screenshot every SHOT_EVERY frames (default 600)
@@ -67,9 +69,14 @@ func _setup() -> void:
 	_gs.car_health = _gs.max_health()
 	if OS.get_environment("HEAT") != "":
 		_gs.zone2_heat = int(OS.get_environment("HEAT"))
-	_gs.town = "holdfast_dam"
-	_gs.select_map_road("slag_run", "holdfast_dam")
-	_mission = load("res://scenes/mission_slag_run.tscn").instantiate()
+	if OS.get_environment("BACK") == "1":
+		# The Smelter's Grudge: the same road the other way, Rustcradle to Holdfast.
+		_gs.town = "rustcradle"
+		_gs.select_map_road("slag_run", "rustcradle")
+	else:
+		_gs.town = "holdfast_dam"
+		_gs.select_map_road("slag_run", "holdfast_dam")
+	_mission = load(_gs.current_road()["scene"]).instantiate()
 	root.add_child(_mission)
 	current_scene = _mission
 	_input = root.get_node("PlayerInput")
@@ -89,6 +96,8 @@ func _on_state(state: int) -> void:
 	print("time %.1f s, stars %d, car health %.0f / %.0f, scrap %d, xmr bonus %d, rig health %.0f, rig lead max %.0f m, rig at end %.0f m, track resets %d" % [
 		_mission.elapsed, _mission.stars, car.health, car.max_health, _mission.scrap, _mission.xmr_bonus, _mission.rig.health, _max_lead, _mission.rig_lead(), _mission.track_resets])
 	print("damage by source: %s, dealt: %s" % [car.damage_by_source, car.damage_dealt])
+	if "lobs" in _mission:
+		print("slag lobbed: %d" % _mission.lobs)
 	if _shot_dir != "":
 		await process_frame
 		_screenshot("result")
