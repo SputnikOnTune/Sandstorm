@@ -295,7 +295,7 @@ Zone 2 was one-way: every route ended in Rustcradle, which had only the prototyp
 |---|---|---|
 | **The Smelter's Grudge** (Slag Run, Rustcradle → Holdfast) | The Smelter hunts you from behind and lobs slag onto your line | **built** |
 | **The Custody Run** (Chrome Scar, Rustcradle → Lumen Vault) | Escort the Remnant's hauler to the Vault against clan raiders | **built** |
-| Glass Road back (Lumen Vault → Holdfast) | The pylons wake behind you as you flee | next |
+| **The Lockdown** (Glass Road, Lumen Vault → Holdfast) | The pylons wake behind you as you flee | **built** |
 
 A map road can now have its own mission for the way back: a `"back"` entry in `TradeData.MAP_ROADS` (name, scene, tests, desc). `TradeData.map_road_info(id, from)` gives the road as driven from a pin, and best stars are kept per direction (`"slag_run"` / `"slag_run_back"`). On the map, a road with both directions built has no arrow.
 
@@ -343,5 +343,31 @@ Balance (autopilot, `BACK=1`, the bot sits behind the hauler and rams clamped cu
 | … Heat 3 | won, 2★, hull 57% |
 
 The bot is never far from the hauler and rams each cutter off within a second or two; a person will let them burn longer, so ★★★ takes real work even at Heat 0.
+
+### The Lockdown (built)
+
+| | |
+|---|---|
+| Road | The Glass Road's track the other way round (≈ 2.45 km): out of **Lumen Vault**'s door → the chrome ruins → the relay field → the glass plain → the company fence → **Holdfast Dam**. `MissionGlassRoadBack` extends `MissionGlassRoad` |
+| The twist | As you roll out, the relay net locks down. A **magenta pulse** leaves the Vault door 2.5 s after GO and sweeps up the road at **33 m/s** (+1 per Heat pace step), just under the Boilerback's top speed without nitro. The net is faster than any car: more than **50 m** behind you, it surges at your speed + 6. Pylons sleep until the pulse passes them; then they send their swarms (2 wasps bigger) after you for **400 m**. So the wasps come from behind, and every second you lose (glass, a crash, a bad line) brings the pulse closer |
+| Caught | Behind the pulse front the net zaps you: **9 per second** (× Heat damage) until you're ahead of it again ("THE NET HAS YOU!") |
+| Win / lose | Win: reach Holdfast Dam. Lose: wrecked |
+| Rewards | 120 XMR + 40 (★★) / 80 (★★★) + 15 per pylon broken. No favour (Lumen Vault's is the way out's). Stars by time: ★★ under 1:03, ★★★ under 0:58 |
+| Test | `BACK=1` on `tools/glass_road_test.gd` (prints how long the pulse had you) |
+
+Balance (autopilot, `BACK=1`):
+
+| Car | Result |
+|---|---|
+| Boilerback as handed over, Heat 0 (3 seeds) | won 3 of 3, 3★, 148–160 of 160 left |
+| … Heat 1 | won, 3★, 160 of 160 |
+| … Heat 2 | won, 3★, 121 |
+| … Heat 3 (2 seeds) | won, 3★, 64–82 |
+| Lines at 5, Heat 3 | won, 3★ in 0:47, untouched |
+| As handed over, no nitro, Heat 0 / Heat 2 | won, 1★, 136 / **12** of 160 left; the pulse never caught it, 50 m behind all the way |
+
+The bot drives a clean line and never loses the time a person does on the glass, so it never got caught with nitro either. With a 40 m/s pulse it was wrecked the moment it drove without nitro (caught for 17 s); the pulse now sits just under the no-nitro top speed, so a clean drive without nitro still works.
+
+All three roads between the zone 2 towns now run both ways: from every town you can drive to either of the other two (only the road in from Sunrise Gate stays one-way).
 
 With a road out of Rustcradle, its map no longer shows the prototype way back. A round is now Holdfast → Lumen Vault → Rustcradle → Holdfast.

@@ -23,6 +23,11 @@ var track: Track
 var car: Car
 var progress: float = 0.0
 var active: bool = false
+## False: it sleeps whatever happens until the mission arms it (the Glass
+## Road's way back: the lockdown pulse arms each pylon as it sweeps past).
+var armed: bool = true
+## How far past it you still get its swarms (the lockdown reaches further).
+var range_after: float = RANGE_AFTER
 var swarm: Array = []            # its wasps still alive
 
 var _cooldown: float = 0.0
@@ -69,10 +74,10 @@ func _physics_process(delta: float) -> void:
 	_time += delta
 	_dish.rotation.y += delta * (2.5 if _awake else 0.4)
 	_beacon.emission_energy_multiplier = (6.0 if fmod(_time, 0.5) < 0.25 else 0.5) if _awake else 1.0
-	if not active:
+	if not active or not armed:
 		return
 	var car_s := track.closest_offset(car.model.global_position)
-	var in_range := car_s > progress - RANGE_BEFORE and car_s < progress + RANGE_AFTER
+	var in_range := car_s > progress - RANGE_BEFORE and car_s < progress + range_after
 	swarm = swarm.filter(func(d: Enemy) -> bool: return is_instance_valid(d) and d.is_alive())
 	if in_range and not _awake:
 		_awake = true
