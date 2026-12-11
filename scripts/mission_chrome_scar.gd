@@ -229,7 +229,14 @@ func star_rules() -> String:
 # --- Building the level -----------------------------------------------------
 
 func _build_track() -> void:
-	var points := PackedVector3Array([
+	track = Track.new()
+	track.name = "Track"
+	add_child(track)
+	track.setup(_track_points(), _track_sections(), [])
+
+
+func _track_points() -> PackedVector3Array:
+	return PackedVector3Array([
 		# Out of Lumen Vault: the custody road
 		Vector3(0, 0, 0), Vector3(0, 0, -200),
 		# The corporate road: wide, sweeping, lit
@@ -241,7 +248,10 @@ func _build_track() -> void:
 		# The run in to Rustcradle
 		Vector3(0, 0, -2400), Vector3(0, 0, -2520),
 	])
-	var sections: Array[Dictionary] = [
+
+
+func _track_sections() -> Array[Dictionary]:
+	return [
 		{"name": "custody", "until": 1, "wall_height": 3.0,
 			"wall_color": Color("8a8e94"), "road_color": Color("4a4c50"), "stripes": true},
 		{"name": "corporate", "until": 5, "wall_height": 1.0, "width": 28.0,
@@ -253,10 +263,6 @@ func _build_track() -> void:
 		{"name": "camp_run", "until": 14, "wall_height": 3.5,
 			"wall_color": Color("7a5a3e"), "road_color": Color("6a5a48")},
 	]
-	track = Track.new()
-	track.name = "Track"
-	add_child(track)
-	track.setup(points, sections, [])
 
 
 ## Dusk over the old corporate road: a violet sky, a copper horizon.

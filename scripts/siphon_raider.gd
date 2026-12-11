@@ -17,7 +17,12 @@ const KNOCK_DAMAGE := 8.0       ## A single hit this strong knocks it off.
 const KNOCKED_TIME := 2.5
 
 var track: Track
-var tanker: WaterTanker
+## What it latches onto: the WaterTanker, or Chrome Scar's Strongbox on the
+## way back (anything with progress, lane, speed, is_alive(), take_damage()
+## and side_point()).
+var tanker
+## Hull health per second while latched (the mission can change it).
+var drain_per_sec: float = DRAIN_PER_SEC
 var progress: float = 0.0
 var lane: float = 0.0
 var side: float = 1.0
@@ -79,11 +84,11 @@ func _physics_process(delta: float) -> void:
 		return
 	var old := global_position
 	_state_time += delta
-	var tanker_lane := tanker.lane
+	var tanker_lane: float = tanker.lane
 	match state:
 		State.APPROACH:
 			if active:
-				var target_s := tanker.progress + 1.0
+				var target_s: float = tanker.progress + 1.0
 				_drive_to(target_s, tanker.speed, delta)
 				var want_lane := tanker_lane + side * SIDE_GAP
 				# Stay wide until close, so it doesn't drive through the tanker.
@@ -98,7 +103,7 @@ func _physics_process(delta: float) -> void:
 			progress = tanker.progress + 1.0
 			lane = tanker_lane + side * SIDE_GAP
 			if active and tanker.is_alive():
-				tanker.take_damage(DRAIN_PER_SEC * delta)
+				tanker.take_damage(drain_per_sec * delta)
 			else:
 				_set_state(State.KNOCKED)
 		State.KNOCKED:
@@ -136,7 +141,7 @@ func _update_hose() -> void:
 		_hose.visible = false
 		return
 	var from := global_transform * Vector3(0, 0.6, 1.0)
-	var to := tanker.side_point(side)
+	var to: Vector3 = tanker.side_point(side)
 	var d := to - from
 	if d.length() < 0.1:
 		_hose.visible = false

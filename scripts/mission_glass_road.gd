@@ -54,7 +54,7 @@ func _build_level() -> void:
 	_glass_sky()
 	_decorate()
 	_build_glass()
-	_build_vault()
+	build_lumen_vault(self, track)
 	music = "storm"
 
 
@@ -329,10 +329,11 @@ func _build_glass() -> void:
 
 ## Lumen Vault: a sealed bunker in a hill of fused sand: a huge door with neon
 ## edges, a holo-screen of the board above it, cooling towers breathing blue.
-func _build_vault() -> void:
+## At the end of `track` (Chrome Scar's way back ends here too).
+static func build_lumen_vault(parent: Node3D, track: Track) -> void:
 	var vault := StaticBody3D.new()
 	vault.name = "LumenVault"
-	add_child(vault)
+	parent.add_child(vault)
 	vault.global_transform = track.transform_at(track.length, 0.0, 0.0)
 	var concrete := Art.mat(Color("6e7176"), 0.9)
 	var wall_size := Vector3(Track.WIDTH + 150.0, 30.0, 10.0)

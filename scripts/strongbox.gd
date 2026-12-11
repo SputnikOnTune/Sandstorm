@@ -8,10 +8,15 @@ extends AnimatableBody3D
 ## Its defence: stay close beside it and its hull charges up (ARC_WARN, blue
 ## crackle), then discharges (ARC_DAMAGE and a shove away). So: shoot it from
 ## range, don't hug it.
+## Escort mode (Chrome Scar back, "The Custody Run"): the board hires you to
+## see it home. No locks and no arc at you; it has a hull (max_health) that
+## clan cutters burn through, it waits at the checkpoint until you're close
+## (`held`), and slows down when you fall more than ESCORT_WAIT_GAP behind.
 ## Origin HEIGHT above the road.
 
 signal cracked
 signal arc_warned
+signal wrecked
 
 const HEIGHT := 1.7
 const HALF_WIDTH := 1.9
@@ -30,6 +35,8 @@ const ARC_SHOVE := 8.0
 const ARC_COOLDOWN := 3.0
 const ARC_COLOR := Color(0.35, 0.8, 1.0)
 const CHROME := Color("d4dce6")
+const ESCORT_WAIT_GAP := 50.0
+const ESCORT_SLOW_SPEED := 8.0
 
 var track: Track
 var car: Car
@@ -41,6 +48,13 @@ var is_cracked: bool = false
 var current_speed: float = 0.0
 var locks: Array = []     # ChromeLock
 var velocity: Vector3 = Vector3.ZERO
+## Escort mode (see above).
+var escort: bool = false
+var held: bool = false
+var max_health: float = 400.0
+var health: float = 400.0
+## Escort: "behind" while it's slowed down for you.
+var waiting_for: String = ""
 
 var _time: float = 0.0
 var _arc_timer: float = 0.0      # > 0: charging up; counts down to the discharge
@@ -49,6 +63,7 @@ var _hull_glow: StandardMaterial3D
 var _doors: Array[Node3D] = []
 var _wheels: Array[Node3D] = []
 var _stop_lane: float = 0.0
+var _flash: float = 0.0
 
 
 func _ready() -> void:
@@ -75,9 +90,12 @@ func _physics_process(delta: float) -> void:
 		return
 	_time += delta
 	var old := global_position
-	if is_cracked:
+	if is_cracked or (escort and health <= 0.0):
 		current_speed = move_toward(current_speed, 0.0, 7.0 * delta)
 		lane = move_toward(lane, _stop_lane, 3.0 * delta)
+	elif active and escort:
+		current_speed = move_toward(current_speed, 0.0 if held else _escort_speed(), 6.0 * delta)
+		lane = sin(_time * 0.3) * 2.0
 	elif active:
 		current_speed = move_toward(current_speed, _target_speed(), 6.0 * delta)
 		lane = sin(_time * 0.3) * 2.5
@@ -89,7 +107,52 @@ func _physics_process(delta: float) -> void:
 	velocity = (global_position - old) / delta if delta > 0.0 else Vector3.ZERO
 	for w in _wheels:
 		w.rotate_x(-current_speed * delta / 0.9)
+	if escort:
+		_flash -= delta
+		_hull_glow.emission_energy_multiplier = 0.0 if health <= 0.0 else (4.0 if _flash > 0.0 else 0.6)
+		return
 	_hull_glow.emission_energy_multiplier = (1.0 - _arc_timer / ARC_WARN) * 6.0 * (0.6 + 0.4 * sin(_time * 40.0)) if _arc_timer > 0.0 else 0.6
+
+
+# --- Escort mode ----------------------------------------------------------------
+
+func is_alive() -> bool:
+	return health > 0.0
+
+
+func health_fraction() -> float:
+	return clampf(health / max_health, 0.0, 1.0)
+
+
+## Where a cutter's cable meets the hull.
+func side_point(side: float) -> Vector3:
+	return global_transform * Vector3(side * HALF_WIDTH, 0.4, 1.0)
+
+
+func take_damage(amount: float) -> void:
+	if health <= 0.0:
+		return
+	health -= amount
+	_flash = 0.08
+	if health <= 0.0:
+		health = 0.0
+		_stop_lane = lane
+		Sfx.play("explosion", global_position)
+		for i in _doors.size():
+			var d := _doors[i]
+			d.create_tween().tween_property(d, "rotation:y", (-1.0 if i == 0 else 1.0) * 1.9, 0.5).set_trans(Tween.TRANS_BACK)
+		wrecked.emit()
+
+
+func _escort_speed() -> float:
+	waiting_for = ""
+	if car == null:
+		return speed
+	var gap := progress - _car_progress()
+	if gap > ESCORT_WAIT_GAP:
+		waiting_for = "behind"
+		return lerpf(speed, ESCORT_SLOW_SPEED, clampf((gap - ESCORT_WAIT_GAP) / 50.0, 0.0, 1.0))
+	return speed
 
 
 func _car_progress() -> float:

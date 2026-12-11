@@ -294,8 +294,8 @@ Zone 2 was one-way: every route ended in Rustcradle, which had only the prototyp
 | Road back | Twist | Status |
 |---|---|---|
 | **The Smelter's Grudge** (Slag Run, Rustcradle → Holdfast) | The Smelter hunts you from behind and lobs slag onto your line | **built** |
-| Chrome Scar back (Rustcradle → Lumen Vault) | Escort the Remnant's hauler to the Vault against clan raiders | next |
-| Glass Road back (Lumen Vault → Holdfast) | The pylons wake behind you as you flee | after that |
+| **The Custody Run** (Chrome Scar, Rustcradle → Lumen Vault) | Escort the Remnant's hauler to the Vault against clan raiders | **built** |
+| Glass Road back (Lumen Vault → Holdfast) | The pylons wake behind you as you flee | next |
 
 A map road can now have its own mission for the way back: a `"back"` entry in `TradeData.MAP_ROADS` (name, scene, tests, desc). `TradeData.map_road_info(id, from)` gives the road as driven from a pin, and best stars are kept per direction (`"slag_run"` / `"slag_run_back"`). On the map, a road with both directions built has no arrow.
 
@@ -321,5 +321,27 @@ Balance (autopilot, `BACK=1`):
 | As handed over, Heat 3 (2 seeds) | **lost** both (wrecked) |
 
 With a 3 m/s faster hunt the Smelter passed the bot and blocked it to the dam in 5 of 6 runs at Heat 0–1; with no extra speed it never got within lobbing range. The bot dodges almost every lob (one hit in 16 runs); a person will take more of them.
+
+### The Custody Run (built)
+
+| | |
+|---|---|
+| Road | Chrome Scar's track the other way round (≈ 2.55 km): out of Rustcradle's gate → the camp run → the Remnant checkpoint → the Scar (wrecks) → the corporate road → the custody road up to **Lumen Vault** (the Vault door from the Glass Road). `MissionChromeScarBack` extends `MissionChromeScar` |
+| The twist | The board hires the driver who robbed it. The Remnant's hauler (the Strongbox in escort mode: no locks, no arc at you, a **400** hull) waits 15 m past the checkpoint and rolls for the Vault at **25 m/s** once you're within 45 m. It slows down if you fall more than 50 m behind |
+| Enemies | **Clan cutters** (`ClanCutter`, a siphon raider in clan paint with a torch): come up from behind, clamp onto the hauler's flank and burn **11 hull/s** (× Heat damage). A hard hit (a ram, the steam blast) knocks one off; the auto-gun wears it down (100 hp, gun × 0.6). **Clan buggies** flank and swipe you. 8 waves by how far the hauler has come, 16 cutters; at Heat N the last N cutter waves bring one more |
+| Win / lose | Win: the hauler reaches Lumen Vault. Lose: the hauler is burnt out, or you're wrecked |
+| Rewards | 120 XMR + 40 (★★) / 80 (★★★) + the board's fee: 60 + 120 × the hull left. No favour (Lumen Vault's is the Glass Road's). Stars by the hull on arrival: ★★ above 50%, ★★★ above 80% |
+| Test | `BACK=1` on `tools/chrome_scar_test.gd` |
+
+Balance (autopilot, `BACK=1`, the bot sits behind the hauler and rams clamped cutters off):
+
+| Car | Result |
+|---|---|
+| Boilerback as handed over, Heat 0 (3 seeds) | won 3 of 3, 2★, hull 74–77%, 106–120 of 160 left |
+| … Heat 1 | won, 2★, hull 55% |
+| … Heat 2 | won, 1★, hull 42% |
+| … Heat 3 | won, 2★, hull 57% |
+
+The bot is never far from the hauler and rams each cutter off within a second or two; a person will let them burn longer, so ★★★ takes real work even at Heat 0.
 
 With a road out of Rustcradle, its map no longer shows the prototype way back. A round is now Holdfast → Lumen Vault → Rustcradle → Holdfast.
