@@ -5,8 +5,9 @@ extends Control
 const MENU_SCENE := "res://scenes/menu.tscn"
 const MAP_SCENE := "res://scenes/map.tscn"
 const TEXT := Color(1.0, 0.96, 0.88)
-const PANEL := Color(0.12, 0.10, 0.09, 0.85)
+const PANEL := Color(0.12, 0.10, 0.09, 0.8)
 const BUTTON_H := 64
+const MARKET_ART := "res://art/markets/%s.jpg"
 
 var _town: Dictionary
 var _xmr_label: Label
@@ -68,6 +69,7 @@ func _build() -> void:
 	bg.color = _town["color"]
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
+	_add_backdrop()
 
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -84,11 +86,11 @@ func _build() -> void:
 	var titles := VBoxContainer.new()
 	titles.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(titles)
-	titles.add_child(_label(_town["name"].to_upper(), 46, _town["accent"]))
-	titles.add_child(_label(_town["faction"], 20, TEXT.darkened(0.15)))
+	titles.add_child(_outlined(_label(_town["name"].to_upper(), 46, _town["accent"])))
+	titles.add_child(_outlined(_label(_town["faction"], 20, TEXT.darkened(0.15))))
 	var menu_button := _button("MENU", func() -> void: get_tree().change_scene_to_file(MENU_SCENE))
 	menu_button.custom_minimum_size = Vector2(120, BUTTON_H)
-	_xmr_label = _label("", 34, Art.BRASS.lightened(0.2))
+	_xmr_label = _outlined(_label("", 34, Art.BRASS.lightened(0.2)))
 	_xmr_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	header.add_child(_xmr_label)
 	var spacer := Control.new()
@@ -104,6 +106,43 @@ func _build() -> void:
 	body.add_child(_trader_panel())
 	body.add_child(_market_panel())
 	body.add_child(_road_panel())
+
+
+## The town's market behind the panels (art/markets/<town>.jpg, rendered by
+## tools/render_markets.gd), darkened towards the bottom so the panels and
+## their text stay readable. Towns without a picture keep the plain colour.
+func _add_backdrop() -> void:
+	var path := MARKET_ART % GameState.town
+	if not ResourceLoader.exists(path):
+		return
+	var pic := TextureRect.new()
+	pic.texture = load(path)
+	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	pic.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(pic)
+	var gradient := Gradient.new()   # dark behind the header, lighter mid-screen, dark at the bottom
+	gradient.offsets = PackedFloat32Array([0.0, 0.2, 0.45, 1.0])
+	gradient.colors = PackedColorArray([Color(0, 0, 0, 0.6), Color(0, 0, 0, 0.45), Color(0, 0, 0, 0.3), Color(0, 0, 0, 0.6)])
+	var shade_tex := GradientTexture2D.new()
+	shade_tex.gradient = gradient
+	shade_tex.fill_from = Vector2(0, 0)
+	shade_tex.fill_to = Vector2(0, 1)
+	var shade := TextureRect.new()
+	shade.texture = shade_tex
+	shade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	shade.stretch_mode = TextureRect.STRETCH_SCALE
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(shade)
+
+
+## A dark outline, so header text reads on a bright market picture.
+func _outlined(label: Label) -> Label:
+	label.add_theme_constant_override("outline_size", 8)
+	label.add_theme_color_override("font_outline_color", Color(0.06, 0.04, 0.03, 0.9))
+	return label
 
 
 func _trader_panel() -> Control:

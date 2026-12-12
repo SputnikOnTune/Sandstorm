@@ -74,3 +74,17 @@ The track's side walls are invisible collision boxes. What you see is `WallDress
 - **Low walls: ruins.** A low base course runs along the whole edge, with broken chunks of different heights on top, some leaning, with jagged steps. Rubble lies at the foot, and now and then a pillar with rebar sticks up. Behind ruins of 2.5 m and up, there is sometimes a burnt-out building shell.
 - **One shader paints them all** (shaders/building.gdshader): window bays (dark, boarded up, or a few lit amber), floor bands, shop fronts with shutters at street level, and grime at the foot. It needs no textures: each building is one box in a MultiMesh per section.
 - **See-through around the car:** the chase camera sends the car's position to the shader every frame (the global shader parameter `occlusion_target`). Any building or ruin between the camera and the car is dithered away in a cone around the line of sight, so the car stays visible when the camera ends up behind a wall on a bend. `tools/camera_wall_test.gd` sets this up.
+
+## Market backdrops (built 2026-12-12)
+Each town screen shows its market behind the panels: `art/markets/<town>.jpg` (1920×1080), rendered by `tools/render_markets.gd` from the game's own low-poly primitives, so they match the roads. `scripts/town.gd` lays it under a dark gradient (darkest behind the header and at the bottom); the header text has a dark outline, and the panels are 80% opaque. A town without a picture keeps its plain colour.
+
+| Town | Time of day | What's in it (lore cues) |
+|---|---|---|
+| Cinder Cross | Late afternoon, warm dust | Patched-awning stalls, Ma Tallow's jerky racks, bulb strings, fire barrels, the crossroads signpost (Sump City, Static Mile, Gearjaw), a dead water tower and a wind pump |
+| Sump City | Hazy noon | Brass Covenant pump houses: brick and brass, copper boilers, gauges, steam, big pipes over the street, the guild water tower, "BY VALVE AND GAUGE" banners, water barrels |
+| Static Mile | Night | Dark chrome towers with magenta/cyan neon edges, vertical signs (CHIPS, SIGNAL, LOAN, 24/7), cables, neon kiosks, a holo board ("complimentary neon") |
+| Holdfast Dam | Cold morning | The stained dam wall across the view: brass penstocks, sluices pouring, gauge towers; covenant stalls, cranes and valve stacks at its foot |
+| Rustcradle | Red dusk | Walls of stacked wrecks, the clan forge glowing, smoke, fire barrels, clan banners ("NEVER WASTE A BOLT"), the spiked gate, the Smelter parked down the street |
+| Lumen Vault | Blue dusk | The Vault door with magenta neon edges, the holo board ("THE BOARD IS IN SESSION"), cooling towers with cyan rings, chrome lamp posts, coolant canisters, the liaison's holo kiosk |
+
+Rules: keep the interesting parts in the top third and at the edges (the panels cover the middle); no big town-name signs mid-picture (the screen already has the name); light dust fog only (0.0025–0.008), or the scenes wash out to one colour. Re-render: `xvfb-run -a godot --rendering-driver opengl3 --path . --resolution 1920x1080 -s tools/render_markets.gd -- [town ...]`, then `godot --headless --path . --import`.
