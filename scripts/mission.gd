@@ -168,6 +168,13 @@ func hud_warning() -> String:
 	return ""
 
 
+## A glow rising from the bottom edge of the screen, for a threat behind you
+## that the camera can't show: {"color": Color, "strength": 0..1, "sides": bool}
+## ({} for none). "sides": it climbs the side edges too.
+func hud_edge_glow() -> Dictionary:
+	return {}
+
+
 func star_rules() -> String:
 	return ""
 
