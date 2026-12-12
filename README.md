@@ -53,3 +53,12 @@ python3 tools/make_icon.py /tmp/front.png   # needs Pillow
 ```
 
 It writes `icon.png` (project icon), `icon_192.png` (Android launcher) and the Android adaptive layers `icon_foreground.png` / `icon_background.png`, which `export_presets.cfg` points to.
+
+## Market backdrops
+
+Each town screen shows its market (`art/markets/<town>.jpg`), rendered from the game's own low-poly pieces (see `docs/art-style.md`). Re-render after changing them:
+
+```bash
+xvfb-run -a godot --rendering-driver opengl3 --path . --resolution 1920x1080 -s tools/render_markets.gd   # or -- <town id> ...
+godot --headless --path . --import
+```
