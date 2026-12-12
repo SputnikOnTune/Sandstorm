@@ -8,6 +8,7 @@ const TEXT := Color(1.0, 0.96, 0.88)
 const PANEL := Color(0.12, 0.10, 0.09, 0.8)
 const BUTTON_H := 64
 const MARKET_ART := "res://art/markets/%s.jpg"
+const PORTRAIT_ART := "res://art/portraits/%s.jpg"
 
 var _town: Dictionary
 var _xmr_label: Label
@@ -147,12 +148,31 @@ func _outlined(label: Label) -> Label:
 
 func _trader_panel() -> Control:
 	var box := _panel(230)
-	var portrait := Portrait.new()
-	portrait.accent = _town["accent"]
-	portrait.initials = _initials(_town["trader"])
-	portrait.custom_minimum_size = Vector2(0, 150)
-	portrait.clip_contents = true
-	box.add_child(portrait)
+	var art_path := PORTRAIT_ART % GameState.town
+	if ResourceLoader.exists(art_path):
+		# The trader's portrait (art/portraits, rendered by tools/render_portraits.gd),
+		# in a frame in the town's accent colour.
+		var frame := PanelContainer.new()
+		var style := StyleBoxFlat.new()
+		style.bg_color = Color(0, 0, 0, 0.6)
+		style.border_color = _town["accent"].darkened(0.2)
+		style.set_border_width_all(2)
+		frame.add_theme_stylebox_override("panel", style)
+		box.add_child(frame)
+		var pic := TextureRect.new()
+		pic.texture = load(art_path)
+		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		pic.custom_minimum_size = Vector2(0, 160)
+		pic.clip_contents = true
+		frame.add_child(pic)
+	else:
+		var portrait := Portrait.new()
+		portrait.accent = _town["accent"]
+		portrait.initials = _initials(_town["trader"])
+		portrait.custom_minimum_size = Vector2(0, 150)
+		portrait.clip_contents = true
+		box.add_child(portrait)
 	box.add_child(_label(_town["trader"], 26, TEXT))
 	box.add_child(_label(_town["trader_title"], 18, TEXT.darkened(0.25)))
 	var lines: Array = _town.get("lines_boilerback", _town["lines"]) if GameState.is_boilerback() else _town["lines"]
@@ -729,7 +749,7 @@ func _initials(name: String) -> String:
 	return s.to_upper()
 
 
-## Placeholder trader portrait: a silhouette in the town's accent colour.
+## Fallback trader portrait (a town without art/portraits): a silhouette in the town's accent colour.
 class Portrait extends Control:
 	var accent := Color.WHITE
 	var initials := ""
