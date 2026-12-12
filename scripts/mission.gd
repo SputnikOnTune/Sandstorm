@@ -53,6 +53,8 @@ var uses_heat: bool = true
 var zone2: bool = false
 ## This road's row of the Heat table (health, damage, reward; zone 2 also pace).
 var heat_row: Dictionary = {}
+## Far silhouettes; set horizon.style in _build_level for another region.
+var horizon: Horizon
 ## Music track (audio/music/<name>.ogg) for this road.
 var music: String = "convoy"
 
@@ -67,6 +69,7 @@ func _ready() -> void:
 		heat_row = TradeData.HEAT[heat]
 	heat_reward = heat_row["reward"]
 	environment = World.add_environment(self)
+	horizon = World.add_horizon(self, environment)
 	_build_level()
 	_spawn_player()
 	_spawn_enemies()

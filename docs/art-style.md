@@ -119,3 +119,40 @@ Impact effects are built in code by `scripts/fx.gd` (`Fx`). They're one-shot CPU
   - a soot scorch on the ground, which fades after ~14 s, with at most 12 kept.
   - The size follows max health (bikes ~0.7, rigs up to 2.6), or the enemy's `explosion_size` if set.
 - **Player wreck:** a bigger fireball, then the car keeps smoking (`Fx.burning`).
+
+## Mission skies (built 2026-12-12)
+
+Every road's sky is drawn by `shaders/desert_sky.gdshader`, set up in `World.add_environment`:
+- **Gradient:** from the top colour down to the horizon colour.
+- **Sun:** a soft disc with a wide glow.
+- **Clouds:** a baked cloud layer, `art/sky/clouds.png`, made by `tools/render_clouds.gd`. It has long thin streaks low over the horizon and soft banks higher up.
+- **Far country:** three layers of silhouettes, far to near, each one darker and less hazy.
+
+Missions change the colours with `World.set_sky_colors(sky, top, horizon, ground_bottom)`.
+
+The silhouettes come from `Horizon`, a node every mission adds:
+- It bakes a 4096×1 height profile into the shader, with a few lit windows or beacons on the near layer.
+- Its style follows the region:
+  - `mesas`: flat-topped buttes, the default for Zone 1;
+  - `ruins`: a dead corporate skyline with magenta and amber windows (Chrome Scar);
+  - `spires`: leaning glass shards and relay masts with cyan beacons (Glass Road);
+  - `stacks`: smelter chimneys over slag mesas (Slag Run).
+- Set `horizon.style` in `_build_level`.
+- The ink is the ground colour cooled by the sky and kept clearly darker than the horizon, so pale roads still show it.
+
+Dust and smoke:
+- The sky takes only 15% of the depth fog on a clear day.
+- When a mission thickens the fog past 0.009 (a sandstorm closing in, smoke, the flood), the silhouettes and then the whole sky fade into the dust. They are fully gone at 0.02.
+
+## Title picture (built 2026-12-12)
+
+The main menu shows `art/menu/title.jpg` (1920×1080), rendered by `tools/render_menu.tscn` (a scene, because the car needs the autoloads).
+
+The scene uses the game's own pieces:
+- the upgraded Boilerback with its lamps lit and its neon underglow;
+- the old road at dusk under the mission sky with mesas on the horizon;
+- a sandstorm wall rolling in on the left;
+- a rust town's stacks and neon down the road;
+- a leaning sign: "CINDER CROSS 12".
+
+`scripts/menu.gd` lays a gradient over it: darker down the middle column, where the buttons sit, and at the top and bottom. The title has a dark outline.

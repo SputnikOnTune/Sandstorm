@@ -236,15 +236,13 @@ func _track_sections() -> Array[Dictionary]:
 
 ## Fused sand: pale and glassy under a hard white sky.
 func _glass_sky() -> void:
+	horizon.style = "spires"
 	var ground := get_node("Ground")
 	for c in ground.get_children():
 		if c is MeshInstance3D:
 			var m := Art.mat(Color("8c836e"), 0.8)
 			((c as MeshInstance3D).mesh as PlaneMesh).material = m
-	var sky := environment.sky.sky_material as ProceduralSkyMaterial
-	sky.sky_top_color = Color("7f95a0")
-	sky.sky_horizon_color = Color("c9c4b4")
-	sky.ground_horizon_color = Color("c9c4b4")
+	World.set_sky_colors(environment.sky.sky_material, Color("7f95a0"), Color("c9c4b4"), Art.SAND.darkened(0.3))
 	environment.fog_light_color = Color("b9b6aa")
 	environment.fog_density = 0.0045
 
