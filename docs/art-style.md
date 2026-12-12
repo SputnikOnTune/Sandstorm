@@ -88,3 +88,17 @@ Each town screen shows its market behind the panels: `art/markets/<town>.jpg` (1
 | Lumen Vault | Blue dusk | The Vault door with magenta neon edges, the holo board ("THE BOARD IS IN SESSION"), cooling towers with cyan rings, chrome lamp posts, coolant canisters, the liaison's holo kiosk |
 
 Rules: keep the interesting parts in the top third and at the edges (the panels cover the middle); no big town-name signs mid-picture (the screen already has the name); light dust fog only (0.0025–0.008), or the scenes wash out to one colour. Re-render: `xvfb-run -a godot --rendering-driver opengl3 --path . --resolution 1920x1080 -s tools/render_markets.gd -- [town ...]`, then `godot --headless --path . --import`.
+
+## Trader portraits (built 2026-12-12)
+Each trader panel on the town screen shows a portrait: `art/portraits/<town>.jpg` (640×480), rendered by `tools/render_portraits.gd`. Low-poly busts from the game's own primitives (chunky box heads, pixel eyes and brows, block noses), head and shoulders, lit like their town (a key light plus a coloured rim), with the town's market picture behind them, darkened. In the panel the picture sits in a 2 px frame in the town's accent colour. A town without one keeps the old silhouette.
+
+| Trader | Look (lore cues) | Light |
+|---|---|---|
+| Ma Tallow, Cinder Cross | Old jerky trader: grey bun, brass earring, apron, a string of jerky over her shoulder, the ledger she never shows anyone | Warm fire light |
+| Clerk Ordway, Sump City | Guild quartermaster who weighs everything twice: high-collared green coat, brass buttons, a gauge badge, a brass monocle on a chain, neat parted hair | Hazy noon, brass rim |
+| Vex-9, Static Mile | Smiling chip broker: the glowing cyan jaw implant, spiky pale hair with one magenta spike, dark chrome jacket with neon trim | Violet key, magenta rim |
+| Warden Pell, Holdfast Dam | Broad sluice warden: oilskin coat and collar, grey beard, a brimmed hat with a brass band, the great sluice key over his shoulder | Cold morning, warm rim |
+| Gristle, Rustcradle | Clan mechanic: shaved head, soot, welding goggles pushed up, mutton chops, scorched leather vest, a big spanner | Forge orange |
+| Liaison Oriel, Lumen Vault | The board never comes in person: a cyan hologram of a sleek executive, scan lines, a flicker, glowing eyes | Cyan |
+
+Rules: no shadows from the key light (a box nose casts a "bruise"); no blocky hands (they read as floating boxes); keep the head large in frame, since the panel shows it at about 200×160 px.
