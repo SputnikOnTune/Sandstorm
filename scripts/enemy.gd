@@ -18,6 +18,8 @@ signal destroyed(enemy: Enemy)
 @export var special_damage_factor: float = 1.0
 ## Rockets lock onto this before the gun's target (structures such as relay pylons).
 @export var rocket_priority: bool = false
+## Size of the wreck fireball (1 = bike or buggy); <= 0 picks one from max_health.
+@export var explosion_size: float = -1.0
 ## Enemies with at least this much health get a health bar over them (bikes don't).
 const HEALTH_BAR_MIN_HEALTH := 60.0
 
@@ -30,6 +32,9 @@ var _flash: float = 0.0
 var _flashing: bool = false
 var _materials: Array[StandardMaterial3D] = []
 var _health_bar: HealthBar
+## Gun hits land many times a second: sparks at most this often per enemy.
+const SPARK_GAP := 0.12
+var _spark_cooldown: float = 0.0
 
 
 func _ready() -> void:
@@ -58,13 +63,31 @@ func take_hit(amount: float, _at: Vector3) -> void:
 			_health_bar.gone = true
 		Sfx.play("explosion", global_position)
 		Sfx.stop_loops(self)
+		Fx.explosion(_fx_parent(), global_position, wreck_size())
 		destroyed.emit(self)
 		_on_destroyed()
 	else:
 		Sfx.play("enemy_hit", global_position)
+		if _spark_cooldown <= 0.0:
+			_spark_cooldown = SPARK_GAP
+			Fx.sparks(_fx_parent(), _at, clampf(amount / 12.0, 0.5, 1.6))
+
+
+## How big this one goes up: bikes ~0.7, buggies 1, big trucks and rigs up to 2.6.
+func wreck_size() -> float:
+	if explosion_size > 0.0:
+		return explosion_size
+	return clampf(sqrt(max_health / 40.0), 0.6, 2.6)
+
+
+func _fx_parent() -> Node:
+	var scene := get_tree().current_scene
+	return scene if scene != null else get_parent()
 
 
 func _physics_process(delta: float) -> void:
+	if _spark_cooldown > 0.0:
+		_spark_cooldown -= delta
 	if _flash > 0.0:
 		_flash -= delta
 	_set_flash(_flash > 0.0)

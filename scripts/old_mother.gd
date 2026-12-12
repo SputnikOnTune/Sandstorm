@@ -130,6 +130,9 @@ func take_hit(amount: float, at: Vector3) -> void:
 	if shielded:
 		_shield_mat.albedo_color.a = 0.45
 		shield_hit.emit()
+		if _spark_cooldown <= 0.0:
+			_spark_cooldown = SPARK_GAP
+			Fx.sparks(_fx_parent(), at, 0.7)
 		return
 	super(amount * (2.0 if weak_time > 0.0 else 1.0), at)
 
