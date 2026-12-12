@@ -134,14 +134,20 @@ func _initialize() -> void:
 	_gs.complete_road({"scrap": 0, "xmr_bonus": 0, "stars": 3, "time": 60.0, "car_health": 100.0, "cargo": {}})
 	_check(_gs.town == "holdfast_dam" and int(_gs.best_stars.get("slag_run_back", 0)) == 3 and int(_gs.best_stars.get("slag_run", 0)) == 1, "arrive in Holdfast; the return road keeps its own stars")
 	_gs.town = "rustcradle"
-	# The Glass Road, Holdfast Dam -> Lumen Vault (built one way so far).
-	_check(TradeData.map_road_built("glass_road", "holdfast_dam") and not TradeData.map_road_built("glass_road", "lumen_vault"), "the Glass Road is built from Holdfast, not back yet")
+	# The Glass Road, Holdfast Dam -> Lumen Vault, and back as the Lockdown.
+	_check(TradeData.map_road_built("glass_road", "holdfast_dam") and TradeData.map_road_built("glass_road", "lumen_vault"), "the Glass Road is built both ways")
 	_check(TradeData.price("lumen_vault", "coolant") == 35 and TradeData.price("lumen_vault", "valves") == 100, "coolant cheap in Lumen Vault (35), valves wanted (100)")
 	_gs.town = "holdfast_dam"
 	_gs.select_map_road("glass_road", "holdfast_dam")
 	_check(_gs.current_road()["to"] == "lumen_vault" and _gs.current_road()["scene"] == "res://scenes/mission_glass_road.tscn", "the Glass Road leads to Lumen Vault")
 	_gs.complete_road({"scrap": 10, "xmr_bonus": 0, "stars": 1, "time": 70.0, "car_health": 100.0, "cargo": {}})
 	_check(_gs.town == "lumen_vault" and _gs.favours.has("lumen_vault") and _gs.tribute_good() == "coolant", "arrive in Lumen Vault: favour done, a coolant crate as tribute")
+	_gs.select_map_road("glass_road", "lumen_vault")
+	var lockdown: Dictionary = _gs.current_road()
+	_check(lockdown["to"] == "holdfast_dam" and lockdown["name"] == "The Lockdown" and lockdown["scene"] == "res://scenes/mission_glass_road_back.tscn", "from Lumen Vault the Glass Road is the Lockdown, to Holdfast")
+	_gs.complete_road({"scrap": 0, "xmr_bonus": 0, "stars": 2, "time": 60.0, "car_health": 100.0, "cargo": {}})
+	_check(_gs.town == "holdfast_dam" and int(_gs.best_stars.get("glass_road_back", 0)) == 2 and int(_gs.best_stars.get("glass_road", 0)) == 1, "arrive in Holdfast; the Lockdown keeps its own stars")
+	_gs.town = "lumen_vault"
 	# Chrome Scar, Lumen Vault -> Rustcradle; arriving by it first, Rustcradle's
 	# favour is the strongbox. Back the other way it's the Custody Run.
 	_check(TradeData.map_road_built("chrome_scar", "lumen_vault") and TradeData.map_road_built("chrome_scar", "rustcradle"), "Chrome Scar is built both ways")

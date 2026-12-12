@@ -202,7 +202,14 @@ func star_rules() -> String:
 # --- Building the level -----------------------------------------------------
 
 func _build_track() -> void:
-	var points := PackedVector3Array([
+	track = Track.new()
+	track.name = "Track"
+	add_child(track)
+	track.setup(_track_points(), _track_sections(), [])
+
+
+func _track_points() -> PackedVector3Array:
+	return PackedVector3Array([
 		# The company fence: where the Glass Road starts
 		Vector3(0, 0, 0), Vector3(0, 0, -200),
 		# The glass plain, wide open
@@ -212,7 +219,10 @@ func _build_track() -> void:
 		# Up to the Vault: chrome ruins
 		Vector3(20, 0, -2200), Vector3(20, 0, -2420),
 	])
-	var sections: Array[Dictionary] = [
+
+
+func _track_sections() -> Array[Dictionary]:
+	return [
 		{"name": "fence", "until": 1, "wall_height": 1.6,
 			"wall_color": Color("9a9a96"), "road_color": Color("b8ab90")},
 		{"name": "glass_plain", "until": 5, "wall_height": 0.6, "width": 30.0,
@@ -222,10 +232,6 @@ func _build_track() -> void:
 		{"name": "vault", "until": 12, "wall_height": 4.0,
 			"wall_color": Color("6a6e74"), "road_color": Color("5c5f64"), "stripes": true},
 	]
-	track = Track.new()
-	track.name = "Track"
-	add_child(track)
-	track.setup(points, sections, [])
 
 
 ## Fused sand: pale and glassy under a hard white sky.
@@ -329,12 +335,16 @@ func _build_glass() -> void:
 
 ## Lumen Vault: a sealed bunker in a hill of fused sand: a huge door with neon
 ## edges, a holo-screen of the board above it, cooling towers breathing blue.
-## At the end of `track` (Chrome Scar's way back ends here too).
-static func build_lumen_vault(parent: Node3D, track: Track) -> void:
+## At the end of `track` (Chrome Scar's way back ends here too), or behind
+## its start (`at_start`: the Glass Road's way back starts at the door).
+static func build_lumen_vault(parent: Node3D, track: Track, at_start: bool = false) -> void:
 	var vault := StaticBody3D.new()
 	vault.name = "LumenVault"
 	parent.add_child(vault)
 	vault.global_transform = track.transform_at(track.length, 0.0, 0.0)
+	if at_start:
+		var t := track.transform_at(0.0, 0.0, 0.0)
+		vault.global_transform = Transform3D(t.basis.rotated(Vector3.UP, PI), t.origin)
 	var concrete := Art.mat(Color("6e7176"), 0.9)
 	var wall_size := Vector3(Track.WIDTH + 150.0, 30.0, 10.0)
 	Art.box(vault, wall_size, Vector3(0, 15, -7), concrete)

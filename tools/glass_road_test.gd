@@ -16,6 +16,8 @@ extends SceneTree
 ##   NO_NITRO=1           never use the nitro
 ##   NO_SPECIAL=1         never use the special weapon (how much does it matter?)
 ## The bot fires the special REACTION s after it's worth it, like a person would.
+##   BACK=1               drive the way back instead (The Lockdown, Lumen Vault to
+##                        Holdfast Dam, the pulse behind you)
 ##   SCREENSHOTS=<dir>    save a screenshot every SHOT_EVERY frames (default 600)
 
 const MAX_SECONDS := 240.0
@@ -70,9 +72,9 @@ func _setup() -> void:
 	_gs.car_health = _gs.max_health()
 	if OS.get_environment("HEAT") != "":
 		_gs.zone2_heat = int(OS.get_environment("HEAT"))
-	_gs.town = "holdfast_dam"
-	_gs.select_map_road("glass_road", "holdfast_dam")
-	_mission = load("res://scenes/mission_glass_road.tscn").instantiate()
+	_gs.town = "lumen_vault" if OS.get_environment("BACK") != "" else "holdfast_dam"
+	_gs.select_map_road("glass_road", _gs.town)
+	_mission = load(_gs.current_road()["scene"]).instantiate()
 	root.add_child(_mission)
 	current_scene = _mission
 	_input = root.get_node("PlayerInput")
@@ -92,6 +94,8 @@ func _on_state(state: int) -> void:
 	print("time %.1f s, stars %d, car health %.0f / %.0f, scrap %d, xmr bonus %d, pylons broken %d / %d, specials used %d, track resets %d" % [
 		_mission.elapsed, _mission.stars, car.health, car.max_health, _mission.scrap, _mission.xmr_bonus, _mission.pylons_broken, _mission.pylons.size(), _blasts, _mission.track_resets])
 	print("damage by source: %s, dealt: %s" % [car.damage_by_source, car.damage_dealt])
+	if OS.get_environment("BACK") != "":
+		print("pulse: caught for %.1f s, %.0f m behind at the end" % [_mission.time_caught, _mission.pulse_gap()])
 	if _shot_dir != "":
 		await process_frame
 		_screenshot("result")

@@ -166,9 +166,13 @@ const MAP_ROADS := {
 		"desc": "Blow the old weir that starves Holdfast's reservoir, then race the flood down the dry riverbed to the dam.",
 	},
 	"glass_road": {
-		"from": "holdfast_dam", "to": "lumen_vault", "built_one_way": true,
+		"from": "holdfast_dam", "to": "lumen_vault",
 		"name": "The Glass Road", "scene": "res://scenes/mission_glass_road.tscn", "tests": "Special weapon",
 		"desc": "A fused-sand plain marked \"company property\". Relay pylons launch wasp swarms that circle you where the gun can't reach; glass sheets take the grip away.",
+		"back": {
+			"name": "The Lockdown", "scene": "res://scenes/mission_glass_road_back.tscn", "tests": "Special weapon",
+			"desc": "Lumen Vault back to Holdfast across the glass. As you leave, the relay net locks down: a pulse sweeps up the road behind you and wakes every pylon it passes. Stay ahead of it; if it catches you, the net zaps you.",
+		},
 	},
 	"chrome_scar": {
 		"from": "lumen_vault", "to": "rustcradle",
