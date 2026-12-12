@@ -350,10 +350,11 @@ The bot is never far from the hauler and rams each cutter off within a second or
 |---|---|
 | Road | The Glass Road's track the other way round (≈ 2.45 km): out of **Lumen Vault**'s door → the chrome ruins → the relay field → the glass plain → the company fence → **Holdfast Dam**. `MissionGlassRoadBack` extends `MissionGlassRoad` |
 | The twist | As you roll out, the relay net locks down. A **magenta pulse** leaves the Vault door 2.5 s after GO and sweeps up the road at **33 m/s** (+1 per Heat pace step), just under the Boilerback's top speed without nitro. The net is faster than any car: more than **50 m** behind you, it surges at your speed + 6. Pylons sleep until the pulse passes them; then they send their swarms (2 wasps bigger) after you for **400 m**. So the wasps come from behind, and every second you lose (glass, a crash, a bad line) brings the pulse closer |
-| Caught | Behind the pulse front the net zaps you: **9 per second** (× Heat damage) until you're ahead of it again ("THE NET HAS YOU!") |
+| Caught | Behind the pulse front the net zaps you: **9 per second** (× Heat damage) until you're ahead of it again ("THE NET HAS YOU!"). While it has you, the front slows to **20 m/s**, so you can break out: a 4 s stall costs about 7 s in the net and 60–70 armour |
+| Seeing it | The pulse is behind the camera, so the screen's bottom edge glows magenta from 60 m behind, stronger and throbbing faster as it closes; caught, the glow climbs the sides too (`Mission.hud_edge_glow()`, drawn by `MissionHud`) |
 | Win / lose | Win: reach Holdfast Dam. Lose: wrecked |
 | Rewards | 120 XMR + 40 (★★) / 80 (★★★) + 15 per pylon broken. No favour (Lumen Vault's is the way out's). Stars by time: ★★ under 1:03, ★★★ under 0:58 |
-| Test | `BACK=1` on `tools/glass_road_test.gd` (prints how long the pulse had you) |
+| Test | `BACK=1` on `tools/glass_road_test.gd` (prints how long the pulse had you); `STALL=<s>` brakes for 4 s to get caught |
 
 Balance (autopilot, `BACK=1`):
 

@@ -23,9 +23,14 @@ const LOCKDOWN_RANGE := 400.0
 ## ...and its swarms are LOCKDOWN_SWARM wasps bigger.
 const LOCKDOWN_SWARM := 2
 const SURGE_EXTRA := 6.0
+## While it has you, the front slows to CAUGHT_SPEED, so a stall costs seconds, not the run.
+const CAUGHT_SPEED := 20.0
 ## Behind the pulse front: damage per second (times zone 2 Heat's damage).
 const PULSE_DAMAGE := 9.0
 const PULSE_WARN_GAP := 40.0
+## The magenta glow at the bottom of the screen starts this far behind you
+## and grows as the pulse closes in (the camera can't show it behind you).
+const GLOW_GAP := 60.0
 const STAR_2_TIME_BACK := 63.0
 const STAR_3_TIME_BACK := 58.0
 
@@ -104,7 +109,9 @@ func _update_running(delta: float) -> void:
 		return
 	if elapsed >= PULSE_DELAY:
 		var v := pulse_speed
-		if s - pulse > SURGE_GAP:
+		if s < pulse:
+			v = CAUGHT_SPEED   # the net holds you: it lingers, so you can break out
+		elif s - pulse > SURGE_GAP:
 			v = maxf(v, car.get_speed() + SURGE_EXTRA)
 		pulse = minf(pulse + v * delta, track.length)
 	for p in pylons:
@@ -184,6 +191,14 @@ func hud_alert() -> String:
 	if state == State.RUNNING and caught:
 		return "THE NET HAS YOU! OUTRUN THE PULSE!"
 	return super()
+
+
+func hud_edge_glow() -> Dictionary:
+	if state != State.RUNNING or elapsed < PULSE_DELAY:
+		return {}
+	if caught:
+		return {"color": MAGENTA, "strength": 1.0, "sides": true}
+	return {"color": MAGENTA, "strength": 1.0 - clampf(pulse_gap() / GLOW_GAP, 0.0, 1.0), "sides": false}
 
 
 func hud_warning() -> String:

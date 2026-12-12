@@ -75,6 +75,7 @@ func _draw() -> void:
 	if mission == null or mission.car == null:
 		return
 	var font := ThemeDB.fallback_font
+	_draw_edge_glow()
 	_draw_hit_flash()
 	_draw_distance_bar(font)
 	_draw_warnings(font)
@@ -85,6 +86,30 @@ func _draw() -> void:
 		draw_string(font, Vector2(0, y), _banner_text, HORIZONTAL_ALIGNMENT_CENTER, size.x, size_px, _banner_color)
 	if _results_visible():
 		_draw_results(font)
+
+
+## Mission.hud_edge_glow(): a gradient up from the bottom edge (and the sides),
+## throbbing a little; taller and stronger with "strength".
+func _draw_edge_glow() -> void:
+	var glow := mission.hud_edge_glow()
+	if glow.is_empty() or _finished():
+		return
+	var k := clampf(float(glow.get("strength", 0.0)), 0.0, 1.0)
+	if k <= 0.0:
+		return
+	var c: Color = glow.get("color", Color.WHITE)
+	k *= 0.85 + 0.15 * sin(Time.get_ticks_msec() * 0.001 * (6.0 + 6.0 * k))
+	var solid := Color(c.r, c.g, c.b, 0.65 * k)
+	var clear := Color(c.r, c.g, c.b, 0.0)
+	var h := size.y * (0.08 + 0.27 * k)
+	draw_polygon(PackedVector2Array([Vector2(0, size.y - h), Vector2(size.x, size.y - h), Vector2(size.x, size.y), Vector2(0, size.y)]),
+		PackedColorArray([clear, clear, solid, solid]))
+	if glow.get("sides", false):
+		var w := size.x * 0.06 * (0.5 + 0.5 * k)
+		draw_polygon(PackedVector2Array([Vector2(0, 0), Vector2(w, 0), Vector2(w, size.y), Vector2(0, size.y)]),
+			PackedColorArray([solid, clear, clear, solid]))
+		draw_polygon(PackedVector2Array([Vector2(size.x - w, 0), Vector2(size.x, 0), Vector2(size.x, size.y), Vector2(size.x - w, size.y)]),
+			PackedColorArray([clear, solid, solid, clear]))
 
 
 func _draw_hit_flash() -> void:

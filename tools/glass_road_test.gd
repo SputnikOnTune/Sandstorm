@@ -14,6 +14,7 @@ extends SceneTree
 ##                        zone 2 is tuned for the maxed zone 1 car)
 ##   SPECIAL=rockets      rocket launcher instead of the steam blast
 ##   NO_NITRO=1           never use the nitro
+##   STALL=<s>            brake for 4 s from s seconds in (BACK=1: let the pulse catch you)
 ##   NO_SPECIAL=1         never use the special weapon (how much does it matter?)
 ## The bot fires the special REACTION s after it's worth it, like a person would.
 ##   BACK=1               drive the way back instead (The Lockdown, Lumen Vault to
@@ -155,8 +156,9 @@ func _process(_delta: float) -> bool:
 	var angle := fwd.normalized().signed_angle_to(to.normalized(), Vector3.UP)
 	_input.set("touch_steer", clampf(-angle * 2.5, -1.0, 1.0))
 	var sharp: bool = absf(angle) > 0.5 and speed > 18.0
-	_input.set("touch_gas", not sharp)
-	_input.set("touch_brake", sharp)
+	var stall: bool = OS.get_environment("STALL") != "" and _mission.elapsed >= float(OS.get_environment("STALL")) and _mission.elapsed < float(OS.get_environment("STALL")) + 4.0
+	_input.set("touch_gas", not sharp and not stall)
+	_input.set("touch_brake", sharp or stall)
 	if OS.get_environment("NO_NITRO") != "":
 		boost = false
 	_input.set("touch_boost", boost and absf(angle) < 0.15 and car.boost_meter > 5.0)
