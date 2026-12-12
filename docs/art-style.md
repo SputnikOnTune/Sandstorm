@@ -102,3 +102,20 @@ Each trader panel on the town screen shows a portrait: `art/portraits/<town>.jpg
 | Liaison Oriel, Lumen Vault | The board never comes in person: a cyan hologram of a sleek executive, scan lines, a flicker, glowing eyes | Cyan |
 
 Rules: no shadows from the key light (a box nose casts a "bruise"); no blocky hands (they read as floating boxes); keep the head large in frame, since the panel shows it at about 200×160 px.
+
+## Hits and wrecks
+
+Impact effects are built in code by `scripts/fx.gd` (`Fx`). They're one-shot CPU particles and tweened meshes that free themselves, with at most ~40 alive at once.
+
+- **Sparks:** short, hot chips (white-yellow → orange → gone) that stretch along their flight.
+  - Gun hits get a small burst, at most every 0.12 s per enemy.
+  - Rams get a big burst at the contact point, sized by the ram speed.
+  - Hub blades and hits on the player's car get a medium one.
+  - Old Mother's shield sparks too.
+- **Wrecks:** every enemy that goes down gets the same sequence:
+  - a light flash;
+  - a two-layer fireball (white-hot core, orange shell, burning out to red);
+  - flying embers and a column of dark smoke;
+  - a soot scorch on the ground, which fades after ~14 s, with at most 12 kept.
+  - The size follows max health (bikes ~0.7, rigs up to 2.6), or the enemy's `explosion_size` if set.
+- **Player wreck:** a bigger fireball, then the car keeps smoking (`Fx.burning`).

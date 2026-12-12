@@ -51,6 +51,7 @@ var health: float
 var boost_meter: float
 var is_boosting: bool = false
 var is_wrecked: bool = false
+var _hurt_spark_cooldown: float = 0.0
 ## False during countdowns and result screens: the car ignores player input.
 var controls_enabled: bool = true
 ## Heading at spawn (radians around Y; 0 = facing -Z). Set before adding to the tree.
@@ -131,15 +132,26 @@ func take_damage(amount: float, source: String = "other") -> void:
 	health_changed.emit(health, max_health)
 	if amount >= 2.0:
 		Sfx.play("ram", model.global_position, -4.0)
+		if not (source in NOT_ENEMY_DAMAGE) and _hurt_spark_cooldown <= 0.0:
+			_hurt_spark_cooldown = 0.15
+			Fx.sparks(_fx_parent(), model.global_position + Vector3(randf_range(-0.8, 0.8), 0.9, randf_range(-1.2, 1.2)), 0.8)
 	if health <= 0.0:
 		is_wrecked = true
 		Sfx.play("explosion_big", model.global_position)
 		Sfx.stop_loops(model)
+		Fx.explosion(_fx_parent(), model.global_position, 1.6)
+		Fx.burning(model)
 		wrecked.emit()
+
+
+func _fx_parent() -> Node:
+	var scene := get_tree().current_scene
+	return scene if scene != null else get_parent()
 
 
 func _physics_process(delta: float) -> void:
 	_ram_cooldown = maxf(_ram_cooldown - delta, 0.0)
+	_hurt_spark_cooldown = maxf(_hurt_spark_cooldown - delta, 0.0)
 	oil_timer = maxf(oil_timer - delta, 0.0)
 	if _bump_timer > 0.0:
 		_bump_timer -= delta
@@ -263,6 +275,7 @@ func _hub_blades(delta: float) -> void:
 			continue
 		_hub_cooldowns[e.get_instance_id()] = TradeData.HUB_INTERVAL
 		Sfx.play("ram", e.global_position, -6.0, 1.4)
+		Fx.sparks(_fx_parent(), e.global_position.lerp(model.global_position, 0.4) + Vector3(0, 0.5, 0), 0.9)
 		var amount := TradeData.HUB_DAMAGE * e.ram_damage_factor
 		damage_dealt["hub"] = float(damage_dealt.get("hub", 0.0)) + amount
 		e.take_hit(amount, e.global_position)
@@ -284,6 +297,8 @@ func _on_ball_body_entered(body: Node) -> void:
 		return
 	_ram_cooldown = 0.3
 	Sfx.play("ram", ball.global_position)
+	var contact := ball.global_position.lerp(enemy.global_position, 0.5) + Vector3(0, 0.6, 0)
+	Fx.sparks(_fx_parent(), contact, clampf(speed / 14.0, 1.0, 2.2), (ball.global_position - enemy.global_position).normalized() + Vector3.UP)
 	var amount := speed * ram_damage_per_speed * enemy.ram_damage_factor
 	damage_dealt["ram"] = float(damage_dealt.get("ram", 0.0)) + amount
 	enemy.take_hit(amount, ball.global_position)
