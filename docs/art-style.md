@@ -156,3 +156,22 @@ The scene uses the game's own pieces:
 - a leaning sign: "CINDER CROSS 12".
 
 `scripts/menu.gd` lays a gradient over it: darker down the middle column, where the buttons sit, and at the top and bottom. The title has a dark outline.
+
+## Molten slag (Slag Run, built 2026-12-13)
+
+Slag pools, lakes and dropped slag are drawn by `shaders/molten_slag.gdshader`:
+- Plates of dark crust drift on glowing melt, with bright cracks between them. The melt is white-hot where it wells up and pulses slowly.
+- The pattern is in world space, so no two pools look alike.
+- A `heat` parameter takes it from molten (1) to cold (0). Dropped slag cools off this way, and the cold slag flows beside the road sit at 0.1–0.25, where only a few cracks still glow.
+
+The pool's shape and dressing come from `SlagPool`:
+- **Shape:** a ragged superellipse slightly larger than the burning rectangle, so what you see covers where it hurts.
+- **Shore:** the crust thickens towards a shore of black slag lumps.
+- **Hot pools only:** embers rising and a flickering orange light, which fades out beyond ~100 m.
+- **Decor:** `decor = true` makes a pool harmless, for the lakes beyond the walls.
+
+The mission ground:
+- The Slag Run's ground is near-black with almost no specular.
+- The mission switches off sky reflections, so the ground stops catching the haze and reading as pale sand.
+- The sun is dull through the smoke, so the slag does the lighting.
+- Sparks and ash drift round the camera for the whole run.

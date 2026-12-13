@@ -42,6 +42,7 @@ var buggies: Array[RaiderBike] = []
 var pools: Array[SlagPool] = []
 var geysers: Array[SlagGeyser] = []
 var in_slag: bool = false
+var _drift: CPUParticles3D
 var rig_wrecked: bool = false
 ## The first win is Rustcradle's favour (decided when the road starts).
 var favour_run: bool = false
@@ -313,20 +314,27 @@ func _smoky_sky() -> void:
 	var ground := get_node("Ground")
 	for c in ground.get_children():
 		if c is MeshInstance3D:
-			((c as MeshInstance3D).mesh as PlaneMesh).material = Art.mat(Color("3b2f29"), 1.0)
+			var black := Art.mat(Color("17100d"), 1.0)
+			black.metallic_specular = 0.1
+			((c as MeshInstance3D).mesh as PlaneMesh).material = black
 	World.set_sky_colors(environment.sky.sky_material, Color("5a4a44"), Color("a87a5a"), Color("2e2420"))
-	environment.fog_light_color = Color("8a6450")
-	environment.fog_density = 0.008
-	environment.ambient_light_energy = 0.6
+	environment.fog_light_color = Color("4e3026")
+	environment.fog_density = 0.0055
+	environment.ambient_light_energy = 0.55
+	# Black slag doesn't mirror the sky: without this the ground and walls
+	# catch the bright haze at grazing angles and read as pale sand.
+	environment.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
+	# The sun is a dull disc through the smoke; the slag does the lighting.
+	for c in get_children():
+		if c is DirectionalLight3D:
+			(c as DirectionalLight3D).light_energy = 0.9
+			(c as DirectionalLight3D).light_color = Color(1.0, 0.8, 0.65)
+	_ember_drift()
 
 
 func _decorate() -> void:
 	var slag_rock := Art.mat(Color("2a211d"), 1.0)
 	var iron := Art.mat(Color("4a3e36"), 0.8, 0.4)
-	var lake := Art.neon(SLAG_GLOW, 1.6)
-	lake.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	var crust := Art.mat(Color("231915"))
-	crust.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	var banner_mat := Art.mat(CLAN, 0.9)
 	var s := 20.0
 	while s < track.length - 60.0:
@@ -339,17 +347,16 @@ func _decorate() -> void:
 				Art.cylinder(self, 0.15, 7.0, pos + Vector3(0, 3.5, 0), iron)
 				Art.box(self, Vector3(0.1, 2.5, 1.6), pos + Vector3(0, 5.6, 0.8), banner_mat)
 			"slag_field", "vents":
-				# Glowing slag lakes beyond the low walls, dark slag heaps.
-				if _rng.randf() < 0.55:
-					var l := Art.box(self, Vector3(_rng.randf_range(10, 22), 0.06, _rng.randf_range(14, 30)), pos + Vector3(0, 0.03, 0), lake)
-					l.rotation.y = _rng.randf() * TAU
-					l.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				# Molten slag lakes beyond the low walls, dark slag heaps, and
+				# cold slag flows with a few cracks still glowing.
+				if _rng.randf() < 0.5:
+					_decor_pool(pos, _rng.randf_range(5.0, 11.0), _rng.randf_range(7.0, 15.0), 1.0)
 				else:
 					var r := _rng.randf_range(2.0, 5.0)
 					Art.lumpy_sphere(self, r, r * 0.9, pos + Vector3(0, r * 0.3, 0), slag_rock)
-				if _rng.randf() < 0.3:
-					var c := Art.box(self, Vector3(6, 0.08, 6), track.beside(s, -side, _rng.randf_range(6.0, 20.0)) + Vector3(0, 0.04, 0), crust)
-					c.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				if _rng.randf() < 0.6:
+					var far := track.beside(s + _rng.randf_range(-8.0, 8.0), -side, _rng.randf_range(5.0, 24.0))
+					_decor_pool(far, _rng.randf_range(4.0, 9.0), _rng.randf_range(6.0, 14.0), _rng.randf_range(0.1, 0.25))
 			"foundry":
 				# Chimneys and the foundry's broken sheds.
 				if _rng.randf() < 0.4:
@@ -367,6 +374,57 @@ func _decorate() -> void:
 					w.rotation.y = _rng.randf_range(-0.5, 0.5)
 		s += _rng.randf_range(20.0, 34.0)
 	_start_line()
+
+
+## A slag lake or cold flow off the road (no damage).
+func _decor_pool(pos: Vector3, half_width: float, half_length: float, heat: float) -> void:
+	var pool := SlagPool.new()
+	pool.decor = true
+	pool.heat = heat
+	pool.half_width = half_width
+	pool.half_length = half_length
+	add_child(pool)
+	pool.global_position = Vector3(pos.x, 0.0, pos.z)
+	pool.rotation.y = _rng.randf() * TAU
+
+
+## Sparks and ash drifting over the whole run, round the camera.
+func _ember_drift() -> void:
+	var drift := CPUParticles3D.new()
+	drift.name = "EmberDrift"
+	drift.amount = 60
+	drift.lifetime = 5.0
+	drift.preprocess = 5.0
+	drift.local_coords = false
+	drift.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	drift.emission_box_extents = Vector3(35, 4, 35)
+	drift.direction = Vector3(0.4, 1, 0.2)
+	drift.spread = 40.0
+	drift.initial_velocity_min = 0.6
+	drift.initial_velocity_max = 2.0
+	drift.gravity = Vector3(0.6, 0.3, 0.2)
+	var spark := BoxMesh.new()
+	spark.size = Vector3(0.07, 0.07, 0.07)
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.vertex_color_use_as_albedo = true
+	spark.material = m
+	drift.mesh = spark
+	var g := Gradient.new()
+	g.colors = PackedColorArray([Color(1.4, 0.6, 0.2, 0.0), Color(1.4, 0.6, 0.2, 1.0), Color(0.6, 0.2, 0.08, 0.0)])
+	g.offsets = PackedFloat32Array([0.0, 0.2, 1.0])
+	drift.color_ramp = g
+	drift.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(drift)
+	_drift = drift
+
+
+func _process(_delta: float) -> void:
+	if _drift != null:
+		var cam := get_viewport().get_camera_3d()
+		if cam != null:
+			_drift.global_position = cam.global_position + Vector3(0, 2, 0) - cam.global_basis.z * 20.0
 
 
 ## Slag pools on the causeway: staggered left and right, now and then on both
