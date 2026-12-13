@@ -175,3 +175,11 @@ The mission ground:
 - The mission switches off sky reflections, so the ground stops catching the haze and reading as pale sand.
 - The sun is dull through the smoke, so the slag does the lighting.
 - Sparks and ash drift round the camera for the whole run.
+
+Slag geysers (`SlagGeyser`):
+- **Asleep:** a crusted cone with a pool of melt in its mouth (the slag shader at low heat), with glowing cracks running out to the eruption radius.
+- **Warning:** the melt heats up, the cracks and the reach ring flicker brighter and brighter, bubbles pop and the vent starts to glow.
+- **Eruption:** a tapering column from `shaders/slag_spout.gdshader`, with streaks rushing up, a white-hot core, crust tearing off and a ragged top.
+  - It shoots up, wobbles, then sinks back into the mouth.
+  - Blobs rain from the top, sparks burst at the start and an orange flash lights the area.
+  - A smoke puff follows once it's over.
