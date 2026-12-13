@@ -4,9 +4,11 @@ The workflow `.github/workflows/android.yml` builds an APK with Godot 4.4.1 on G
 
 | When | What you get |
 |---|---|
-| Pull request | APK attached to the workflow run: *Actions* tab → the run → *Artifacts* (zip with the APK) |
-| Push to `main` (e.g. merging a PR) | Also a **prerelease** on the *Releases* page: `v0.1.<build number>` with the APK attached |
+| Pull request | APK attached to the workflow run: *Actions* tab → the run → *Artifacts* (zip with the APK), kept for 3 days |
+| Push to `main` (e.g. merging a PR) | Also a **prerelease** on the *Releases* page: `v0.1.<build number>` with the APK attached. It **replaces** the previous one: older prereleases and their tags are deleted once the new one is published |
 | Manually | *Actions* tab → *Android build* → *Run workflow* (same as a push to `main`) |
+
+Storage: only the newest prerelease is kept, and run artifacts expire after 3 days (`RETENTION_DAYS` in the workflow). Full (non-pre) releases are never deleted, so to keep a build for good, edit its release and untick *Set as a pre-release*.
 
 Only 64-bit ARM phones are built for (`arm64-v8a`): practically every Android phone from the last ~7 years.
 
