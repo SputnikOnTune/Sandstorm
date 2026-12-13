@@ -309,15 +309,12 @@ func _section(section_name: String) -> Dictionary:
 
 ## The foundry country: black slag ground, a smoky sky, an orange haze.
 func _smoky_sky() -> void:
+	horizon.style = "stacks"
 	var ground := get_node("Ground")
 	for c in ground.get_children():
 		if c is MeshInstance3D:
 			((c as MeshInstance3D).mesh as PlaneMesh).material = Art.mat(Color("3b2f29"), 1.0)
-	var sky := environment.sky.sky_material as ProceduralSkyMaterial
-	sky.sky_top_color = Color("5a4a44")
-	sky.sky_horizon_color = Color("a87a5a")
-	sky.ground_horizon_color = Color("a87a5a")
-	sky.ground_bottom_color = Color("2e2420")
+	World.set_sky_colors(environment.sky.sky_material, Color("5a4a44"), Color("a87a5a"), Color("2e2420"))
 	environment.fog_light_color = Color("8a6450")
 	environment.fog_density = 0.008
 	environment.ambient_light_energy = 0.6

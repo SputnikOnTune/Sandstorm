@@ -267,15 +267,12 @@ func _track_sections() -> Array[Dictionary]:
 
 ## Dusk over the old corporate road: a violet sky, a copper horizon.
 func _dusk_sky() -> void:
+	horizon.style = "ruins"
 	var ground := get_node("Ground")
 	for c in ground.get_children():
 		if c is MeshInstance3D:
 			((c as MeshInstance3D).mesh as PlaneMesh).material = Art.mat(Color("3e3836"), 1.0)
-	var sky := environment.sky.sky_material as ProceduralSkyMaterial
-	sky.sky_top_color = Color("262a4a")
-	sky.sky_horizon_color = Color("9a6a74")
-	sky.ground_horizon_color = Color("9a6a74")
-	sky.ground_bottom_color = Color("2a2628")
+	World.set_sky_colors(environment.sky.sky_material, Color("262a4a"), Color("9a6a74"), Color("2a2628"))
 	environment.fog_light_color = Color("5e5068")
 	environment.fog_density = 0.0035
 	environment.ambient_light_energy = 0.7

@@ -3,16 +3,20 @@ extends RefCounted
 ## Shared scene setup: desert sky, dust fog, sun.
 
 
+const CLOUDS := preload("res://art/sky/clouds.png")
+const SKY_SHADER := preload("res://shaders/desert_sky.gdshader")
+
+
 ## Returns the Environment, so a mission can change the fog (e.g. a sandstorm).
 static func add_environment(parent: Node) -> Environment:
-	var sky_material := ProceduralSkyMaterial.new()
-	sky_material.sky_top_color = Color("a8916e")
-	sky_material.sky_horizon_color = Art.SKY
-	sky_material.ground_horizon_color = Art.SKY
-	sky_material.ground_bottom_color = Art.SAND.darkened(0.3)
+	var sky_material := ShaderMaterial.new()
+	sky_material.shader = SKY_SHADER
+	sky_material.set_shader_parameter("clouds", CLOUDS)
 	var sky := Sky.new()
 	sky.sky_material = sky_material
+	sky.radiance_size = Sky.RADIANCE_SIZE_64
 
+	set_sky_colors(sky_material, Color("a8916e"), Art.SKY, Art.SAND.darkened(0.3))
 	var env := Environment.new()
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky
@@ -22,6 +26,7 @@ static func add_environment(parent: Node) -> Environment:
 	env.fog_enabled = true                 # Desert dust haze.
 	env.fog_light_color = Art.SKY
 	env.fog_density = 0.006
+	env.fog_sky_affect = 0.15              # Clouds and sun show through the haze.
 	env.glow_enabled = true                # Lets the neon accents bloom.
 	var world_env := WorldEnvironment.new()
 	world_env.environment = env
@@ -35,6 +40,27 @@ static func add_environment(parent: Node) -> Environment:
 	sun.directional_shadow_max_distance = 80.0
 	parent.add_child(sun)
 	return env
+
+
+## Recolour the sky (shaders/desert_sky.gdshader). Ground horizon = sky horizon.
+static func set_sky_colors(sky: Material, top: Color, horizon: Color, ground_bottom: Color) -> void:
+	var m := sky as ShaderMaterial
+	if m == null:
+		return
+	m.set_shader_parameter("top_color", top)
+	m.set_shader_parameter("horizon_color", horizon)
+	m.set_shader_parameter("ground_horizon_color", horizon)
+	m.set_shader_parameter("ground_bottom_color", ground_bottom)
+
+
+## Distant silhouettes all round (see Horizon); its colours follow the sky.
+static func add_horizon(parent: Node, env: Environment, style: String = "mesas") -> Horizon:
+	var h := Horizon.new()
+	h.name = "Horizon"
+	h.style = style
+	h.environment = env
+	parent.add_child(h)
+	return h
 
 
 static func add_ground(parent: Node, center: Vector3, extent: float) -> void:

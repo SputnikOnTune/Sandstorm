@@ -4,6 +4,7 @@ extends Control
 
 const TOWN := "res://scenes/town.tscn"
 const TEST_ARENA := "res://scenes/test_arena.tscn"
+const TITLE_ART := "res://art/menu/title.jpg"
 ## Seconds a DELETE button waits for its second, confirming press.
 const CONFIRM_TIME := 3.0
 
@@ -19,6 +20,7 @@ func _ready() -> void:
 	bg.color = Art.OIL
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
+	_add_backdrop()
 
 	var center := CenterContainer.new()
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -32,12 +34,16 @@ func _ready() -> void:
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 60)
 	title.add_theme_color_override("font_color", Art.BRASS)
+	title.add_theme_constant_override("outline_size", 12)
+	title.add_theme_color_override("font_outline_color", Color(0.08, 0.05, 0.04, 0.9))
 	column.add_child(title)
 	var subtitle := Label.new()
 	subtitle.text = "Prototype"
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	subtitle.add_theme_font_size_override("font_size", 20)
 	subtitle.add_theme_color_override("font_color", Art.SKY)
+	subtitle.add_theme_constant_override("outline_size", 6)
+	subtitle.add_theme_color_override("font_outline_color", Color(0.08, 0.05, 0.04, 0.9))
 	column.add_child(subtitle)
 
 	if GameState.has_save():
@@ -52,6 +58,39 @@ func _ready() -> void:
 	var arena := _button("TEST ARENA", Vector2(0, 64), 24)
 	arena.pressed.connect(func() -> void: get_tree().change_scene_to_file(TEST_ARENA))
 	column.add_child(arena)
+
+
+## The title picture (tools/render_menu.gd), darkened down the middle so the
+## buttons read, and a little at the top and bottom.
+func _add_backdrop() -> void:
+	if not ResourceLoader.exists(TITLE_ART):
+		return
+	var pic := TextureRect.new()
+	pic.texture = load(TITLE_ART)
+	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	pic.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(pic)
+	for across: bool in [true, false]:
+		var gradient := Gradient.new()
+		if across:   # dark in the middle column, clear at the sides
+			gradient.offsets = PackedFloat32Array([0.0, 0.22, 0.5, 0.78, 1.0])
+			gradient.colors = PackedColorArray([Color(0, 0, 0, 0.0), Color(0, 0, 0, 0.25), Color(0, 0, 0, 0.35), Color(0, 0, 0, 0.25), Color(0, 0, 0, 0.0)])
+		else:
+			gradient.offsets = PackedFloat32Array([0.0, 0.15, 0.85, 1.0])
+			gradient.colors = PackedColorArray([Color(0, 0, 0, 0.35), Color(0, 0, 0, 0.0), Color(0, 0, 0, 0.0), Color(0, 0, 0, 0.4)])
+		var tex := GradientTexture2D.new()
+		tex.gradient = gradient
+		tex.fill_from = Vector2.ZERO
+		tex.fill_to = Vector2(1, 0) if across else Vector2(0, 1)
+		var shade := TextureRect.new()
+		shade.texture = tex
+		shade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		shade.stretch_mode = TextureRect.STRETCH_SCALE
+		shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(shade)
 
 
 func _slot_row(n: int) -> Control:
